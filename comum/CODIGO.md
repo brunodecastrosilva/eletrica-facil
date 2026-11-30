@@ -1,6 +1,6 @@
 # Código do Projeto Fácil
 
-Versão **0.14.0 (rascunho)** · 27/11/2026 · Kit Fácil **0.9.1**
+Versão **0.15.0 (rascunho)** · 27/11/2026 · Kit Fácil **0.9.1**
 
 Princípios comuns dos aplicativos do Projeto Fácil, em artigos. Os detalhes (medidas, cores, nomes de funções, o
 comportamento de cada controle) ficam nos **Anexos do Código** (`comum/ANEXOS.md`). O estado de cada aplicativo, as
@@ -56,8 +56,8 @@ III – as Regras de cada aplicativo, em `claude/<app>.md` no Integrador, com o 
 e registrada na seção "Exceções ao padrão" do README e no Painel.
 
 **Art. 4º** Este Código e os Anexos só mudam no projeto Integrador, por decisão do Bruno. A mudança termina com o texto
-novo em `comum/` dos repositórios, a skill `codigo-projeto-facil` acertada quando mudar um artigo e o registro no
-Painel.
+novo em `comum/` dos repositórios, a skill `codigo-projeto-facil` acertada quando mudar o que ela resume (a conduta do
+Título VI e a tabela das skills de apoio) e o registro no Painel.
 
 ---
 
@@ -213,6 +213,16 @@ segurança sem avisar o risco e receber confirmação.
 computador do Bruno (Madruguinha) ou pelo navegador dele. Senhas, códigos de verificação, CAPTCHAs, pagamentos e aceites
 de termos ficam com o Bruno; para eles, o Claude deixa a página aberta e pronta e diz exatamente o que fazer.
 
+**Art. 33-A.** **Skills de apoio.** Antes de cada tarefa, o Claude carrega a skill de apoio indicada para ela na tabela
+da skill `codigo-projeto-facil` e trabalha com o método dela. O relato da entrega diz quais skills foram usadas.
+
+§ 1º A skill dá o método; a regra é a deste Código. Quando a recomendação de uma skill contraria o Código, vale o
+Código, e a diferença vai para o Painel como proposta.
+
+§ 2º A tabela só tem skill que roda nas sessões do Integrador e que tem momento certo de uso. Antes de recomendar uma
+skill ou um pacote de skills (plugin), e logo depois de instalado, o Claude confere o que ele exige para rodar e acerta
+a tabela; o que não roda ou não tem uso, diz ao Bruno, para tirar.
+
 ---
 
 ## TÍTULO VII — DISPOSIÇÕES FINAIS
@@ -223,7 +233,7 @@ recomendação que fez, ou a tira do Painel, e relata.
 **Art. 35.** Até a vez de cada aplicativo seguir o Conta Fácil, pode haver nele o que este Código trocou (Anexo IX,
 Art. 93, § 2º).
 
-**Art. 36.** Este Código vale desde 27/11/2026 como rascunho (versão 0.14.0). Até a 0.13.1 ele tinha 95 artigos; os
-que eram detalhe de interface, de componente e de comportamento passaram, com o mesmo número, para o Anexo IX. Citação
-antiga "Código, Art. N" de um artigo que não está acima vale como "Anexo IX, Art. N". Regras e textos anteriores são
-histórico.
+**Art. 36.** Este Código vale desde 27/11/2026 como rascunho, na forma enxuta da versão 0.14.0. Até a 0.13.1 ele tinha
+95 artigos; os que eram detalhe de interface, de componente e de comportamento passaram, com o mesmo número, para o
+Anexo IX. Citação antiga "Código, Art. N" de um artigo que não está acima vale como "Anexo IX, Art. N". Regras e textos
+anteriores são histórico.

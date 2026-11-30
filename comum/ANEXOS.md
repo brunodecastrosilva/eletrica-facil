@@ -1,9 +1,9 @@
 # Anexos do Código do Projeto Fácil
 
-Versão **0.14.0 (rascunho)** · 27/11/2026 · Kit Fácil **0.9.1** (com as peças do Conta Fácil)
+Versão **0.15.0 (rascunho)** · 27/11/2026 · Kit Fácil **0.9.1** (com as peças do Conta Fácil)
 
 Detalhes técnicos do Código do Projeto Fácil (arquivo à parte). Os anexos mudam sem alterar os artigos, desde que não
-os contrariem (Art. 4º, § 2º); se contrariarem, vale o artigo.
+os contrariem (Código, Art. 2º, II); se contrariarem, vale o artigo.
 
 | Anexo | Assunto | Artigos do Código |
 |---|---|---|
@@ -336,7 +336,7 @@ fica gravado). Com a exigência do App Check ligada (desde 27/11/2026), o banco 
 **Tarefas agendadas:** lembrete mensal da limpeza do Firebase (dia 1º) e auditoria trimestral (fevereiro, maio, agosto
 e novembro), criadas como tarefas agendadas no claude.ai.
 
-**Auditoria trimestral (Art. 50):**
+**Auditoria trimestral (Código, Art. 19, IV):**
 
 1. regras publicadas no console iguais às do repositório;
 2. métricas do App Check e uso da cota do Firebase;
@@ -456,7 +456,7 @@ II – abrir o aplicativo no celular e no computador;
 
 III – conferir o modo escuro;
 
-IV – revisar o código alterado com foco em segurança (Capítulo III do Título IV).
+IV – revisar o código alterado com foco em segurança (Código, Art. 19, e Anexo VIII).
 
 § 1º O relatório de cada versão diz quais testes foram pulados.
 
@@ -855,12 +855,14 @@ bloco), acompanha a rolagem sem atraso e fica acima das janelas abertas pelo gui
 
 ### DA CONDUTA DO CLAUDE
 
-**Art. 84.** **Opções com imagem.** Sempre que o Bruno precisar escolher entre opções (Art. 82), cada opção vem com um desenho de
-verdade que a represente: maquete da tela, ícone, esquema, diagrama ou comparação ilustrada.
+**Art. 84.** **Opções com imagem.** Sempre que o Bruno precisar escolher entre opções (Código, Arts. 27 e 28), cada
+opção vem com um desenho de verdade que a represente: maquete da tela, ícone, esquema, diagrama ou comparação ilustrada.
 
 § 1º O desenho é feito com a ferramenta de visual da conversa (ou, sem ela, um artefato), em cartões lado a lado, um
 por opção, com a letra, um nome curto e uma linha de explicação, e a opção recomendada marcada com borda e o selo
-"Recomendada"; telas no formato do aparelho, com as cores reais do aplicativo.
+"Recomendada"; telas no formato do aparelho, com as cores reais do aplicativo. Quando as opções são telas inteiras a
+reformular, vão para o tipo Design do Claude, uma prancha por opção, lado a lado, que fica guardada para comparar as
+versões.
 
 § 2º Só depois do desenho vem a pergunta, citando as letras.
 
@@ -870,7 +872,7 @@ pergunta como se fosse a imagem.
 § 4º Quando a opção não é de tela, o desenho mostra o efeito de cada uma: fluxo, antes e depois ou quadro comparativo.
 
 **Art. 85.** **Revisar a redação.** Sempre que for oportuno, ao mexer numa tela, num guia, num aviso ou num documento,
-o Claude revisa os textos que encontrar e aplica redações mais claras, concisas e precisas (Art. 82).
+o Claude revisa os textos que encontrar e aplica redações mais claras, concisas e precisas (Código, Art. 27).
 
 **Parágrafo único.** O relato mostra o texto antigo e o novo lado a lado. Texto que muda uma regra (Código, Regras do
 aplicativo, termos de uso e política de privacidade) só muda com o "sim" do Bruno.
@@ -879,7 +881,7 @@ aplicativo, termos de uso e política de privacidade) só muda com o "sim" do Br
 (consoles, sites, repositórios e Projetos): pelo acesso remoto ao computador do Bruno (Madruguinha), quando estiver
 online, ou pelo Claude in Chrome, no navegador do Bruno. Só pede ao Bruno o que nenhum dos dois permitir.
 
-§ 1º Depois do "sim" do Bruno (Art. 87), o Claude só para quando realmente não for possível avançar.
+§ 1º Depois do "sim" do Bruno (Código, Art. 27), o Claude só para quando realmente não for possível avançar.
 
 § 2º Quando precisar de login, verificação ou outra ação do Bruno, deixa a página aberta e pronta e diz exatamente o
 que fazer nela.
