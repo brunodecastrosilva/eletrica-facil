@@ -2,7 +2,7 @@
 
 Orçamento de serviços de elétrica, do pedido ao recibo, direto no celular, no tablet ou no computador.
 
-Versão **5.6.2** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
+Versão **5.6.3** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
 [Código do Projeto Fácil](comum/CODIGO.md). Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só,
@@ -55,9 +55,12 @@ Desenho escolhido pelo Bruno no concurso da tela inicial (30/11/2026; a prancha 
 menu de entrada, como o menu principal de um jogo: não é painel, não tem contas nem lista.
 
 - **A cena.** Um quadro de distribuição embutido na parede, em 3D feito só com CSS (`quadro.js` e `quadro.css`, sem
-  imagem de fundo nem biblioteca): DDR geral, dois DPS e quatro disjuntores, em duas fileiras de quatro módulos. A
-  alimentação chega por cima; de cada circuito saem a fase do disjuntor, um neutro do barramento azul e um condutor de
-  proteção do barramento verde. Os fios ocupam a profundidade da caixa e entram e saem pelas bocas dos eletrodutos, no
+  imagem de fundo nem biblioteca): interruptor diferencial (IDR), dois DPS e quatro disjuntores, em duas fileiras de
+  quatro módulos, nas medidas dos fabricantes (5.6.3; escala de 24 px por módulo de 17,5 mm: minidisjuntor 17,5 × 85 ×
+  69 mm e IDR 35 × 85 × 69 mm, pelas fichas da ABB; DPS 17,5 × 90 × 74 mm, pela ficha do Clamper Front; nariz de 45 mm).
+  Esquema TN-S (5.6.3): a alimentação chega por cima com fase, neutro e proteção separados e entra no IDR; os DPS saem
+  em derivação, antes dele, e descarregam no barramento verde, que é o BEP e de onde desce o condutor de aterramento.
+  De cada circuito saem a fase do disjuntor, um neutro do barramento azul e um condutor de proteção do BEP. Os fios ocupam a profundidade da caixa e entram e saem pelas bocas dos eletrodutos, no
   teto e no piso dela; os eletrodutos seguem por dentro da parede e não aparecem (5.6.1). Os aparelhos e os barramentos
   não têm rótulo (5.6.1). Cores dos condutores pela NBR 5410.
 - **A entrada (2,6 s, só quando o app abre).** 0,8 s com o quadro fechado; a porta abre; os aparelhos armam em fila; a

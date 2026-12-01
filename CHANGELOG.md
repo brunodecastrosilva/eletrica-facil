@@ -3,6 +3,18 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.6.3 · 2026-12-01
+
+Pedido do Bruno: aparelhos mais realistas, pelos desenhos dos fabricantes, e a instalação revista em TN-S.
+
+- Os aparelhos seguem as medidas dos fabricantes, na mesma escala: minidisjuntor de 1 polo (17,5 × 85 × 69 mm, nariz de
+  45 mm), interruptor diferencial de 2 polos (35 × 85 × 69 mm, com botão de teste) e DPS monopolar vermelho
+  (17,5 × 90 × 74 mm, com a faixa branca e o visor de estado). A caixa ficou mais funda, para o aparelho caber.
+- A ligação foi revista em esquema TN-S: a alimentação entra direto no interruptor diferencial, e os DPS saem em
+  derivação curta, antes dele; neutro e proteção não se juntam no quadro.
+- O barramento verde é o BEP: recebe a proteção da alimentação, os DPS, a proteção de cada circuito e o condutor de
+  aterramento, que desce para o eletrodo por uma boca própria.
+
 ## 5.6.2 · 2026-12-01
 
 - O botão de fechar o quadro fica no canto de baixo da tela em qualquer tamanho (em tela larga ele saía da tela) e ficou
