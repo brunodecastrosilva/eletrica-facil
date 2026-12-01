@@ -53,16 +53,16 @@ const Quadro = (() => {
   const FOLGA_LARGA = 73.5;          // em tela larga cabem a porta e o quadro inteiro: o conjunto vai para o meio (px do desenho)
 
   // cores de cada peça: f(rente), t(opo), d(ireita), e(squerda), b(aixo)
-  const CORPO = { f: '#EFEDE8', t: '#FBFAF7', d: '#CBC8C0', e: '#DAD7D0' };
-  const NARIZ = { f: '#F7F6F2', t: '#FFFFFF', d: '#D4D1C9', e: '#E2DFD8' };
-  const ALAV = { f: '#2B2D33', t: '#4A4D55', d: '#1B1C20', e: '#24262B', b: '#111214' };
-  const TRILHO = { f: '#C3C5CA', t: '#E4E5E9', d: '#9A9DA4', e: '#B0B3B9' };
+  const CORPO = { f: 'linear-gradient(160deg,#EEEDE8,#D9D8D1)', t: '#FBFAF7', d: '#CBC8C0', e: '#DAD7D0' };
+  const NARIZ = { f: 'linear-gradient(155deg,#F8F7F2,#E6E4DC)', t: '#FFFFFF', d: '#D4D1C9', e: '#E2DFD8' };
+  const ALAV = { f: 'linear-gradient(#393B40,#24262A 40%,#1D1E22)', t: '#4A4D55', d: '#1B1C20', e: '#24262B', b: '#111214' };
+  const TRILHO = { f: 'linear-gradient(#6D7278,#BAC0C7 18%,#D8DADF 30%,#899097 34%,#A9AFB5 72%,#6A7077 78%,#B6BBC1)', t: '#E4E5E9', d: '#9A9DA4', e: '#B0B3B9' };
   const AZUL = { f: '#3F9BDF', t: '#74BCEF', d: '#2A7BBB', e: '#3588C9' };
   const VERDE = { f: '#2E9F5C', t: '#5BBF84', d: '#1F7A44', e: '#278B50' };
   const PENTE = { f: '#4A4D55', t: '#70747C', d: '#2B2D33', e: '#3A3D44' };
-  const DOBRA = { f: '#E7E4DC', t: '#FBFAF7', d: '#C9C6BE', e: '#D6D3CB' };
-  const LATAO = { f: '#D9B65A', t: '#F2D88E', d: '#A8862F', e: '#BF9C42' };
-  const DPSC = { f: '#D8322E', t: '#EC5B52', d: '#A52420', e: '#BC2A26' }; // o vermelho do DPS
+  const DOBRA = { f: 'linear-gradient(90deg,#AEADA4,#E0DFD6 27%,#E8E7DE 48%,#BEBDB3 80%,#99988F)', t: '#FBFAF7', d: '#C9C6BE', e: '#D6D3CB' };
+  const LATAO = { f: 'linear-gradient(#9C7735,#E9CE85 19%,#C6A254 29%,#B18A43 71%,#8A682F 93%)', t: '#E1C88D', d: '#A8862F', e: '#BF9C42' };
+  const DPSC = { f: 'linear-gradient(150deg,#DC4640,#AC2B28)', t: '#EC5B52', d: '#A52420', e: '#BC2A26' }; // o vermelho do DPS
   // cores dos condutores (NBR 5410), fortes para se lerem sobre o fundo claro da caixa, cada uma com o seu contorno escuro
   const PRETO = '#26282E', VERM = '#D62A1E', AZ = '#1B6FD0', VD = '#17964A';
   const BORDA = { [PRETO]: '#0E0F12', [VERM]: '#8E1A12', [AZ]: '#0F4688', [VD]: '#0C5F2E' };
@@ -86,28 +86,28 @@ const Quadro = (() => {
     if (quais.includes('e')) o += face(d, h, `translate3d(${x - w / 2 - d / 2}px,${y - h / 2}px,${z}px) rotateY(-90deg)`, `background:${C.e}`);
     return o;
   }
-  const parafuso = (x, y) => `<i class="qd-pa" style="left:${x - 5}px;top:${y}px;background:#A3A6AD"></i><i class="qd-pb" style="left:${x - 4}px;top:${y + 4.25}px;background:#6C7078"></i>`;
+  const parafuso = (x, y, pequeno = false) => `<i class="qd-pa${pequeno ? ' qd-pa-menor' : ''}" style="left:${n1(x)}px;top:${y}px"></i>`;
   const luz = i => `<i class="qd-luz qd-l${i}"></i>`;
   /* aparelho: o corpo (encostado no trilho, 44 mm de fundo), com um parafuso de borne em cada ponta de cada polo; o
      nariz (45 mm de altura, até os 69 mm de fundo), com o desenho da frente; e a alavanca. Sem rótulo (pedido do Bruno). */
   function aparelho(cx, cy, w, polos, frente, alav, { alt = 116, nariz = 34, C = CORPO, N = NARIZ } = {}) {
     const zc = ZTR + 30, zn = ZTR + 60 + nariz / 2;
-    let o = caixa(cx, cy, zc, w, alt, 60, C, `<i class="qd-ombro" style="top:27px;background:#C9C6BE"></i><i class="qd-ombro" style="top:${alt - 28}px;background:#C9C6BE"></i>` + polos.map(x => `<i class="qd-bocab" style="left:${x - 7}px;top:3px;background:#D6D3CB;box-shadow:inset 0 1.5px 2px rgba(22,23,26,.35)"></i><i class="qd-bocab" style="left:${x - 7}px;top:${alt - 17}px;background:#D6D3CB;box-shadow:inset 0 1.5px 2px rgba(22,23,26,.35)"></i>` + parafuso(x, 5) + parafuso(x, alt - 15)).join('')) + caixa(cx, cy, zn, w - 2, 62, nariz, N, '<i class="qd-chanfro"></i>' + frente);
-    if (alav) o += `<div class="qd-g" style="transform:translate3d(${cx}px,${cy - 3}px,${ZTR + 60 + nariz}px)"><div class="qd-g qd-alav qd-a${alav[0]}">${caixa(0, 0, 7, alav[1], 11, 14, ALAV, '<i class="qd-risco" style="background:#6C7078"></i>', 'ftdeb')}</div></div>`;
+    let o = caixa(cx, cy, zc, w, alt, 60, C, `<i class="qd-ombro" style="top:27px;background:#C9C6BE"></i><i class="qd-ombro" style="top:${alt - 28}px;background:#C9C6BE"></i>` + polos.map(x => `<i class="qd-bocab" style="left:${x - 7}px;top:3px"></i><i class="qd-bocab" style="left:${x - 7}px;top:${alt - 17}px"></i>` + parafuso(x, 5) + parafuso(x, alt - 15)).join('')) + caixa(cx, cy, zn, w - 2, 62, nariz, N, '<i class="qd-chanfro"></i>' + frente);
+    if (alav) o += `<div class="qd-g" style="transform:translate3d(${cx}px,${cy - 3}px,${ZTR + 60 + nariz}px)"><div class="qd-g qd-alav qd-a${alav[0]}">${caixa(0, 0, 7, alav[1], 11, 14, ALAV, '<i class="qd-risco"></i>', 'ftdeb')}</div></div>`;
     return o;
   }
-  const FENDA = '<i class="qd-fenda" style="background:#C9C6BE"></i>';   // o rasgo por onde a alavanca corre
+  const FENDA = '<i class="qd-fenda"></i>';   // o rasgo por onde a alavanca corre
   // disjuntor geral, de 1 polo, na primeira posição; arma junto com o IDR
   const geral = () => aparelho(IX0 + IXS[0], CY1, MOD, [MOD / 2], luz(0) + FENDA, [0, 12]);
   // IDR de 2 polos: dois módulos, alavanca larga e botão de teste
-  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2, [MOD / 2, MOD * 1.5], luz(0) + FENDA + '<i class="qd-tst" style="background:#C3C5CA"></i>', [0, 30]);
+  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2, [MOD / 2, MOD * 1.5], luz(0) + FENDA + '<i class="qd-tst"></i>', [0, 30]);
   // DPS monopolar: vermelho, com a faixa branca da frente e o visor de estado (verde: em serviço)
-  const dps = ix => aparelho(IX0 + ix, CY1, MOD, [MOD / 2], '<i class="qd-faixa" style="background:#F7F6F2"></i><i class="qd-visor" style="background:#2E9F5C;box-shadow:0 0 0 1px #1F7A44"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC });
+  const dps = ix => aparelho(IX0 + ix, CY1, MOD, [MOD / 2], '<i class="qd-faixa"></i><i class="qd-visor"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC });
   const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD, [MOD / 2], luz(k + 1) + FENDA, [k + 1, 12]);
 
   /* ---------- fios, barramentos e eletrodutos ---------- */
   // cabo com volume: o contorno escuro, a cor e um fio de luz ao longo dele, que o faz parecer redondo; sem sombra
-  const fio = (d, cor, larg) => `<path d="${d}" fill="none" stroke="${BORDA[cor] || '#16171A'}" stroke-width="${n1(larg + 1.1)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#FFFFFF" stroke-opacity=".34" stroke-width="${n1(larg * 0.26)}" stroke-linejoin="round" transform="translate(${n1(-larg * 0.17)} ${n1(-larg * 0.17)})"/>`;
+  const fio = (d, cor, larg) => `<path d="${d}" fill="none" stroke="${BORDA[cor] || '#16171A'}" stroke-width="${n1(larg + 1.1)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#FFFFFF" stroke-opacity=".24" stroke-width="${n1(larg * 0.17)}" stroke-linejoin="round" transform="translate(${n1(-larg * 0.17)} ${n1(-larg * 0.17)})"/>`;
   /* Os fios ocupam a profundidade da caixa (pedido do Bruno, 01/12/2026): entram e saem pelas bocas dos eletrodutos, que
      ficam no meio do teto e do piso da caixa (z = ZB). Os eletrodutos seguem por dentro da parede e não aparecem. */
   const ZB = ZT + PROF / 2, ZF = ZT + 17.6;           // o plano das bocas e dos bornes dos aparelhos; o plano da frente dos barramentos
@@ -144,11 +144,12 @@ const Quadro = (() => {
     const [x0, y0] = pts[i - 1], [x1, y1] = pts[i + 1], a = Math.hypot(x - x0, y - y0), b = Math.hypot(x1 - x, y1 - y), q = Math.min(r, a / 2, b / 2);
     return `L${n1(x - (x - x0) / a * q)} ${n1(y - (y - y0) / a * q)}Q${x} ${y} ${n1(x + (x1 - x) / b * q)} ${n1(y + (y1 - y) / b * q)}`;
   }).join('');
-  const fita = (x, y, w, h) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" rx="0.8" fill="#F1EFEA" stroke="#6C7078" stroke-width=".5"/>`; // abraçadeira
+  // A cabeça quadrada fica na ponta da cinta e faz a abraçadeira aparecer contra o chicote.
+  const fita = (x, y, w, h) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" rx=".65" fill="#DFDDD1" stroke="#7D7C73" stroke-width=".45"/><rect x="${n1(x + w - 2.7)}" y="${n1(y - .45)}" width="2.7" height="${n1(h + .9)}" rx=".45" fill="#C4C2B7" stroke="#7D7C73" stroke-width=".35"/>`;
   // a ponta do cabo escurece ao entrar na boca do eletroduto
   const some = (x, y, w) => `<path d="M${x} ${y}L${x} ${y < 100 ? y + 5 : y - 5}" fill="none" stroke="#16171A" stroke-opacity=".5" stroke-width="${n1(w + 1.1)}"/>`;
   // trecho em profundidade, de z1 a z2: duas fitas cruzadas, com o mesmo contorno e o mesmo brilho do cabo
-  const recuo = (x, y, z1, z2, w, cor) => { const D = Math.abs(z2 - z1), zc = (z1 + z2) / 2, bd = BORDA[cor] || '#16171A', g = dir => `background:linear-gradient(${dir},${bd} 0,${cor} 16%,${cor} 26%,rgba(255,255,255,.34) 34%,${cor} 44%,${cor} 84%,${bd} 100%),${cor}`;
+  const recuo = (x, y, z1, z2, w, cor) => { const D = Math.abs(z2 - z1), zc = (z1 + z2) / 2, bd = BORDA[cor] || '#16171A', g = dir => `background:linear-gradient(${dir},${bd} 0,${cor} 16%,${cor} 26%,rgba(255,255,255,.24) 34%,${cor} 44%,${cor} 84%,${bd} 100%),${cor}`;
     return face(n1(w + 1.1), D, `translate3d(${n1(IX0 + x - w / 2 - 0.55)}px,${n1(IY0 + y - D / 2)}px,${zc}px) rotateX(90deg)`, g('90deg')) + face(D, n1(w + 1.1), `translate3d(${n1(IX0 + x - D / 2)}px,${n1(IY0 + y - w / 2 - 0.55)}px,${zc}px) rotateY(90deg)`, g('180deg')); };
   const junta = (x, y, w, cor) => `<circle cx="${x}" cy="${y}" r="${n1(w / 2)}" fill="${cor}" stroke="${BORDA[cor] || '#16171A'}" stroke-width=".55"/>`;
   function fiacao() {
@@ -199,9 +200,9 @@ const Quadro = (() => {
     return [...new Set([...planos.keys(), ...pontas.keys()])].map(z => plano(370, `translate3d(${IX0}px,${IY0}px,${z}px)`, (planos.get(z) || '') + (pontas.get(z) || ''))).join('') + soltos.join('');
   }
   // barramento parafusável: a barra de latão com um parafuso por terminal, em dois suportes de plástico da cor da função, de pé no piso, na frente da caixa (pedido do Bruno, 01/12/2026)
-  const barra = (x0, larg, y, C, terms) => caixa(IX0 + x0 + larg / 2, IY0 + y, ZBR, larg, 9, 12, LATAO, terms.map(x => `<i class="qd-borne" style="left:${n1(x - x0 - 2.5)}px;background:#A3A6AD"></i>`).join(''))
+  const barra = (x0, larg, y, C, terms) => caixa(IX0 + x0 + larg / 2, IY0 + y, ZBR, larg, 9, 12, LATAO, terms.map(x => parafuso(x - x0, 2, true)).join(''))
     + [x0 - 3, x0 + larg + 3].map(x => caixa(IX0 + x, IY0 + y, ZBR, 6, 15, 16, C) + caixa(IX0 + x, IY0 + (y + 7.5 + 370) / 2, ZBR, 4, 370 - y - 7.5, 10, C)).join('');
-  const bocas = (xs, larg, alto, topo = (PROF - alto) / 2) => xs.map(x => `<i class="qd-boca" style="left:${x - larg / 2}px;top:${topo}px;width:${larg}px;height:${alto}px;background:radial-gradient(#3A3D44,#16171A)"></i>`).join('');
+  const bocas = (xs, larg, alto, topo = (PROF - alto) / 2) => xs.map(x => `<i class="qd-boca" style="left:${x - larg / 2}px;top:${topo}px;width:${larg}px;height:${alto}px;background:radial-gradient(ellipse at 50% 60%,#111215 52%,#242629 66%,#4B4B47 71%,#252623 80%,#72716A 95%)"></i>`).join('');
 
   /* ---------- a folha do menu: a identificação dos circuitos, colada por dentro da porta ----------
      Aqui é só o desenho; quem recebe o toque é a camada de cima (menu()). ligar() tira daqui a posição de cada linha. */
@@ -226,9 +227,9 @@ const Quadro = (() => {
       ${nome ? `<div class="qd-pg-pe"><span>Eletricista responsável ·</span> <b>${esc(nome)}</b></div>` : ''}`;
 
   /* ---------- o modelo inteiro ---------- */
-  const FECHO = lado => `<i class="qd-fecho" style="${lado};background:#E1DED6"></i>`;
+  const FECHO = lado => `<i class="qd-fecho" style="${lado}"></i>`;
   const PORTA_DENTRO = 'background:linear-gradient(140deg,#F7F6F1,#DAD8D0);border-radius:11px;box-shadow:inset 0 0 0 1px #ABAAA3,inset 0 0 0 3px #F8F7F2,inset 0 0 0 4px #C9C6BE';
-  const PORTA_FORA = 'background:linear-gradient(160deg,#FFFFFF,#F1EFEA 70%);border-radius:11px;box-shadow:inset 0 0 0 1.5px #D9D6CE,inset 0 0 0 9px #FBFAF7,inset 0 0 0 10px #E4E1D9';
+  const PORTA_FORA = 'background:linear-gradient(155deg,#F9F8F2,#E1DFD6 72%,#D6D3C8);border-radius:11px;box-shadow:inset 0 0 0 1.5px #D9D6CE,inset 0 0 0 8px #EEECE4,inset 0 0 0 9px #C8C6BC';
   const modelo = nome => [
     // a parede, com o vão do quadro: quatro panos em volta
     face(550, 300, `translate3d(-275px,-494px,${ZP - 1}px)`, '', '', 'qd-parede'),
@@ -236,11 +237,11 @@ const Quadro = (() => {
     face(277, 388, `translate3d(-275px,-194px,${ZP - 1}px)`, '', '', 'qd-parede'),
     face(275 - PL - 2, 388, `translate3d(${PL + 2}px,-194px,${ZP - 1}px)`, '', '', 'qd-parede'),
     // a caixa embutida: fundo e paredes de dentro, com as bocas dos eletrodutos
-    face(LI, 370, `translate3d(${IX0}px,${IY0}px,${ZT}px)`, 'background:linear-gradient(180deg,#BFBCB4,#D6D3CB 16%,#D2CFC7)'),
-    face(PROF, 370, `translate3d(${IX0 - PROF / 2}px,${IY0}px,${ZB}px) rotateY(90deg)`, 'background:linear-gradient(90deg,#B9B6AE,#D2CFC7)'),
-    face(PROF, 370, `translate3d(${IX0 + LI - PROF / 2}px,${IY0}px,${ZB}px) rotateY(-90deg)`, 'background:linear-gradient(90deg,#D9D6CE,#C9C6BE)'),
-    face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#D9D6CE,#F1EFEA)', bocas([22], 40, 36, 40)),
-    face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:#C2BFB7', bocas(IXS, 20, 30, ZP + 19)),
+    face(LI, 370, `translate3d(${IX0}px,${IY0}px,${ZT}px)`, 'background:linear-gradient(90deg,#A3A299,transparent 17% 84%,#AAA89F),linear-gradient(#95948B,#CFCDC2 15%,#DAD8CE 68%,#A9A79E)'),
+    face(PROF, 370, `translate3d(${IX0 - PROF / 2}px,${IY0}px,${ZB}px) rotateY(90deg)`, 'background:linear-gradient(90deg,#9E9C92,#CFCEC3)'),
+    face(PROF, 370, `translate3d(${IX0 + LI - PROF / 2}px,${IY0}px,${ZB}px) rotateY(-90deg)`, 'background:linear-gradient(90deg,#EEECE2,#B4B2A9)'),
+    face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#9D9B92,#E7E5DB 75%,#D0CEC3)', bocas([22], 40, 36, 40)),
+    face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:linear-gradient(180deg,#A29F96,#C9C7BC)', bocas(IXS, 20, 30, ZP + 19)),
     // trilhos dos aparelhos
     caixa(IX0 + 70, CY1, ZT + 5, 112, 26, 10, TRILHO),
     caixa(IX0 + 70, CY2, ZT + 5, 112, 26, 10, TRILHO),
@@ -254,21 +255,21 @@ const Quadro = (() => {
     // a moldura da caixa, rente à parede
     face(PL, 9, `translate3d(2px,-194px,${ZP}px)`, 'background:linear-gradient(#F8F7F2,#DFDDD5);border-radius:9px 9px 0 0;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #B7B4AB'),
     face(PL, 9, `translate3d(2px,185px,${ZP}px)`, 'background:linear-gradient(#F4F3EE,#D8D6CE);border-radius:0 0 9px 9px;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #AEACA4'),
-    face(9, 370, `translate3d(2px,-185px,${ZP}px)`, 'background:#F7F6F2'),
-    face(9, 370, `translate3d(${PL - 7}px,-185px,${ZP}px)`, 'background:#F4F3EF;box-shadow:inset 1px 0 0 #E1DED6'),
+    face(9, 370, `translate3d(2px,-185px,${ZP}px)`, 'background:linear-gradient(90deg,#EAE8DF,#C5C3BA)'),
+    face(9, 370, `translate3d(${PL - 7}px,-185px,${ZP}px)`, 'background:linear-gradient(90deg,#C4C2B8,#F0EEE5 60%,#D1CFC5)'),
     // dobradiças
     caixa(0, -128, (ZP + ZD) / 2, 9, 34, ZD - ZP, DOBRA),
     caixa(0, 128, (ZP + ZD) / 2, 9, 34, ZD - ZP, DOBRA),
     // a sombra da porta aberta, na parede
     face(PL - 16, 372, `translate3d(${-PL + 8}px,-182px,${ZP}px)`, '', '', 'qd-sombra'),
     // a porta: gira na dobradiça. Fechada, mostra a etiqueta de perigo; aberta, encosta na parede com a folha do menu
-    `<div class="qd-g" style="transform:translate3d(-1px,0,${ZD + 1.5}px)"><div class="qd-g qd-abre">${face(PL, 388, `translate3d(${-PL - 1}px,-194px,0)`, PORTA_DENTRO, FECHO('left:8px'))}${nitida(PL - 20, 368, `translate3d(${-PL + 9}px,-184px,1.6px)`, folha(), 'qd-folha qd-lista')}${face(PL, 388, `translate3d(${-PL - 1}px,-194px,-1px) rotateY(180deg)`, PORTA_FORA, FECHO('right:10px'))}${nitida(PG_L, PG_A, `translate3d(${-(PL - PG_L) / 2 - 1}px,${PG_Y}px,-2.6px) rotateY(180deg)`, perigo(nome), 'qd-perigo')}</div></div>`,
+    `<div class="qd-g" style="transform:translate3d(-1px,0,${ZD + 1.5}px)"><div class="qd-g qd-abre">${face(2, 370, `translate3d(${-PL - 2}px,-185px,-.5px) rotateY(90deg)`, 'background:#B9B7AE')}${face(PL, 388, `translate3d(${-PL - 1}px,-194px,0)`, PORTA_DENTRO, FECHO('left:8px'))}${nitida(PL - 20, 368, `translate3d(${-PL + 9}px,-184px,1.6px)`, folha(), 'qd-folha qd-lista')}${face(PL, 388, `translate3d(${-PL - 1}px,-194px,-1px) rotateY(180deg)`, PORTA_FORA, FECHO('right:10px'))}${nitida(PG_L, PG_A, `translate3d(${-(PL - PG_L) / 2 - 1}px,${PG_Y}px,-2.6px) rotateY(180deg)`, perigo(nome), 'qd-perigo')}</div></div>`,
   ].join('');
 
   /* ---------- tema escuro: as peças ficam à meia-luz ----------
      As cores das peças estão escritas no modelo; no tema escuro, cada uma é misturada com o fundo escuro do app. O que
      tem luz própria ou é letra do menu (a folha, as etiquetas, a corrente) segue as variáveis de quadro.css. */
-  const FUNDO_ESCURO = [0x14, 0x15, 0x18], LUZ = 0.4;
+  const FUNDO_ESCURO = [0x14, 0x15, 0x18], LUZ = 0.47;
   const noite = h => h.replace(/#([0-9A-Fa-f]{6})\b/g, (_, c) => '#' + [0, 2, 4].map((i, j) => Math.round(parseInt(c.slice(i, i + 2), 16) * LUZ + FUNDO_ESCURO[j] * (1 - LUZ)).toString(16).padStart(2, '0')).join(''));
 
   /* ---------- a camada dos toques: parada, por cima da cena ---------- */
@@ -282,7 +283,7 @@ const Quadro = (() => {
     </nav>
     <button type="button" class="qd-ov" id="qd-porta">${so('Abrir o quadro')}</button>`;
   // o botão de fechar e abrir fica fora da cena: no canto de baixo da tela, do mesmo tamanho em qualquer escala
-  const tampa = () => `<button type="button" class="qd-tampa" id="qd-tampa" aria-label="${trancado ? 'Abrir o quadro' : 'Fechar o quadro'}"><span>${trancado ? 'Abrir' : 'Fechar'}<i> quadro</i></span></button>`;
+  const tampa = () => `<button type="button" class="qd-tampa" id="qd-tampa" aria-label="${trancado ? 'Abrir quadro' : 'Fechar quadro'}"><span>${trancado ? 'Abrir' : 'Fechar'}<i> quadro</i></span></button>`;
 
   /* ---------- estado: a entrada toca uma vez, quando o app abre ----------
      t0 é o instante em que a entrada começou. Cada desenho da tela leva o tempo já passado (--qd-ja), para a cena
@@ -313,7 +314,7 @@ const Quadro = (() => {
     const W = raiz.clientWidth, livre = Math.max(240, window.innerHeight - topo - pe);
     const larga = W >= 768;
     const alturaComMargem = livre - (larga ? 64 : 8);
-    const larguraDeReferencia = 390 + (larga ? 24 : 0);
+    const larguraDeReferencia = larga ? 568 : 390; // quadro aberto inteiro, com margem nas telas largas
     const k = Math.max(K_MIN, Math.min(W / larguraDeReferencia, alturaComMargem / CAIXA_H, K_MAX)), h = Math.max(livre, CAIXA_H * k);
     const folga = Math.max(0, Math.min(FOLGA_LARGA, (W / k - 390) / 2)), meio = 195 + folga;
     raiz.style.setProperty('--qd-f0', `${(folga / 1.6).toFixed(2)}px`); // com o quadro fechado, na entrada, ele fica no meio da tela
@@ -367,7 +368,7 @@ const Quadro = (() => {
     bt.addEventListener('click', () => { pular(); abrir(!aberto); });
     // fechar e abrir o quadro: a porta gira e a câmera volta para ela; fechado, o menu sai do alcance e a porta inteira abre
     const tampa = raiz.querySelector('#qd-tampa');
-    const trancar = sim => { pular(); if (sim) abrir(false); trancado = !!sim; raiz.classList.toggle('qd-tr', trancado); tampa.firstElementChild.firstChild.textContent = trancado ? 'Abrir' : 'Fechar'; tampa.setAttribute('aria-label', trancado ? 'Abrir o quadro' : 'Fechar o quadro'); };
+    const trancar = sim => { pular(); if (sim) abrir(false); trancado = !!sim; raiz.classList.toggle('qd-tr', trancado); tampa.firstElementChild.firstChild.textContent = trancado ? 'Abrir' : 'Fechar'; tampa.setAttribute('aria-label', trancado ? 'Abrir quadro' : 'Fechar quadro'); };
     tampa.addEventListener('click', () => trancar(!trancado));
     raiz.querySelector('#qd-porta').addEventListener('click', () => { trancar(false); tampa.focus({ preventScroll: true }); });
     nav.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b && novo) novo(b.dataset.novoTipo); });

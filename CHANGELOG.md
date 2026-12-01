@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.9.2 · 2026-12-01
+
+- Refinados os materiais, relevos e sombras da caixa, da tampa, dos aparelhos e da fiação do quadro inicial.
+- O nome acessível do botão da tampa acompanha o texto visível.
+
 ## 5.9.1 · 2026-12-01
 
 - Novo acabamento visual no quadro do Início, com mais contraste na moldura, mais margem em telas largas e indicadores nos atalhos.
