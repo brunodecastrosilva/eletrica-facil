@@ -964,8 +964,18 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   // circuitos por dentro da tampa (é o menu) e a etiqueta de cada aparelho, com o nome e a corrente
   const tx = sel => p.evaluate(s => document.querySelector(s).textContent.replace(/\s+/g, ' ').trim(), sel);
   assert.equal(await tx('.qd-perigo'), 'PERIGORisco de choque elétricoApenas pessoas qualificadas podem abrir o quadro energizado. Eletricista responsável · Carlos Pereira');
-  assert.match(await tx('.qd-lista'), /^Quadro de distribuição\s?Descrição\s?Circuito\s?Novo\s?Orçamento ou relatório/);
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.qd-etq')].map(e => [e.querySelector('b').textContent, e.querySelector('i').textContent.trim()].join('|'))), ['DDR|40 A · 30 mA', 'DPS|', 'DPS|', '1|10 A', '2|16 A', '3|20 A', '4|32 A']);
+  // 5.6.1: a tampa interna só tem o menu; os aparelhos e os barramentos não têm rótulo; os eletrodutos não aparecem
+  assert.match(await tx('.qd-lista'), /^Novo\s?Orçamento ou relatório/);
+  assert.equal(await p.evaluate(() => [...document.querySelectorAll('.qd-palco .qd-f:not(.qd-folha):not(.qd-perigo)')].map(e => e.textContent.trim()).join('')), '', 'nenhum rótulo nos aparelhos nem nos barramentos');
+  assert.equal(await p.evaluate(() => document.querySelectorAll('.qd-parede svg, .qd-rasgo').length), 0, 'sem eletrodutos na parede');
+  // 5.6.1: o Início não rola; o botão fecha e abre o quadro; fechado, o menu sai do alcance e a porta também abre
+  assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('qd-trava'), getComputedStyle(document.body).overflowY, getComputedStyle(document.querySelector('.qd')).touchAction]), [true, 'hidden', 'none']);
+  const tampa = () => p.evaluate(() => { const b = document.querySelector('#qd-tampa'), r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.height) >= 44, document.querySelector('.qd').classList.contains('qd-tr'), getComputedStyle(document.querySelector('.qd-menu')).display, getComputedStyle(document.querySelector('#qd-porta')).display]; });
+  assert.deepEqual(await tampa(), ['Fechar o quadro', true, false, 'block', 'none']);
+  await p.click('#qd-tampa'); assert.deepEqual(await tampa(), ['Abrir o quadro', true, true, 'none', 'block']);
+  await p.evaluate(() => redesenhar()); assert.deepEqual(await tampa(), ['Abrir o quadro', true, true, 'none', 'block'], 'redesenhada, a tela continua com o quadro fechado');
+  await p.click('#qd-porta'); assert.deepEqual(await tampa(), ['Fechar o quadro', true, false, 'block', 'none']);
+  await p.click('#qd-tampa'); await p.click('#qd-tampa'); assert.deepEqual(await tampa(), ['Fechar o quadro', true, false, 'block', 'none']);
   // a cena é enfeite, fora do leitor de tela; o menu é uma navegação com nome, e o Início tem o seu título
   assert.deepEqual(await p.evaluate(() => [document.querySelector('.qd-palco').getAttribute('aria-hidden'), document.querySelector('.qd-menu').getAttribute('aria-label'), document.querySelector('main h1').textContent, document.querySelectorAll('.qd-palco a, .qd-palco button').length]), ['true', 'Menu principal', 'Início', 0]);
   assert.equal(await p.evaluate(() => document.querySelector('#nav').hidden), true, 'o Início não tem a barra de baixo');

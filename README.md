@@ -2,7 +2,7 @@
 
 Orçamento de serviços de elétrica, do pedido ao recibo, direto no celular, no tablet ou no computador.
 
-Versão **5.6.0** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
+Versão **5.6.1** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
 [Código do Projeto Fácil](comum/CODIGO.md). Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só,
@@ -57,15 +57,20 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
 - **A cena.** Um quadro de distribuição embutido na parede, em 3D feito só com CSS (`quadro.js` e `quadro.css`, sem
   imagem de fundo nem biblioteca): DDR geral, dois DPS e quatro disjuntores, em duas fileiras de quatro módulos. A
   alimentação chega por cima; de cada circuito saem a fase do disjuntor, um neutro do barramento azul e um condutor de
-  proteção do barramento verde, pelo mesmo eletroduto. Cores dos condutores pela NBR 5410.
+  proteção do barramento verde. Os fios ocupam a profundidade da caixa e entram e saem pelas bocas dos eletrodutos, no
+  teto e no piso dela; os eletrodutos seguem por dentro da parede e não aparecem (5.6.1). Os aparelhos e os barramentos
+  não têm rótulo (5.6.1). Cores dos condutores pela NBR 5410.
 - **A entrada (2,6 s, só quando o app abre).** 0,8 s com o quadro fechado; a porta abre; os aparelhos armam em fila; a
   câmera chega perto do menu. Depois, a cada 10 s a corrente sai por um circuito: o aparelho acende, ela vai pela fase,
-  desce pelo eletroduto e volta pelo neutro (o condutor de proteção fica apagado), e o número do circuito acende no
-  aparelho e na linha do menu. Voltar ao Início não repete a entrada. Na primeira vez, ela espera a apresentação sair.
+  entra no eletroduto e volta pelo neutro (o condutor de proteção fica apagado), e o número do circuito acende na
+  linha do menu. Voltar ao Início não repete a entrada. Na primeira vez, ela espera a apresentação sair.
 - **As etiquetas** seguem o modelo de etiquetas de quadro do Bruno: a de perigo na tampa (faixa zebrada, triângulo com o
   raio, "Perigo, risco de choque elétrico" e o eletricista responsável, que é o nome dos seus dados; sem nome, a marca
-  do app), a identificação dos circuitos por dentro da tampa (a tabela "Quadro de distribuição", que é o menu) e a
-  etiqueta de cada aparelho, com o nome e a corrente.
+  do app) e a identificação dos circuitos por dentro da tampa, que é o menu, só com as linhas (5.6.1: sem o nome, a
+  marca e o cabeçalho).
+- **Fechar e abrir (5.6.1).** O botão "Fechar o quadro" fica embaixo, à direita: a porta gira de volta e a câmera volta
+  para ela. Fechado, o botão vira "Abrir o quadro", a porta inteira também abre e o menu sai do alcance do toque e do
+  leitor de tela. O quadro fechado continua fechado ao voltar para o Início; ao abrir o app, ele abre sozinho.
 - **O toque não espera a cena.** A cena inteira é enfeite (`aria-hidden`). Por cima dela há uma camada parada, com um
   botão no lugar final de cada linha do menu: responde desde o primeiro instante, com a porta ainda fechada, e nunca se
   mexe. O primeiro toque, ou o foco do teclado, pula a entrada. **Novo** mostra Orçamento e Relatório na própria linha
@@ -74,7 +79,8 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
   outras telas a navegação continua, com o item Início.
 - **Tamanho da tela.** A cena é desenhada para 390 px de largura e muda de escala; a porta, com o menu, cabe sempre na
   altura livre. Em tela larga, a porta e o quadro inteiro vão para o meio. Em tela baixa demais (celular deitado), a
-  escala para em 0,72 e a tela rola, para a letra continuar legível.
+  escala para em 0,72 e a tela rola, para a letra continuar legível. Fora desse caso o Início não rola nem estica com o
+  dedo (5.6.1).
 - **Tema escuro.** As peças ficam à meia-luz (cada cor é misturada com o fundo escuro do app) e a folha do menu segue as
   cores do tema.
 - **Movimento reduzido** no aparelho, ou a chave "Animar o quadro" desligada em Ajustes: o quadro aparece aberto e

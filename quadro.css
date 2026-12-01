@@ -29,10 +29,8 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 /* ---------- peças ---------- */
 .qd-parede{background:var(--bg)}
 .qd-svg{overflow:visible}
-.qd-svg-p{position:absolute;left:0;top:0}
-.qd-rasgo{stroke:var(--qd-rasgo)}
 .qd-sombra{background:rgba(22,23,26,.2);border-radius:14px;box-shadow:0 0 14px 8px rgba(22,23,26,.2)}
-.qd-pa,.qd-pb,.qd-borne,.qd-boca,.qd-visor,.qd-friso,.qd-fecho,.qd-risco,.qd-luz,.qd-teste{position:absolute}
+.qd-pa,.qd-pb,.qd-borne,.qd-boca,.qd-visor,.qd-friso,.qd-fecho,.qd-risco,.qd-luz,.qd-tst{position:absolute}
 .qd-pa{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 1.5px 2px rgba(22,23,26,.45)}
 .qd-pb{width:8px;height:1.5px;transform:rotate(-25deg)}
 .qd-borne{top:3px;width:6px;height:6px;border-radius:50%;box-shadow:inset 0 1px 1.5px rgba(22,23,26,.5)}
@@ -41,30 +39,17 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-friso{left:4px;right:4px;height:1.5px}
 .qd-fecho{top:50%;width:9px;height:34px;margin-top:-17px;border-radius:4px;box-shadow:inset 0 1px 2px rgba(22,23,26,.25)}
 .qd-risco{left:15%;right:15%;top:4.5px;height:2px;border-radius:1px}
-.qd-bn{position:absolute;right:-1px;top:-9px;font:600 7px/1 var(--kf-font);letter-spacing:.02em}
-/* os rótulos dos aparelhos ficam numa face escrita 3 vezes maior e encolhida (quadro.js, "nitida"): as medidas abaixo estão × 3 */
-.qd-teste{right:15px;top:6px;width:39px;height:28px;border-radius:6px;background:var(--qd-etq-am);box-shadow:inset 0 -4.5px 0 rgba(22,23,26,.22);color:var(--qd-etq-tinta);font:700 19.5px/28px var(--kf-font);text-align:center}
-.qd-mini{position:absolute;left:0;right:0;text-align:center;font:600 22.5px/1 var(--kf-font);letter-spacing:.02em}
+.qd-tst{right:5px;top:2px;width:13px;height:9px;border-radius:2px;background:var(--qd-etq-am);box-shadow:inset 0 -1.5px 0 rgba(22,23,26,.22)}
 .qd-luz{left:0;top:0;right:0;bottom:0;background:rgba(255,210,31,.8);opacity:0}
-.qd-pf,.qd-pc{stroke:#FFF6C9}
+.qd-pf{stroke:#FFF6C9}
 .qd-pn{stroke:#EAF6FF}
 .qd-pf{stroke-dasharray:30 200;stroke-dashoffset:30}
 .qd-pn{stroke-dasharray:30 200;stroke-dashoffset:-100}
-.qd-pc{stroke-dasharray:9 200;stroke-dashoffset:9;filter:blur(1.5px)}
-
-/* ---------- a etiqueta de cada aparelho (modelo das etiquetas de fileira): o nome numa célula e, embaixo, a corrente (× 3) ---------- */
-.qd-etq{position:absolute;left:4.5px;right:4.5px;display:flex;flex-direction:column;box-sizing:border-box;border:3px solid var(--qd-etq-borda);border-radius:4.5px;overflow:hidden;background:var(--qd-etq-papel);--qd-cel:var(--qd-etq-cel);--qd-cel-tx:var(--qd-etq-tinta)}
-.qd-etq b{display:block;height:33px;font:900 25.5px/34.5px var(--kf-font-display);text-align:center;background-color:var(--qd-cel);color:var(--qd-cel-tx)}
-.qd-etq i{display:block;height:20px;border-top:3px solid var(--qd-etq-borda);font:700 15.5px/21px var(--kf-font-mono);font-style:normal;text-align:center;white-space:nowrap;color:var(--qd-etq-tinta)}
-.qd-etq-dr b{background-color:var(--qd-etq-am)}
 
 /* ---------- a folha do menu (modelo da identificação dos circuitos): escrita 3 vezes maior e encolhida ---------- */
 .qd-folha{display:flex;flex-direction:column;box-sizing:border-box;width:414px;height:1104px;padding:18px;border-radius:33px;background:var(--sup);color:var(--tinta);box-shadow:0 0 0 3px var(--linha),0 6px 15px rgba(22,23,26,.12);font-family:var(--kf-font);
   --qd-cel:var(--sup-2);--qd-cel-tx:var(--tinta);--qd-cel-borda:var(--tinta)}
 .qd-fl-topo{flex:none}
-.qd-fl-t{display:flex;align-items:center;gap:12px;height:42px;font:900 27px/1 var(--kf-font-display);letter-spacing:-.02em;white-space:nowrap}
-.qd-fl-t img{flex:none;width:36px;height:36px;border-radius:10px;box-shadow:0 0 0 1.5px rgba(22,23,26,.18)}
-.qd-fl-cab{display:flex;justify-content:space-between;align-items:center;height:36px;margin:9px 0 6px;padding:0 15px;border-radius:12px;background:var(--tinta);color:var(--sup);font:700 17px/1 var(--kf-font);letter-spacing:.01em}
 .qd-ln{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;padding:0 24px;transition:flex-grow var(--kf-ms) var(--kf-curva)}
 .qd-ln + .qd-ln + .qd-ln{border-top:3px solid var(--linha)}
 .qd-folha > .qd-ln:nth-child(4){background:var(--bg)}
@@ -137,10 +122,6 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 @keyframes qd-pf1{0%,25.4%{stroke-dashoffset:30}26.4%,100%{stroke-dashoffset:-100}}
 @keyframes qd-pf2{0%,50.4%{stroke-dashoffset:30}51.4%,100%{stroke-dashoffset:-100}}
 @keyframes qd-pf3{0%,75.4%{stroke-dashoffset:30}76.4%,100%{stroke-dashoffset:-100}}
-@keyframes qd-pc0{0%,1.2%{stroke-dashoffset:9}5%,100%{stroke-dashoffset:-100}}
-@keyframes qd-pc1{0%,26.2%{stroke-dashoffset:9}30%,100%{stroke-dashoffset:-100}}
-@keyframes qd-pc2{0%,51.2%{stroke-dashoffset:9}55%,100%{stroke-dashoffset:-100}}
-@keyframes qd-pc3{0%,76.2%{stroke-dashoffset:9}80%,100%{stroke-dashoffset:-100}}
 @keyframes qd-pn0{0%,2.2%{stroke-dashoffset:-100}3.4%,100%{stroke-dashoffset:30}}
 @keyframes qd-pn1{0%,27.2%{stroke-dashoffset:-100}28.4%,100%{stroke-dashoffset:30}}
 @keyframes qd-pn2{0%,52.2%{stroke-dashoffset:-100}53.4%,100%{stroke-dashoffset:30}}
@@ -150,13 +131,24 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 @keyframes qd-n2{0%,50.3%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}51%,55%{background-color:#FFD21F;color:#16171A}56.2%,100%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}}
 @keyframes qd-n3{0%,75.3%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}76%,80%{background-color:#FFD21F;color:#16171A}81.2%,100%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}}
 .qd-pf0{animation:qd-pf0 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-pf1{animation:qd-pf1 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-pf2{animation:qd-pf2 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-pf3{animation:qd-pf3 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
-.qd-pc0{animation:qd-pc0 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-pc1{animation:qd-pc1 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-pc2{animation:qd-pc2 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-pc3{animation:qd-pc3 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
 .qd-pn0{animation:qd-pn0 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-pn1{animation:qd-pn1 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-pn2{animation:qd-pn2 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-pn3{animation:qd-pn3 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
 .qd-n0{animation:qd-n0 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-n1{animation:qd-n1 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-n2{animation:qd-n2 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-n3{animation:qd-n3 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
 
 /* depois da entrada, ou do primeiro toque, a tela nasce pronta: só a corrente continua */
 .qd-ja .qd-cam,.qd-ja .qd-abre,.qd-ja .qd-sombra,.qd-ja .qd-alav,.qd-ja .qd-l0{animation:none}
 .qd-ja .qd-l1{animation:qd-p0 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-ja .qd-l2{animation:qd-p1 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-ja .qd-l3{animation:qd-p2 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-ja .qd-l4{animation:qd-p3 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
+/* o quadro fechado pela pessoa: a porta gira de volta e a câmera volta para ela; ao abrir, o caminho inverso */
+.qd-ja .qd-cam,.qd-ja .qd-abre{transition:transform .9s cubic-bezier(.45,0,.2,1)}
+.qd-ja .qd-sombra{transition:opacity .3s linear}
+.qd-tr .qd-cam{transform:scale(1.6) translateX(calc(-81px + var(--qd-f0,0px)))}
+.qd-tr .qd-abre{transform:rotateY(180deg)}
+.qd-tr .qd-sombra{opacity:0}
+.qd-ja .qd-alav{transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.qd-tr .qd-alav{transform:rotateX(-30deg)}
+/* o botão de fechar chega quando a porta acaba de abrir */
+.qd-tampa{animation:qd-surge .3s linear calc(2.65s + var(--qd-ja,0s)) backwards}
+@keyframes qd-surge{from{opacity:0}}
+.qd-ja .qd-tampa{animation:none}
 /* a apresentação do primeiro uso cobre a tela: a entrada espera, com o quadro fechado */
 .qd-espera *{animation-play-state:paused!important}
 /* movimento reduzido no aparelho, animações desligadas em Ajustes e o instante de medir as linhas: tudo parado, no lugar final */
@@ -174,3 +166,17 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-ov:focus-visible{outline:2.5px solid var(--kf-focus);outline-offset:1px;border-radius:13px}
 #qd-novo:focus-visible,.qd-ov-op:focus-visible{outline-color:#16171A;outline-offset:-6px}
 .qd-nb #qd-novo:focus-visible{outline-color:var(--kf-focus);outline-offset:1px}
+
+/* fechar e abrir o quadro: o botão fica embaixo, à direita, onde o toque alcança; fechado, a porta inteira também abre */
+.qd-tampa{position:absolute;right:6px;bottom:6px;z-index:6;box-sizing:border-box;height:64px;margin:0;padding:10px 8px;border:0;background:transparent;color:var(--tinta);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.qd-tampa span{display:block;height:44px;padding:0 18px;border-radius:22px;background:var(--sup);box-shadow:0 0 0 1.5px var(--linha),0 3px 10px rgba(22,23,26,.1);font:700 16px/44px var(--kf-font);white-space:nowrap}
+.qd-tampa:active span{background:var(--sup-2)}
+.qd-tampa:focus-visible{outline:none}
+.qd-tampa:focus-visible span{outline:2.5px solid var(--kf-focus);outline-offset:2px}
+#qd-porta{display:none;z-index:5;left:calc(69px + 1.6 * var(--qd-f0,0px));top:82px;width:252px;height:620px}
+.qd-tr #qd-porta{display:block}
+.qd-tr .qd-menu{display:none}
+
+/* a tela inicial não rola nem estica: o dedo só mexe na cena (quadro.js liga qd-trava quando o menu cabe inteiro) */
+html.qd-trava:has(body[data-tela="inicio"]),html.qd-trava body[data-tela="inicio"]{overflow:hidden;overscroll-behavior:none}
+html.qd-trava body[data-tela="inicio"] .qd,html.qd-trava body[data-tela="inicio"] .barra-app{touch-action:none}

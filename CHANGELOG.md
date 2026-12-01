@@ -3,6 +3,17 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.6.1 · 2026-12-01
+
+Acertos do Bruno, depois de abrir o Início novo no iPhone.
+
+- O quadro fecha e abre: o botão "Fechar o quadro" fica embaixo da tela; fechado, tocar na porta também abre.
+- Os fios ocupam a profundidade da caixa: entram e saem pelas bocas dos eletrodutos, em vez de ficarem no fundo.
+- Os eletrodutos não aparecem mais: seguem por dentro da parede.
+- Os aparelhos e os barramentos ficaram sem rótulo.
+- A tampa interna ficou só com o menu: saíram o nome "Quadro de distribuição", a marca e o cabeçalho.
+- O Início não rola nem estica com o dedo. Só rola em tela baixa demais para o menu caber (celular deitado).
+
 ## 5.6.0 · 2026-12-01
 
 O Início novo, escolhido pelo Bruno no concurso da tela inicial (30/11/2026): um quadro de distribuição.
