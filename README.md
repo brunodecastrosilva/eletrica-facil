@@ -2,7 +2,7 @@
 
 Orçamento de serviços de elétrica, do pedido ao recibo, direto no celular, no tablet ou no computador.
 
-Versão **5.6.1** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
+Versão **5.6.2** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
 [Código do Projeto Fácil](comum/CODIGO.md). Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só,
@@ -68,8 +68,8 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
   raio, "Perigo, risco de choque elétrico" e o eletricista responsável, que é o nome dos seus dados; sem nome, a marca
   do app) e a identificação dos circuitos por dentro da tampa, que é o menu, só com as linhas (5.6.1: sem o nome, a
   marca e o cabeçalho).
-- **Fechar e abrir (5.6.1).** O botão "Fechar o quadro" fica embaixo, à direita: a porta gira de volta e a câmera volta
-  para ela. Fechado, o botão vira "Abrir o quadro", a porta inteira também abre e o menu sai do alcance do toque e do
+- **Fechar e abrir (5.6.1).** O botão "Fechar" fica no canto de baixo da tela, à direita (fora da cena, do mesmo tamanho em qualquer escala): a porta gira de volta e a câmera volta
+  para ela. Fechado, o botão vira "Abrir", a porta inteira também abre e o menu sai do alcance do toque e do
   leitor de tela. O quadro fechado continua fechado ao voltar para o Início; ao abrir o app, ele abre sozinho.
 - **O toque não espera a cena.** A cena inteira é enfeite (`aria-hidden`). Por cima dela há uma camada parada, com um
   botão no lugar final de cada linha do menu: responde desde o primeiro instante, com a porta ainda fechada, e nunca se

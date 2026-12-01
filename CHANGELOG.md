@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.6.2 · 2026-12-01
+
+- O botão de fechar o quadro fica no canto de baixo da tela em qualquer tamanho (em tela larga ele saía da tela) e ficou
+  menor, só "Fechar" e "Abrir", para não cobrir o menu em celular estreito.
+
 ## 5.6.1 · 2026-12-01
 
 Acertos do Bruno, depois de abrir o Início novo no iPhone.

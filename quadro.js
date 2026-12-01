@@ -194,8 +194,9 @@ const Quadro = (() => {
       <a class="qd-ov" id="qd-precos" href="#/precos" data-kf-ir="precos">${so('Preços. A sua hora e os seus serviços')}</a>
       <a class="qd-ov" id="qd-mais" href="#/mais" data-kf-ir="mais">${so('Mais. Ajustes, guia e exemplo')}</a>
     </nav>
-    <button type="button" class="qd-ov" id="qd-porta">${so('Abrir o quadro')}</button>
-    <button type="button" class="qd-tampa" id="qd-tampa"><span>${trancado ? 'Abrir o quadro' : 'Fechar o quadro'}</span></button>`;
+    <button type="button" class="qd-ov" id="qd-porta">${so('Abrir o quadro')}</button>`;
+  // o botão de fechar e abrir fica fora da cena: no canto de baixo da tela, do mesmo tamanho em qualquer escala
+  const tampa = () => `<button type="button" class="qd-tampa" id="qd-tampa" aria-label="${trancado ? 'Abrir o quadro' : 'Fechar o quadro'}"><span>${trancado ? 'Abrir' : 'Fechar'}</span></button>`;
 
   /* ---------- estado: a entrada toca uma vez, quando o app abre ----------
      t0 é o instante em que a entrada começou. Cada desenho da tela leva o tempo já passado (--qd-ja), para a cena
@@ -211,7 +212,7 @@ const Quadro = (() => {
     return `<div class="${cls}" style="--qd-ja:${(-dt / 1000).toFixed(2)}s"><div class="qd-cena">
       <div class="qd-palco" aria-hidden="true"><div class="qd-g qd-cam"><div class="qd-g qd-dedo"><div class="qd-g qd-gira">${escuro ? noite(m) : m}</div></div></div></div>
       ${menu()}
-    </div></div>`;
+    </div>${tampa()}</div>`;
   }
   const segurar = sim => { segura = !!sim; };
   const fecharNovo = () => { aberto = false; };
@@ -277,7 +278,7 @@ const Quadro = (() => {
     bt.addEventListener('click', () => { pular(); abrir(!aberto); });
     // fechar e abrir o quadro: a porta gira e a câmera volta para ela; fechado, o menu sai do alcance e a porta inteira abre
     const tampa = raiz.querySelector('#qd-tampa');
-    const trancar = sim => { pular(); if (sim) abrir(false); trancado = !!sim; raiz.classList.toggle('qd-tr', trancado); tampa.firstElementChild.textContent = trancado ? 'Abrir o quadro' : 'Fechar o quadro'; };
+    const trancar = sim => { pular(); if (sim) abrir(false); trancado = !!sim; raiz.classList.toggle('qd-tr', trancado); tampa.firstElementChild.textContent = trancado ? 'Abrir' : 'Fechar'; tampa.setAttribute('aria-label', trancado ? 'Abrir o quadro' : 'Fechar o quadro'); };
     tampa.addEventListener('click', () => trancar(!trancado));
     raiz.querySelector('#qd-porta').addEventListener('click', () => { trancar(false); tampa.focus({ preventScroll: true }); });
     nav.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b && novo) novo(b.dataset.novoTipo); });

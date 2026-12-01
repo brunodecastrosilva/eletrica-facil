@@ -168,8 +168,8 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-nb #qd-novo:focus-visible{outline-color:var(--kf-focus);outline-offset:1px}
 
 /* fechar e abrir o quadro: o botão fica embaixo, à direita, onde o toque alcança; fechado, a porta inteira também abre */
-.qd-tampa{position:absolute;right:6px;bottom:6px;z-index:6;box-sizing:border-box;height:64px;margin:0;padding:10px 8px;border:0;background:transparent;color:var(--tinta);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.qd-tampa span{display:block;height:44px;padding:0 18px;border-radius:22px;background:var(--sup);box-shadow:0 0 0 1.5px var(--linha),0 3px 10px rgba(22,23,26,.1);font:700 16px/44px var(--kf-font);white-space:nowrap}
+.qd-tampa{position:absolute;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:6;box-sizing:border-box;height:64px;margin:0;padding:10px 8px;border:0;background:transparent;color:var(--tinta);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.qd-tampa span{display:block;height:44px;padding:0 16px;border-radius:22px;background:var(--sup);box-shadow:0 0 0 1.5px var(--linha),0 3px 10px rgba(22,23,26,.1);font:700 16px/44px var(--kf-font);white-space:nowrap}
 .qd-tampa:active span{background:var(--sup-2)}
 .qd-tampa:focus-visible{outline:none}
 .qd-tampa:focus-visible span{outline:2.5px solid var(--kf-focus);outline-offset:2px}
