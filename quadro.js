@@ -38,15 +38,13 @@ const Quadro = (() => {
   const IXS = [34, 58, 82, 106];     // os quatro módulos de cada fileira, em x do interior
   const ZT = -64, PROF = ZP - ZT;    // o fundo da caixa e a profundidade dela (cabe o aparelho de 69 mm sobre o trilho)
   const ZTR = ZT + 10;               // a frente do trilho, onde o aparelho encosta
-  const IXT = 13;                    // por onde o condutor de aterramento desce para o eletrodo
-  const BX0 = 9, BT = i => BX0 + 8 + i * 15; // onde a barra dos barramentos começa (x do interior) e o x de cada um dos 8 terminais
   /* Bitolas (pedido do Bruno, 01/12/2026), na escala dos aparelhos (24 px por 17,5 mm), pelo diâmetro externo do cabo
      flexível de 750 V (catálogo SIL Flexsil, conferido em 01/12/2026): 10 mm², 5,9 mm; 4 mm², 4,0 mm; 2,5 mm², 3,4 mm. */
   const MM = MOD_PX => MOD_PX * 24 / 17.5;
-  const W10 = +MM(5.9).toFixed(1), W4 = +MM(4.0).toFixed(1), W25 = +MM(3.4).toFixed(1); // ramal principal e ligações internas; DPS; circuitos
+  const FINO = 0.8;                  // os cabos são desenhados a 80% da medida real (decisão do Bruno, 01/12/2026): na medida inteira pareciam grossos
+  const W10 = +(MM(5.9) * FINO).toFixed(1), W4 = +(MM(4.0) * FINO).toFixed(1), W25 = +(MM(3.4) * FINO).toFixed(1); // ramal principal e ligações internas; DPS; circuitos
   const BIT = [W25, W25, W25, W25];  // grossura do fio de cada circuito: todos de 2,5 mm²
   const AMP = [10, 16, 20, 32];      // corrente de cada disjuntor
-  const IXA = 100;                   // por onde a alimentação entra, em x do interior
   const E = 3;                       // a folha do menu e a etiqueta de perigo são escritas 3 vezes maiores e encolhidas: a letra miúda não esbarra no tamanho mínimo de letra do navegador
   const T_ENTRADA = 2650;            // duração da entrada, em ms (igual à da câmera, em quadro.css)
   const CAIXA_H = 660, K_MIN = 0.72, K_MAX = 1.5; // a altura que a porta precisa (px do desenho de 390 de largura) e os limites da escala
@@ -63,7 +61,10 @@ const Quadro = (() => {
   const DOBRA = { f: '#E7E4DC', t: '#FBFAF7', d: '#C9C6BE', e: '#D6D3CB' };
   const LATAO = { f: '#D9B65A', t: '#F2D88E', d: '#A8862F', e: '#BF9C42' };
   const DPSC = { f: '#D8322E', t: '#EC5B52', d: '#A52420', e: '#BC2A26' }; // o vermelho do DPS
-  const PRETO = '#2B2D33', VERM = '#D4402B', AZ = '#56B0E6', VD = '#2E9F5C'; // fase da alimentação, fase dos circuitos, neutro e proteção (NBR 5410)
+  // cores dos condutores (NBR 5410), fortes para se lerem sobre o fundo claro da caixa, cada uma com o seu contorno escuro
+  const PRETO = '#26282E', VERM = '#D62A1E', AZ = '#1B6FD0', VD = '#17964A';
+  const BORDA = { [PRETO]: '#0E0F12', [VERM]: '#8E1A12', [AZ]: '#0F4688', [VD]: '#0C5F2E' };
+  const LUVA = { [W25]: '#2A62C9', [W4]: '#8E9299', [W10]: '#C8322B' }; // a luva do ilhós muda de cor com a bitola (2,5 azul; 4 cinza; 10 vermelha)
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n1 = v => +(+v).toFixed(1);
@@ -95,64 +96,77 @@ const Quadro = (() => {
   }
   const FENDA = '<i class="qd-fenda" style="background:#C9C6BE"></i>';   // o rasgo por onde a alavanca corre
   // disjuntor geral, de 1 polo, na primeira posição; arma junto com o IDR
-  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD, [MOD / 2], luz(0) + FENDA, [0, 12]);
+  const geral = () => aparelho(IX0 + IXS[0], CY2, MOD, [MOD / 2], luz(0) + FENDA, [0, 12]);
   // IDR de 2 polos: dois módulos, alavanca larga e botão de teste
-  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2, [MOD / 2, MOD * 1.5], luz(0) + FENDA + '<i class="qd-tst" style="background:#C3C5CA"></i>', [0, 30]);
+  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY2, MOD * 2, [MOD / 2, MOD * 1.5], luz(0) + FENDA + '<i class="qd-tst" style="background:#C3C5CA"></i>', [0, 30]);
   // DPS monopolar: vermelho, com a faixa branca da frente e o visor de estado (verde: em serviço)
-  const dps = ix => aparelho(IX0 + ix, CY1, MOD, [MOD / 2], '<i class="qd-faixa" style="background:#F7F6F2"></i><i class="qd-visor" style="background:#2E9F5C;box-shadow:0 0 0 1px #1F7A44"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC });
-  const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD, [MOD / 2], luz(k + 1) + FENDA, [k + 1, 12]);
+  const dps = ix => aparelho(IX0 + ix, CY2, MOD, [MOD / 2], '<i class="qd-faixa" style="background:#F7F6F2"></i><i class="qd-visor" style="background:#2E9F5C;box-shadow:0 0 0 1px #1F7A44"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC });
+  const disjuntor = k => aparelho(IX0 + IXS[k], CY1, MOD, [MOD / 2], luz(k + 1) + FENDA, [k + 1, 12]);
 
   /* ---------- fios, barramentos e eletrodutos ---------- */
-  const fio = (d, cor, larg) => `<path d="${d}" fill="none" stroke="rgba(22,23,26,.22)" stroke-width="${n1(larg + 1.4)}" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.2 2)"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // cabo: o contorno escuro por baixo e a cor por cima; sem sombra
+  const fio = (d, cor, larg) => `<path d="${d}" fill="none" stroke="${BORDA[cor] || '#16171A'}" stroke-width="${n1(larg + 1.1)}" stroke-linecap="butt" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linecap="butt" stroke-linejoin="round"/>`;
   /* Os fios ocupam a profundidade da caixa (pedido do Bruno, 01/12/2026): entram e saem pelas bocas dos eletrodutos, que
      ficam no meio do teto e do piso da caixa (z = ZB). Os eletrodutos seguem por dentro da parede e não aparecem. */
   const ZB = ZT + PROF / 2, ZF = ZT + 17.6;           // o plano das bocas e dos bornes dos aparelhos; o plano da frente dos barramentos
   const plano = (alto, tf, dentro) => `<svg class="qd-f qd-svg" width="${LI}" height="${alto}" viewBox="0 0 ${LI} ${alto}" style="overflow:visible;transform-origin:0 0;transform:${tf}">${dentro}</svg>`;
-  // plano inclinado: começa em (y0, z0) e termina em (y1, z1); os fios descem retos por ele
-  function rampa(y0, z0, y1, z1, desenho) {
-    const L = n1(Math.hypot(y1 - y0, z1 - z0)), ang = n1(Math.atan2(z1 - z0, y1 - y0) * 180 / Math.PI);
-    return plano(L, `translate3d(${IX0}px,${IY0 + y0}px,${z0}px) rotateX(${ang}deg)`, desenho(L));
-  }
-  /* terminal olhal (pedido do Bruno, 01/12/2026): nos barramentos, cada condutor termina num terminal de anel, preso
-     pelo parafuso do terminal; o corpo prensado fica por cima da ponta do cabo. "ang" gira o terminal: 0, o cabo sai
-     para baixo; 90, para a esquerda; -90, para a direita; 180, para cima. */
-  const anel = (x, y, w) => `<g transform="translate(${n1(x)} ${n1(y)})"><circle r="${n1(w / 2 + 1.5)}" fill="#C9CCD2" stroke="#8E9299" stroke-width=".5"/><circle r="${n1(w / 4 + 0.9)}" fill="#8E9299"/><path d="M${n1(-w / 4 - 0.4)} 0H${n1(w / 4 + 0.4)}" stroke="#5D6068" stroke-width=".7"/></g>`;
-  const prensa = (x, y, ang, w) => `<rect transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(ang)})" x="${n1(-w / 2 - 0.5)}" y="2.6" width="${n1(w + 1)}" height="${n1(w + 1.6)}" rx="1.2" fill="#C9CCD2" stroke="#8E9299" stroke-width=".5"/>`;
-  const olhal = (x, y, ang, w) => prensa(x, y, ang, w) + anel(x, y, w);
-  // junto ao fundo: o neutro da alimentação desce ao BEP e, equipotencializado, sobe para o IDR; o DPS descarrega no BEP; o neutro sai do IDR para o barramento de neutro
+  /* terminal ilhós (pedido do Bruno, 01/12/2026, pelas fotos de quadros reais): a ponta do cabo leva uma luva de plástico,
+     da cor da bitola, e um tubo de metal, que entra no furo do barramento ou no borne do aparelho; o parafuso aperta
+     por cima. (x, y) é onde a capa do cabo acaba; "ang" 0 aponta o tubo para baixo, 180 para cima. */
+  const ilhos = (x, y, ang, w) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${ang})"><rect x="${n1(-w * 0.3)}" y="3.6" width="${n1(w * 0.6)}" height="6" fill="#C9CCD2" stroke="#8E9299" stroke-width=".4"/><rect x="${n1(-w / 2 - 0.9)}" y="-0.6" width="${n1(w + 1.8)}" height="4.4" rx="0.9" fill="${LUVA[w]}" stroke="#16171A" stroke-opacity=".35" stroke-width=".4"/></g>`;
+  // medidas da fiação (x e y do interior)
+  const YB = 344, BEP0 = 30, BEPL = 106;                       // o BEP, embaixo: de onde começa e o comprimento
+  const TB = { pen: 38, pe: [50, 58, 66, 74], n: 82, dps: 106, terra: 127 }; // os terminais do BEP
+  const YN = 24, NB0 = 18, NBL = 104;                          // o barramento de neutro, em cima, junto às saídas dos circuitos
+  const TN = { c: IXS.map(x => x - 6), sobe: 114 };            // os terminais dele: um por circuito e o que recebe o neutro do IDR
+  const YBT = YB - 4.5 - 9.6, YNT = YN - 4.5 - 9.6;            // onde a capa do cabo acaba, acima de cada barramento
+  const canto = (pts, r = 4) => pts.map(([x, y], i) => {      // caminho em ângulo reto, com os cantos arredondados, como num chicote arrumado
+    if (i === 0) return `M${x} ${y}`;
+    if (i === pts.length - 1) return `L${x} ${y}`;
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i + 1], a = Math.hypot(x - x0, y - y0), b = Math.hypot(x1 - x, y1 - y), q = Math.min(r, a / 2, b / 2);
+    return `L${n1(x - (x - x0) / a * q)} ${n1(y - (y - y0) / a * q)}Q${x} ${y} ${n1(x + (x1 - x) / b * q)} ${n1(y + (y1 - y) / b * q)}`;
+  }).join('');
+  const fita = (x, y, w, h) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" rx="0.8" fill="#F1EFEA" stroke="#8E9299" stroke-width=".4"/>`; // abraçadeira
+  /* plano de trás, rente aos barramentos: o neutro da alimentação chega ao BEP e sai dele, equipotencializado, para o
+     IDR; o DPS descarrega no BEP; os condutores de proteção sobem em chicote pela esquerda e os neutros saem do
+     barramento de cima; o neutro do IDR sobe pela direita até esse barramento; o aterramento desce para o eletrodo. */
   function fiosFundo() {
     const [a, b, c, d] = IXS;
-    return plano(370, `translate3d(${IX0}px,${IY0}px,${ZF}px)`,
-      fio(`M${d} 154C${d} 170 121 164 121 184L121 300C121 322 ${BT(5)} 318 ${BT(5)} 344`, VD, W4)       // DPS: ao BEP (4 mm²)
-      + fio(`M${BT(6)} 344C${BT(6)} 322 127 324 127 300L127 46C127 14 ${c + 2} 20 ${c + 2} 40`, AZ, W10) // do BEP, o neutro sobe para o IDR
-      + fio(`M135.5 30L135.5 336C135.5 344 133 344 ${BT(7) + 9} 344L${BT(7)} 344`, AZ, W10)              // neutro da alimentação: ao BEP
-      + fio(`M${c} 154C${c} 174 6 160 6 182L6 316C6 324 7 324 ${BT(0) - 8} 324L${BT(0)} 324`, AZ, W10)   // neutro: do IDR ao barramento de neutro
-      + olhal(BT(5), 344, 180, W4) + olhal(BT(6), 344, 180, W10) + olhal(BT(7), 344, -90, W10) + olhal(BT(0), 324, 90, W10)
-      + [0, 1, 2, 3].map(k => anel(BT(k + 1), 324, W25) + anel(BT(k + 1), 344, W25)).join('') + anel(BT(0), 344, W10)); // os anéis dos condutores que saem em rampa ficam aqui, rentes à barra
+    const pe = k => canto([[TB.pe[k], YBT], [TB.pe[k], 326 - 4 * k], [2.6 + 3.7 * k, 326 - 4 * k], [2.6 + 3.7 * k, 5 + 3.9 * k], [IXS[k] + 6, 5 + 3.9 * k], [IXS[k] + 6, 0]], 3);
+    let s = [3, 2, 1, 0].map(k => fio(pe(k), VD, W25)).join('')
+      + fita(0.4, 250, 15.6, 3) + fita(0.4, 90, 15.6, 3)
+      + fio(`M${c} 307L${c} ${YBT}`, AZ, W10)                                                          // do BEP ao IDR: o neutro, já equipotencializado
+      + fio(`M${d} 310L${d} ${YBT}`, VD, W4)                                                           // DPS: ao BEP
+      + fio(canto([[134, 370], [134, 322], [TB.terra, 322], [TB.terra, YBT]], 4), VD, W10)             // aterramento: do eletrodo ao BEP
+      + fio(canto([[c, 183], [c, 172], [131, 172], [131, 6], [TN.sobe, 6], [TN.sobe, YNT]], 5), AZ, W10) // neutro: do IDR ao barramento de neutro
+      + IXS.map((x, k) => fio(`M${x - 6} 0L${x - 6} ${YNT}`, AZ, W25)).join('')                        // neutro de cada circuito
+      + IXS.map((x, k) => `<path class="qd-pn qd-pn${k}" pathLength="100" d="M${x - 6} 0L${x - 6} ${YNT}" fill="none" stroke-width="${n1(W25 + 0.6)}" stroke-linecap="butt"/>`).join('');
+    s += TB.pe.map(x => ilhos(x, YBT, 0, W25)).join('') + ilhos(c, YBT, 0, W10) + ilhos(c, 307, 180, W10) + ilhos(d, YBT, 0, W4) + ilhos(d, 310, 180, W4)
+      + ilhos(TB.terra, YBT, 0, W10) + ilhos(c, 183, 0, W10) + ilhos(TN.sobe, YNT, 0, W10) + TN.c.map(x => ilhos(x, YNT, 0, W25)).join('');
+    return plano(370, `translate3d(${IX0}px,${IY0}px,${ZF}px)`, s);
   }
-  // no plano das bocas: a fase sai do eletroduto de cima e entra no disjuntor geral; do geral, dá a volta pela lateral e entra no IDR; do borne do IDR sai a derivação para o DPS; as fases dos circuitos descem dos disjuntores e entram nos eletrodutos de baixo
+  /* plano da frente, o dos bornes: a alimentação entra por baixo; a fase sobe pela esquerda até o disjuntor geral, passa
+     por baixo para o IDR e sai dele para o pente; dali, cada disjuntor manda a sua fase para o eletroduto de cima. A
+     derivação do DPS sai do borne de entrada do IDR, depois do geral, e sobe pela direita. O neutro da alimentação vai
+     direto ao BEP. */
   function fiosMeio() {
-    const [a, b, c, d] = IXS, e = IXA;
-    let s = fio(`M${b} 154L${b} 184`, VERM, W10)                                                       // fase: do IDR ao pente
-      + fio(`M${a} 154C${a} 176 11 174 11 152L11 48C11 12 ${b - 2} 12 ${b - 2} 40`, PRETO, W10)        // fase: do geral ao IDR, pela lateral
-      + fio(`M${d} 40C${d} 18 ${b + 4} 24 ${b + 4} 40`, PRETO, W4)                                     // derivação da fase para o DPS (4 mm²)
-      + fio(`M${e - 5} 0C${e - 5} 34 ${a} 8 ${a} 40`, PRETO, W10);                                     // fase da alimentação, no disjuntor geral
-    IXS.forEach((x, k) => { s += fio(`M${x} 302L${x} 370`, VERM, BIT[k]); });
-    IXS.forEach((x, k) => { s += `<path class="qd-pf qd-pf${k}" pathLength="100" d="M${x} 302L${x} 370" fill="none" stroke-width="${n1(BIT[k] + 0.6)}" stroke-linecap="round"/>`; });
+    const [a, b, c, d] = IXS;
+    let s = fio(canto([[18, 370], [18, 174], [a, 174], [a, 183]], 5), PRETO, W10)                      // fase da alimentação: ao disjuntor geral
+      + fio(canto([[12, 370], [12, 317], [TB.pen, 317], [TB.pen, YBT]], 5), AZ, W10)                   // neutro da alimentação: ao BEP
+      + fio(canto([[a, 307], [a, 316], [b - 2.5, 316], [b - 2.5, 307]], 4), PRETO, W10)                // fase: do geral ao IDR
+      + fio(canto([[b + 3.5, 307], [b + 3.5, 313], [124, 313], [124, 173], [d, 173], [d, 179.5]], 4), PRETO, W4) // derivação para o DPS
+      + fio(`M${b} 183L${b} 164`, VERM, W10)                                                           // fase: do IDR ao pente
+      + fita(120.5, 240, 7, 3);
+    IXS.forEach(x => { s += fio(`M${x} 35L${x} 0`, VERM, W25); });
+    IXS.forEach((x, k) => { s += `<path class="qd-pf qd-pf${k}" pathLength="100" d="M${x} 35L${x} 0" fill="none" stroke-width="${n1(W25 + 0.6)}" stroke-linecap="butt"/>`; });
+    s += ilhos(a, 183, 0, W10) + ilhos(TB.pen, YBT, 0, W10) + ilhos(a, 307, 180, W10) + ilhos(b - 2.5, 307, 180, W10) + ilhos(b + 3.5, 307, 180, W4) + ilhos(d, 179.5, 0, W4)
+      + ilhos(b, 183, 0, W10) + ilhos(b, 164, 180, W10) + IXS.map(x => ilhos(x, 35, 0, W25)).join('');
     return plano(370, `translate3d(${IX0}px,${IY0}px,${ZB}px)`, s);
   }
-  // em rampa: o neutro da alimentação vai da boca de cima para o fundo; o neutro e a proteção de cada circuito vêm dos terminais dos barramentos, com terminal olhal, até a boca do eletroduto; o condutor de aterramento sai do BEP para o eletrodo
-  const giro = (x0, x1, L) => -Math.atan2(x1 - x0, L) * 180 / Math.PI;
-  const fiosRampa = () => rampa(0, ZB, 30, ZF, L => fio(`M${IXA + 5} 0C${IXA + 5} ${n1(L * 0.6)} 135.5 ${n1(L * 0.4)} 135.5 ${L}`, AZ, W10))
-    + rampa(324, ZF, 370, ZB - 2, L => IXS.map((x, k) => fio(`M${BT(k + 1)} 0L${x - 6} ${L}`, AZ, BIT[k])).join('')
-      + IXS.map((x, k) => `<path class="qd-pn qd-pn${k}" pathLength="100" d="M${BT(k + 1)} 0L${x - 6} ${L}" fill="none" stroke-width="${n1(BIT[k] + 0.6)}" stroke-linecap="butt"/>`).join('')
-      + IXS.map((x, k) => prensa(BT(k + 1), 0, giro(BT(k + 1), x - 6, L), BIT[k])).join(''))
-    + rampa(344, ZF, 370, ZB - 2, L => IXS.map((x, k) => fio(`M${BT(k + 1)} 0L${x + 6} ${L}`, VD, BIT[k])).join('') + fio(`M${BT(0)} 0L${IXT} ${L}`, VD, W10)
-      + IXS.map((x, k) => prensa(BT(k + 1), 0, giro(BT(k + 1), x + 6, L), BIT[k])).join('') + prensa(BT(0), 0, giro(BT(0), IXT, L), W10));
-  // barramento: a barra de latão, com um parafuso por terminal, presa em dois suportes de plástico da cor da função
-  const barra = (y, C) => caixa(IX0 + BX0 + 61, y, ZT + 10, 122, 9, 12, LATAO, Array.from({ length: 8 }, (_, i) => `<i class="qd-borne" style="left:${BT(i) - BX0 - 2.5}px;background:#A3A6AD"></i>`).join(''))
-    + caixa(IX0 + BX0 + 3, y, ZT + 8, 7, 15, 16, C) + caixa(IX0 + BX0 + 119, y, ZT + 8, 7, 15, 16, C);
-  const bocas = (xs, larg, alto) => xs.map(x => `<i class="qd-boca" style="left:${x - larg / 2}px;top:${(PROF - alto) / 2}px;width:${larg}px;height:${alto}px;background:radial-gradient(#3A3D44,#16171A)"></i>`).join('');
+  // barramento parafusável: a barra de latão com um furo e um parafuso por terminal, presa em dois suportes de plástico da cor da função
+  const barra = (x0, larg, y, C, terms) => caixa(IX0 + x0 + larg / 2, IY0 + y, ZT + 10, larg, 9, 12, LATAO, terms.map(x => `<i class="qd-borne" style="left:${n1(x - x0 - 2.5)}px;background:#A3A6AD"></i>`).join(''))
+    + caixa(IX0 + x0 - 3, IY0 + y, ZT + 8, 6, 15, 16, C) + caixa(IX0 + x0 + larg + 3, IY0 + y, ZT + 8, 6, 15, 16, C);
+  const bocas = (xs, larg, alto, topo = (PROF - alto) / 2) => xs.map(x => `<i class="qd-boca" style="left:${x - larg / 2}px;top:${topo}px;width:${larg}px;height:${alto}px;background:radial-gradient(#3A3D44,#16171A)"></i>`).join('');
 
   /* ---------- a folha do menu: a identificação dos circuitos, colada por dentro da porta ----------
      Aqui é só o desenho; quem recebe o toque é a camada de cima (menu()). ligar() tira daqui a posição de cada linha. */
@@ -192,19 +206,19 @@ const Quadro = (() => {
     face(LI, 370, `translate3d(${IX0}px,${IY0}px,${ZT}px)`, 'background:linear-gradient(180deg,#BFBCB4,#D6D3CB 16%,#D2CFC7)'),
     face(PROF, 370, `translate3d(${IX0 - PROF / 2}px,${IY0}px,${ZB}px) rotateY(90deg)`, 'background:linear-gradient(90deg,#B9B6AE,#D2CFC7)'),
     face(PROF, 370, `translate3d(${IX0 + LI - PROF / 2}px,${IY0}px,${ZB}px) rotateY(-90deg)`, 'background:linear-gradient(90deg,#D9D6CE,#C9C6BE)'),
-    face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#D9D6CE,#F1EFEA)', bocas(IXS, 17, 30) + bocas([IXT], 11, 18)),
-    face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:#C2BFB7', bocas([IXA], 21, 34)),
+    face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#D9D6CE,#F1EFEA)', bocas([15], 21, 30) + bocas([134], 12, 18, 9)),
+    face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:#C2BFB7', bocas(IXS, 18, 42, ZP + 11)),
     fiosFundo(),
     // trilhos dos aparelhos
     caixa(IX0 + 70, CY1, ZT + 5, 112, 26, 10, TRILHO),
     caixa(IX0 + 70, CY2, ZT + 5, 112, 26, 10, TRILHO),
     // barramentos: o de neutro (suportes azuis, isolado) e o BEP (suportes verdes)
-    barra(IY0 + 324, AZUL),
-    barra(IY0 + 344, VERDE),
-    fiosMeio(), fiosRampa(),
+    barra(NB0, NBL, YN, AZUL, [...TN.c, TN.sobe]),
+    barra(BEP0, BEPL, YB, VERDE, [TB.pen, ...TB.pe, TB.n, TB.dps, TB.terra]),
+    fiosMeio(),
     geral(), idr(), dps(IXS[3]), ...[0, 1, 2, 3].map(disjuntor),
-    // o pente de fase, por cima dos quatro disjuntores
-    caixa(IX0 + 70, IY0 + 183, ZTR + 38, MOD * 4 - 4, 9, 12, PENTE),
+    // o pente de fase, nos bornes de baixo dos quatro disjuntores
+    caixa(IX0 + 70, IY0 + 160, ZTR + 38, MOD * 4 - 4, 9, 12, PENTE),
     // a moldura da caixa, rente à parede
     face(PL, 9, `translate3d(2px,-194px,${ZP}px)`, 'background:#FBFAF7;border-radius:9px 9px 0 0;box-shadow:inset 0 -1px 0 #D9D6CE'),
     face(PL, 9, `translate3d(2px,185px,${ZP}px)`, 'background:#F1EFEA;border-radius:0 0 9px 9px;box-shadow:inset 0 1px 0 #FFFFFF'),

@@ -3,6 +3,19 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.7.0 · 2026-12-01
+
+Pedido do Bruno, com fotos de quadros de verdade como referência: a fiação foi refeita.
+
+- Terminal ilhós no lugar do olhal: a ponta de cada cabo leva a luva da cor da bitola (2,5 mm² azul, 4 mm² cinza,
+  10 mm² vermelha) e o tubo de metal entra no furo do barramento ou no borne do aparelho. Barramentos parafusáveis, com
+  um parafuso por terminal.
+- Chicote arrumado: os cabos correm retos e juntos, com cantos iguais e abraçadeiras, pelas laterais da caixa.
+- A alimentação entra por baixo e os circuitos saem por cima. Os disjuntores dos circuitos subiram para a fileira de
+  cima, com o pente nos bornes de baixo; geral, diferencial e DPS desceram. O barramento de neutro fica em cima, junto
+  às saídas; o BEP, embaixo, junto à entrada.
+- Cabos a 80% da medida real (decisão do Bruno), em cores mais fortes, com contorno escuro e sem sombra.
+
 ## 5.6.5 · 2026-12-01
 
 Pedido do Bruno: bitolas normalizadas e terminal olhal nos barramentos.
