@@ -11,9 +11,8 @@
    isolado. Os dois barramentos ficam embaixo, presos no fundo: o BEP à esquerda, o de neutro à direita. O BEP recebe
    ainda o condutor de aterramento e o condutor de proteção de cada circuito. Nenhum cabo passa por trás dos aparelhos:
    as fases sobem pela esquerda; os neutros e as proteções, pela direita. De cada circuito saem três condutores para o
-   mesmo eletroduto, em cima: a fase do disjuntor, um neutro e um condutor de proteção. A cada 10 s a corrente sai por
-   um circuito: vai pela fase e volta pelo neutro. O condutor de proteção fica apagado, porque por ele só passa
-   corrente de defeito.
+   mesmo eletroduto, em cima: a fase do disjuntor, um neutro e um condutor de proteção. A cada 10 s um disjuntor
+   acende, com a linha dele no menu; os cabos não se acendem (pedido do Bruno, 01/12/2026).
 
    Os barramentos seguem os de um quadro de verdade (Steck, 8 terminais, 89 × 21 × 13 mm): uma barra de latão com um
    parafuso por terminal, presa em dois suportes de plástico, azuis no neutro e verdes no de proteção.
@@ -138,20 +137,23 @@ const Quadro = (() => {
      À direita sobem, lado a lado, o chicote dos neutros e o das proteções; à esquerda, o das fases, ao lado dos dois
      cabos principais, que ficam no plano da frente (pedidos do Bruno, 01/12/2026). */
   const COL = 3.9;
-  const cPe = k => { const j = 3 - k, x = 130.6 + COL * ((j + 1) % 2); return canto([[TB.pe[k], YBT], [TB.pe[k], 341 - PASSO * j], [x, 341 - PASSO * j], [x, 5.5 + PASSO * j], [IXS[k] + 6, 5.5 + PASSO * j], [IXS[k] + 6, 0]], 3); };
-  const cNe = k => { const j = 3 - k, t = TN.c[k], x = 121.6 + COL * ((j + 1) % 2); return canto([[t, YBT], [t, 343.3 - PASSO * j], [x, 343.3 - PASSO * j], [x, 7.8 + PASSO * j], [IXS[k] - 6, 7.8 + PASSO * j], [IXS[k] - 6, 0]], 3); };
-  const cFase = k => { const x = 2.3 + COL * (k % 2); return canto([[IXS[k], 307], [IXS[k], 312 + PASSO * (3 - k)], [x, 312 + PASSO * (3 - k)], [x, 2.8 + PASSO * k], [IXS[k], 2.8 + PASSO * k], [IXS[k], 0]], 3); };
-  const pulso = (cls, k, d) => `<path class="${cls} ${cls}${k}" pathLength="100" d="${d}" fill="none" stroke-width="${n1(W25 + 0.6)}" stroke-linecap="butt" stroke-linejoin="round"/>`;
-  const pulsoN = k => pulso('qd-pn', k, `M${IXS[k] - 6} 0L${IXS[k] - 6} ${n1(7.8 + PASSO * (3 - k))}`);
+  /* Cabos da mesma hierarquia correm numa linha só, um sobre o outro, sem fazer escada (pedido do Bruno, 01/12/2026):
+     as fases que saem dos disjuntores, as proteções e os neutros dos circuitos. */
+  const YF = 313, YPE = 330.5, YNC = 341, TF = 7, TPE = 11.5, TNC = 16, DX = 4.5;   // a altura de cada linha, embaixo e em cima
+  const cPe = k => { const x = 130.6 + COL * (k % 2); return canto([[TB.pe[k], YBT], [TB.pe[k], YPE], [x, YPE], [x, TPE], [IXS[k] + DX, TPE], [IXS[k] + DX, 0]], 3); };
+  const cNe = k => { const x = 121.6 + COL * (k % 2); return canto([[TN.c[k], YBT], [TN.c[k], YNC], [x, YNC], [x, TNC], [IXS[k] - DX, TNC], [IXS[k] - DX, 0]], 3); };
+  const cFase = k => { const x = 2.3 + COL * (k % 2); return canto([[IXS[k], 307], [IXS[k], YF], [x, YF], [x, TF], [IXS[k], TF], [IXS[k], 0]], 3); };
+  // a ponta do cabo escurece ao entrar na boca do eletroduto
+  const some = (x, y, w) => `<path d="M${x} ${y}L${x} ${y < 100 ? y + 5 : y - 5}" fill="none" stroke="#16171A" stroke-opacity=".5" stroke-width="${n1(w + 1.1)}"/>`;
   /* plano de trás, rente aos barramentos: as proteções dos circuitos sobem do BEP pela direita. O neutro e o
      aterramento principais entram no BEP por baixo. Nenhum cabo passa por trás dos aparelhos (pedido do Bruno, 01/12/2026). */
   function fiosFundo() {
     const [a, b, c, d] = IXS;
     let s = fio(`M${TB.terra} 370L${TB.terra} ${YBB}`, VD, W10)                                         // aterramento: do eletrodo ao BEP, por baixo
       + fio(`M${TB.pen} 370L${TB.pen} ${YBB}`, AZ, W10)                                                // neutro da alimentação: ao BEP, por baixo
-      + [0, 1].map(k => fio(cPe(k), VD, W25)).join('') + [0, 1].map(k => fio(cNe(k), AZ, W25) + pulsoN(k)).join('') // os dois de trás de cada chicote
+      + [0, 1].map(k => fio(cPe(k), VD, W25)).join('') + [0, 1].map(k => fio(cNe(k), AZ, W25)).join('') // os dois de trás de cada chicote
       + fita(120, 250, 17, 3) + fita(120, 100, 17, 3);
-    s += TB.pe.map(x => ilhos(x, YBT, 0, W25)).join('') + ilhos(TB.terra, YBB, 180, W10) + ilhos(TB.pen, YBB, 180, W10)
+    s += [0, 1].map(k => some(IXS[k] + DX, 0, W25) + some(IXS[k] - DX, 0, W25)).join('') + some(TB.terra, 370, W10) + some(TB.pen, 370, W10) + TB.pe.map(x => ilhos(x, YBT, 0, W25)).join('') + ilhos(TB.terra, YBB, 180, W10) + ilhos(TB.pen, YBB, 180, W10)
 ;
     return plano(370, `translate3d(${IX0}px,${IY0}px,${ZF}px)`, s);
   }
@@ -162,27 +164,39 @@ const Quadro = (() => {
      plano dos bornes, para os aparelhos não os cobrirem; "rente" acha, neste plano, o ponto que cai em cima de um
      terminal do barramento, que fica mais ao fundo (a cena tem perspectiva de 1100 px, com o centro na origem). */
   const XDP = 125.9, XNE = 131.2, XNI = 136.2;                  // na lateral, de dentro para fora: a descarga do DPS, o neutro que sobe ao IDR e o que desce dele
-  const rente = (x, y) => { const f = (1100 - ZB) / (1100 - ZF); return [n1((x + IX0) * f - IX0), n1((y + IY0) * f - IY0)]; };
+  const YDP = 318, YNE = 324.5, YNI = 336.3, ZC = ZM + 4;       // a altura em que cada um cruza para o barramento; o plano em que cruza, perto dos barramentos
   /* Os barramentos ficam presos no fundo da caixa, embaixo (pedido do Bruno, 01/12/2026, pela foto de um quadro real):
-     os cabos chegam neles por cima; só o neutro e o aterramento do ramal entram por baixo, direto da boca do piso. */
+     os cabos chegam neles por cima; só o neutro e o aterramento do ramal entram por baixo, direto da boca do piso.
+     Os bornes dos aparelhos ficam mais à frente que os barramentos: estes três cabos descem a lateral no plano dos
+     bornes, recuam (trecho em profundidade, duas fitas cruzadas) e seguem até o barramento no plano dele. Assim o
+     terminal encosta no barramento de qualquer ângulo, e não só de frente. */
+  const recuo = (x, y, w, cor) => { const D = ZB - ZC, zc = (ZB + ZC) / 2, e = `background:${cor};box-shadow:inset 0 0 0 .6px ${BORDA[cor] || '#16171A'}`;
+    return face(n1(w), D, `translate3d(${n1(IX0 + x - w / 2)}px,${n1(IY0 + y - D / 2)}px,${zc}px) rotateX(90deg)`, e) + face(D, n1(w), `translate3d(${n1(IX0 + x - D / 2)}px,${n1(IY0 + y - w / 2)}px,${zc}px) rotateY(90deg)`, e); };
   function fiosChicote() {
-    const [, , c, d] = IXS, [nx, ny] = rente(TN.idr, YBT - 0.8), [ex, ey] = rente(TB.n, YBT - 0.8), [px, py] = rente(TB.dps, YBT - 0.8);
-    let s = fio(canto([[c, 163], [c, 176], [XNI, 176], [XNI, 334.5], [nx, 334.5], [nx, ny]], 3), AZ, W10)    // neutro: do IDR ao barramento de neutro, logo abaixo
-      + fio(canto([[ex, ey], [ex, 332.5], [XNE, 332.5], [XNE, 10.5], [c, 10.5], [c, 31]], 3), AZ, W10)     // neutro, já equipotencializado: do BEP ao borne de cima do IDR
-      + fio(canto([[d, 166], [d, 170.5], [XDP, 170.5], [XDP, 329.8], [px, 329.8], [px, py]], 3), VD, W4)   // DPS: ao BEP
+    const [, , c, d] = IXS;
+    let s = fio(canto([[XNE, YNE + W10 / 2], [XNE, 25], [c, 25], [c, 34.6]], 3), AZ, W10)               // neutro, já equipotencializado: sobe do BEP ao borne de cima do IDR
+      + fio(canto([[c, 159.5], [c, 176], [XNI, 176], [XNI, YNI + W10 / 2]], 3), AZ, W10)                   // neutro: desce do IDR
+      + fio(canto([[d, 162.7], [d, 170.5], [XDP, 170.5], [XDP, YDP + W4 / 2]], 3), VD, W4)                 // DPS: desce para o BEP
       + fita(122.4, 250, 17.6, 3) + fita(122.4, 205, 17.6, 3);
-    s += ilhos(c, 163, 180, W10) + ilhos(nx, ny, 0, W10) + ilhos(ex, ey, 0, W10) + ilhos(c, 31, 0, W10) + ilhos(d, 166, 180, W4) + ilhos(px, py, 0, W4);
+    s += ilhos(c, 159.5, 180, W10) + ilhos(c, 34.6, 0, W10) + ilhos(d, 162.7, 180, W4);
     return plano(370, `translate3d(${IX0}px,${IY0}px,${ZB}px)`, s);
+  }
+  function fiosChegada() {
+    let s = fio(canto([[XNI + W10 / 2, YNI], [TN.idr, YNI], [TN.idr, YBT]], 3), AZ, W10)                     // neutro do IDR: ao barramento de neutro
+      + fio(canto([[XNE + W10 / 2, YNE], [TB.n, YNE], [TB.n, YBT]], 3), AZ, W10)                            // neutro para o IDR: sai do BEP
+      + fio(canto([[XDP + W4 / 2, YDP], [TB.dps, YDP], [TB.dps, YBT]], 3), VD, W4);                         // DPS: chega ao BEP
+    s += ilhos(TN.idr, YBT, 0, W10) + ilhos(TB.n, YBT, 0, W10) + ilhos(TB.dps, YBT, 0, W4);
+    return plano(370, `translate3d(${IX0}px,${IY0}px,${ZC}px)`, s) + recuo(XNI, YNI, W10, AZ) + recuo(XNE, YNE, W10, AZ) + recuo(XDP, YDP, W4, VD);
   }
   /* plano do meio: os dois cabos da frente de cada chicote da direita (os neutros sobem do barramento de neutro, logo
      abaixo; as proteções vêm do BEP, à esquerda, e cruzam por cima dos barramentos). A fase principal entra por baixo, sobe pela esquerda até o borne de cima do disjuntor geral e,
      do borne de baixo dele, dá a volta pela esquerda até o borne de cima do IDR. */
   function fiosEntre() {
     const [a, b, c, d] = IXS;
-    let s = [2, 3].map(k => fio(cPe(k), VD, W25)).join('') + [2, 3].map(k => fio(cNe(k), AZ, W25) + pulsoN(k)).join('') // os dois da frente de cada chicote
-      + [2, 3].map(k => fio(cFase(k), VERM, W25) + pulso('qd-pf', k, cFase(k))).join('')                 // as duas fases de trás
+    let s = [2, 3].map(k => fio(cPe(k), VD, W25)).join('') + [2, 3].map(k => fio(cNe(k), AZ, W25)).join('') // os dois da frente de cada chicote
+      + [2, 3].map(k => fio(cFase(k), VERM, W25)).join('')                 // as duas fases de trás
       + fita(120, 250, 17, 3) + fita(120, 100, 17, 3);
-    s += TN.c.map(x => ilhos(x, YBT, 0, W25)).join('');
+    s += TN.c.map(x => ilhos(x, YBT, 0, W25)).join('') + [2, 3].map(k => some(IXS[k], 0, W25) + some(IXS[k] + DX, 0, W25) + some(IXS[k] - DX, 0, W25)).join('');
     return plano(370, `translate3d(${IX0}px,${IY0}px,${ZM}px)`, s);
   }
   /* plano da frente, o dos bornes: do IDR a fase desce, preta, ao pente, em cima dos disjuntores dos circuitos; cada
@@ -190,14 +204,14 @@ const Quadro = (() => {
      DPS sai do borne de cima do IDR, depois do geral. */
   function fiosMeio() {
     const [a, b, c, d] = IXS;
-    let s = fio(canto([[b + 3.5, 31], [b + 3.5, 18], [d, 18], [d, 28]], 3), PRETO, W4)                 // derivação para o DPS, depois do geral e antes do IDR
-      + fio(`M${b} 163L${b} 176`, PRETO, W10)                                                          // fase: do IDR ao pente (preta: pedido do Bruno)
-      + [1, 0].map(k => fio(cFase(k), VERM, W25) + pulso('qd-pf', k, cFase(k))).join('')                 // as duas fases da frente
-      + fio(canto([[a, 163], [a, 172.5], [17.4, 172.5], [17.4, 13], [b - 2.5, 13], [b - 2.5, 31]], 4), PRETO, W10) // fase: do geral, pela lateral, ao IDR
-      + fio(canto([[10.6, 370], [10.6, 22], [a, 22], [a, 31]], 4), PRETO, W10)   // fase da alimentação: ao borne de cima do geral
+    let s = fio(canto([[b + 3.5, 34.6], [b + 3.5, 18], [d, 18], [d, 31.4]], 3), PRETO, W4)                 // derivação para o DPS, depois do geral e antes do IDR
+      + fio(`M${b} 159.5L${b} 176`, PRETO, W10)                                                          // fase: do IDR ao pente (preta: pedido do Bruno)
+      + [1, 0].map(k => fio(cFase(k), VERM, W25)).join('')                 // as duas fases da frente
+      + fio(canto([[a, 159.5], [a, 172.5], [17.4, 172.5], [17.4, 13], [b - 2.5, 13], [b - 2.5, 34.6]], 4), PRETO, W10) // fase: do geral, pela lateral, ao IDR
+      + fio(canto([[10.6, 370], [10.6, 22], [a, 22], [a, 34.6]], 4), PRETO, W10)   // fase da alimentação: ao borne de cima do geral
       + fita(0, 230, 21.2, 3) + fita(0, 80, 21.2, 3);
-    s += ilhos(a, 163, 180, W10) + ilhos(b - 2.5, 31, 0, W10) + ilhos(a, 31, 0, W10);
-    s += ilhos(b + 3.5, 31, 0, W4) + ilhos(d, 28, 0, W4) + ilhos(b, 163, 180, W10) + ilhos(b, 176, 0, W10) + IXS.map(x => ilhos(x, 307, 180, W25)).join('');
+    s += ilhos(a, 159.5, 180, W10) + ilhos(b - 2.5, 34.6, 0, W10) + ilhos(a, 34.6, 0, W10) + some(10.6, 370, W10);
+    s += ilhos(b + 3.5, 34.6, 0, W4) + ilhos(d, 31.4, 0, W4) + ilhos(b, 159.5, 180, W10) + ilhos(b, 176, 0, W10) + IXS.map(x => ilhos(x, 307, 180, W25)).join('') + [0, 1].map(k => some(IXS[k], 0, W25)).join('');
     return plano(370, `translate3d(${IX0}px,${IY0}px,${ZB}px)`, s);
   }
   // barramento parafusável: a barra de latão com um furo e um parafuso por terminal, presa em dois suportes de plástico da cor da função
@@ -226,8 +240,8 @@ const Quadro = (() => {
   const PG_L = 136, PG_A = 82, PG_Y = -112; // largura e altura da etiqueta e o alto dela na porta: acima do fecho
   const perigo = nome => `<i class="qd-zebra"></i>
       <div class="qd-pg-meio"><img class="qd-pg-tri" src="icons/perigo.png" alt="" width="360" height="339" decoding="async">
-        <div class="qd-pg-tx"><b>PERIGO</b><strong>Risco de choque elétrico</strong><span>Apenas pessoas qualificadas podem abrir o quadro energizado.</span></div></div>
-      <div class="qd-pg-pe">${nome ? `<span>Eletricista responsável ·</span> <b>${esc(nome)}</b>` : '<img src="icons/icon-192.png" alt="" width="24" height="24" decoding="async"><b>Elétrica Fácil</b>'}</div>`;
+        <div class="qd-pg-tx"><b>PERIGO</b><strong>Risco de choque elétrico</strong></div></div>
+      ${nome ? `<div class="qd-pg-pe"><span>Eletricista responsável ·</span> <b>${esc(nome)}</b></div>` : ''}`;
 
   /* ---------- o modelo inteiro ---------- */
   const FECHO = lado => `<i class="qd-fecho" style="${lado};background:#E1DED6"></i>`;
@@ -243,8 +257,8 @@ const Quadro = (() => {
     face(LI, 370, `translate3d(${IX0}px,${IY0}px,${ZT}px)`, 'background:linear-gradient(180deg,#BFBCB4,#D6D3CB 16%,#D2CFC7)'),
     face(PROF, 370, `translate3d(${IX0 - PROF / 2}px,${IY0}px,${ZB}px) rotateY(90deg)`, 'background:linear-gradient(90deg,#B9B6AE,#D2CFC7)'),
     face(PROF, 370, `translate3d(${IX0 + LI - PROF / 2}px,${IY0}px,${ZB}px) rotateY(-90deg)`, 'background:linear-gradient(90deg,#D9D6CE,#C9C6BE)'),
-    face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#D9D6CE,#F1EFEA)', bocas([28], 46, 36)),
-    face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:#C2BFB7', bocas(IXS, 18, 42, ZP + 11)),
+    face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#D9D6CE,#F1EFEA)', bocas([22], 40, 48, 10)),
+    face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:#C2BFB7', bocas(IXS, 20, 44, ZP + 9)),
     fiosFundo(),
     // trilhos dos aparelhos
     caixa(IX0 + 70, CY1, ZT + 5, 112, 26, 10, TRILHO),
@@ -252,7 +266,7 @@ const Quadro = (() => {
     // barramentos: o de neutro (suportes azuis, isolado) e o BEP (suportes verdes)
     barra(NB0, NBL, YB, AZUL, TN.c),
     barra(BEP0, BEPL, YB, VERDE, [...TB.pe, TB.dps, TB.n]),
-    fiosEntre(), fiosChicote(), fiosMeio(),
+    fiosEntre(), fiosChegada(), fiosChicote(), fiosMeio(),
     geral(), idr(), dps(IXS[3]), ...[0, 1, 2, 3].map(disjuntor),
     // o pente de fase, por cima dos quatro disjuntores
     caixa(IX0 + 70, IY0 + 181, ZTR + 38, MOD * 4 - 4, 9, 12, PENTE),

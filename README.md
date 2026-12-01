@@ -2,7 +2,7 @@
 
 Orçamento de serviços de elétrica, do pedido ao recibo, direto no celular, no tablet ou no computador.
 
-Versão **5.8.0** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
+Versão **5.8.1** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
 [Código do Projeto Fácil](comum/CODIGO.md). Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só,
@@ -73,11 +73,10 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
   teto e no piso dela; os eletrodutos seguem por dentro da parede e não aparecem (5.6.1). Os aparelhos e os barramentos
   não têm rótulo (5.6.1). Cores dos condutores pela NBR 5410.
 - **A entrada (2,6 s, só quando o app abre).** 0,8 s com o quadro fechado; a porta abre; os aparelhos armam em fila; a
-  câmera chega perto do menu. Depois, a cada 10 s a corrente sai por um circuito: o aparelho acende, ela vai pela fase,
-  entra no eletroduto e volta pelo neutro (o condutor de proteção fica apagado), e o número do circuito acende na
-  linha do menu. Voltar ao Início não repete a entrada. Na primeira vez, ela espera a apresentação sair.
+  câmera chega perto do menu. Depois, a cada 10 s um disjuntor acende, com o número do circuito na linha do menu; os cabos não se
+  acendem (5.8.1). Voltar ao Início não repete a entrada. Na primeira vez, ela espera a apresentação sair.
 - **As etiquetas** seguem o modelo de etiquetas de quadro do Bruno: a de perigo na tampa (faixa zebrada, triângulo com o
-  raio, "Perigo, risco de choque elétrico" e o eletricista responsável, que é o nome dos seus dados; sem nome, a marca
+  raio, "Perigo, risco de choque elétrico" e o eletricista responsável, que é o nome dos seus dados; sem nome, só o aviso (5.8.1)
   do app) e a identificação dos circuitos por dentro da tampa, que é o menu, só com as linhas (5.6.1: sem o nome, a
   marca e o cabeçalho).
 - **Fechar e abrir (5.6.1).** O botão "Fechar" fica no canto de baixo da tela, à direita (fora da cena, do mesmo tamanho em qualquer escala): a porta gira de volta e a câmera volta

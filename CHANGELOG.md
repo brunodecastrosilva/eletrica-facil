@@ -3,6 +3,20 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.8.1 · 2026-12-01
+
+Cinco acertos do Bruno, depois de abrir a 5.8.0 no iPhone e arrastar o quadro.
+
+- Etiqueta da porta: saíram a frase "Apenas pessoas qualificadas podem abrir o quadro energizado" e a linha com a marca
+  do app. Com o nome nos seus dados, a linha "Eletricista responsável" continua.
+- Os cabos entram nas bocas: a boca do piso cobre os três cabos do ramal; em cima, os três condutores de cada circuito
+  sobem juntos para a boca dele, e a ponta escurece ao entrar.
+- Os terminais encostam: nos aparelhos, a luva do ilhós entra no borne; nos barramentos, os três cabos que vêm da frente
+  (os dois neutros do diferencial e a descarga do DPS) recuam até o plano do barramento, em vez de parar no ar.
+- Saiu a corrente que corria pelos cabos. O disjuntor e o número da linha do menu continuam acendendo.
+- Cabos da mesma hierarquia numa linha só, sem escada: as fases que saem dos disjuntores, as proteções e os neutros dos
+  circuitos.
+
 ## 5.8.0 · 2026-12-01
 
 Pedidos do Bruno, com a foto de um quadro de verdade como referência: o quadro do Início foi reorganizado.

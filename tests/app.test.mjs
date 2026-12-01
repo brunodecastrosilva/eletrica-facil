@@ -963,7 +963,7 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   // as três etiquetas, no modelo das etiquetas de quadro: perigo na tampa (com o eletricista responsável), a identificação dos
   // circuitos por dentro da tampa (é o menu) e a etiqueta de cada aparelho, com o nome e a corrente
   const tx = sel => p.evaluate(s => document.querySelector(s).textContent.replace(/\s+/g, ' ').trim(), sel);
-  assert.equal(await tx('.qd-perigo'), 'PERIGORisco de choque elétricoApenas pessoas qualificadas podem abrir o quadro energizado. Eletricista responsável · Carlos Pereira');
+  assert.equal(await tx('.qd-perigo'), 'PERIGORisco de choque elétrico Eletricista responsável · Carlos Pereira');
   // 5.6.1: a tampa interna só tem o menu; os aparelhos e os barramentos não têm rótulo; os eletrodutos não aparecem
   assert.match(await tx('.qd-lista'), /^Novo\s?Orçamento ou relatório/);
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('.qd-palco .qd-f:not(.qd-folha):not(.qd-perigo)')].map(e => e.textContent.trim()).join('')), '', 'nenhum rótulo nos aparelhos nem nos barramentos');
@@ -999,15 +999,16 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   assert.equal(await semRolagemLateral(p), true, 'sem rolagem lateral');
   // movimento reduzido no aparelho: nada se mexe (o quadro fica aberto e parado)
   const noQuadro = () => p.evaluate(() => document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('.qd')).length);
-  assert.ok(await noQuadro() > 0, 'a corrente passa pelos circuitos');
+  assert.ok(await noQuadro() > 0, 'os disjuntores acendem, um de cada vez');
+  assert.equal(await p.evaluate(() => document.querySelectorAll('.qd-pf, .qd-pn').length), 0, 'sem corrente correndo pelos cabos (5.8.1)');
   await p.emulateMedia({ reducedMotion: 'reduce' }); assert.equal(await noQuadro(), 0, 'com movimento reduzido, nada se mexe');
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   // tema escuro do aparelho, no automático: o quadro é redesenhado à meia-luz, e volta
   await p.emulateMedia({ colorScheme: 'dark' }); assert.ok(await esperar(() => p.evaluate(() => !!document.querySelector('.qd.qd-noite'))), 'o quadro no tema escuro');
   await p.emulateMedia({ colorScheme: 'light' }); assert.ok(await esperar(() => p.evaluate(() => !!document.querySelector('.qd') && !document.querySelector('.qd.qd-noite'))), 'o quadro de volta ao claro');
-  // sem o nome nos seus dados, a etiqueta de perigo leva a marca do app
+  // sem o nome nos seus dados, a etiqueta de perigo fica só com o aviso (5.8.1)
   await p.evaluate(() => { ajustes.nome = ''; salvarAjustes(); redesenhar(); });
-  assert.match(await tx('.qd-perigo'), /energizado\. Elétrica Fácil$/);
+  assert.equal(await tx('.qd-perigo'), 'PERIGORisco de choque elétrico');
   assert.deepEqual(a.erros, []);
   await a.fechar();
   // celular mínimo e celular deitado: os alvos continuam com 44 px; deitado, a tela rola em vez de encolher a letra
