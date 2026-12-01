@@ -1,7 +1,7 @@
 /* Elétrica Fácil · tela inicial: o quadro de distribuição. quadro.js monta a cena; aqui ficam as regras, os tempos, as
    etiquetas e o tema escuro.
    Tempos da entrada (s): 0,8 com o quadro fechado; 0,85 da porta abrindo (até 1,65); os aparelhos armam em fila; a
-   câmera chega perto do menu aos 2,65. Depois, a cada 10 s um disjuntor acende (ciclo de 40 s, a partir de
+   câmera chega perto do menu aos 2,65. Depois nada mais acende (5.8.2; antes, um disjuntor a cada 10 s, a partir de
    4,2). --qd-ja é o tempo já passado desde a entrada (negativo), posto por quadro.js em cada desenho da tela: a cena
    continua de onde estava quando a tela é redesenhada. */
 
@@ -108,26 +108,16 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 @keyframes qd-pisca{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 .qd-l0{animation:qd-pisca .5s ease-out calc(1.67s + var(--qd-ja,0s)) backwards}
 
-/* ---------- um circuito de cada vez: o aparelho acende, com o número do circuito na linha do menu; os cabos não se
-   acendem (5.8.1) ---------- */
+/* ---------- na entrada, os disjuntores dos circuitos armam em fila; depois, nenhum acende (5.8.2) ---------- */
 .qd-n{background-color:var(--qd-cel);color:var(--qd-cel-tx)}
-@keyframes qd-p0{0%{opacity:0}.6%{opacity:1}3.2%,100%{opacity:0}}
-@keyframes qd-p1{0%,25%{opacity:0}25.6%{opacity:1}28.2%,100%{opacity:0}}
-@keyframes qd-p2{0%,50%{opacity:0}50.6%{opacity:1}53.2%,100%{opacity:0}}
-@keyframes qd-p3{0%,75%{opacity:0}75.6%{opacity:1}78.2%,100%{opacity:0}}
-.qd-l1{animation:qd-pisca .5s ease-out calc(1.76s + var(--qd-ja,0s)) backwards,qd-p0 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
-.qd-l2{animation:qd-pisca .5s ease-out calc(1.85s + var(--qd-ja,0s)) backwards,qd-p1 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
-.qd-l3{animation:qd-pisca .5s ease-out calc(1.94s + var(--qd-ja,0s)) backwards,qd-p2 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
-.qd-l4{animation:qd-pisca .5s ease-out calc(2.03s + var(--qd-ja,0s)) backwards,qd-p3 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
-@keyframes qd-n0{0%,.3%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}1%,5%{background-color:#FFD21F;color:#16171A}6.2%,100%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}}
-@keyframes qd-n1{0%,25.3%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}26%,30%{background-color:#FFD21F;color:#16171A}31.2%,100%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}}
-@keyframes qd-n2{0%,50.3%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}51%,55%{background-color:#FFD21F;color:#16171A}56.2%,100%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}}
-@keyframes qd-n3{0%,75.3%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}76%,80%{background-color:#FFD21F;color:#16171A}81.2%,100%{background-color:var(--qd-cel);color:var(--qd-cel-tx)}}
-.qd-n0{animation:qd-n0 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-n1{animation:qd-n1 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-n2{animation:qd-n2 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-n3{animation:qd-n3 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
+.qd-l1{animation:qd-pisca .5s ease-out calc(1.76s + var(--qd-ja,0s)) backwards}
+.qd-l2{animation:qd-pisca .5s ease-out calc(1.85s + var(--qd-ja,0s)) backwards}
+.qd-l3{animation:qd-pisca .5s ease-out calc(1.94s + var(--qd-ja,0s)) backwards}
+.qd-l4{animation:qd-pisca .5s ease-out calc(2.03s + var(--qd-ja,0s)) backwards}
 
-/* depois da entrada, ou do primeiro toque, a tela nasce pronta: só a corrente continua */
+/* depois da entrada, ou do primeiro toque, a tela nasce pronta */
 .qd-ja .qd-cam,.qd-ja .qd-abre,.qd-ja .qd-sombra,.qd-ja .qd-alav,.qd-ja .qd-l0{animation:none}
-.qd-ja .qd-l1{animation:qd-p0 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-ja .qd-l2{animation:qd-p1 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-ja .qd-l3{animation:qd-p2 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}.qd-ja .qd-l4{animation:qd-p3 40s linear calc(4.2s + var(--qd-ja,0s)) infinite}
+.qd-ja .qd-l1,.qd-ja .qd-l2,.qd-ja .qd-l3,.qd-ja .qd-l4{animation:none}
 /* o quadro fechado pela pessoa: a porta gira de volta e a câmera volta para ela; ao abrir, o caminho inverso */
 .qd-ja .qd-cam,.qd-ja .qd-abre{transition:transform .9s cubic-bezier(.45,0,.2,1)}
 .qd-ja .qd-sombra{transition:opacity .3s linear}

@@ -11,8 +11,8 @@
    isolado. Os dois barramentos ficam embaixo, presos no fundo: o BEP à esquerda, o de neutro à direita. O BEP recebe
    ainda o condutor de aterramento e o condutor de proteção de cada circuito. Nenhum cabo passa por trás dos aparelhos:
    as fases sobem pela esquerda; os neutros e as proteções, pela direita. De cada circuito saem três condutores para o
-   mesmo eletroduto, em cima: a fase do disjuntor, um neutro e um condutor de proteção. A cada 10 s um disjuntor
-   acende, com a linha dele no menu; os cabos não se acendem (pedido do Bruno, 01/12/2026).
+   mesmo eletroduto, em cima: a fase do disjuntor, um neutro e um condutor de proteção. Depois da entrada,
+   nada acende: nem os cabos, nem os disjuntores (pedidos do Bruno, 01/12/2026).
 
    Os barramentos seguem os de um quadro de verdade (Steck, 8 terminais, 89 × 21 × 13 mm): uma barra de latão com um
    parafuso por terminal, presa em dois suportes de plástico, azuis no neutro e verdes no de proteção.

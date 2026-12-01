@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.8.2 · 2026-12-01
+
+- Pedido do Bruno: saiu o disjuntor que acendia a cada 10 s, e com ele o número que acendia na linha do menu. Na
+  entrada, os aparelhos continuam armando em fila.
+
 ## 5.8.1 · 2026-12-01
 
 Cinco acertos do Bruno, depois de abrir a 5.8.0 no iPhone e arrastar o quadro.

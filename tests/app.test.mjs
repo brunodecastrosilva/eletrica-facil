@@ -999,7 +999,7 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   assert.equal(await semRolagemLateral(p), true, 'sem rolagem lateral');
   // movimento reduzido no aparelho: nada se mexe (o quadro fica aberto e parado)
   const noQuadro = () => p.evaluate(() => document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('.qd')).length);
-  assert.ok(await noQuadro() > 0, 'os disjuntores acendem, um de cada vez');
+  assert.ok(await noQuadro() > 0, 'o quadro tem movimento (o balanço da cena)');
   assert.equal(await p.evaluate(() => document.querySelectorAll('.qd-pf, .qd-pn').length), 0, 'sem corrente correndo pelos cabos (5.8.1)');
   await p.emulateMedia({ reducedMotion: 'reduce' }); assert.equal(await noQuadro(), 0, 'com movimento reduzido, nada se mexe');
   await p.emulateMedia({ reducedMotion: 'no-preference' });
