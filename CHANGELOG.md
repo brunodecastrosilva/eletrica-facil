@@ -3,6 +3,19 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.9.4 · 2026-12-01
+
+Pedido do Bruno: corrigir o app depois das versões 5.9.1 a 5.9.3 e deixar cada elemento como um objeto, sem um ocupar o
+lugar do outro.
+
+- O quadro voltou a ficar leve. A fiação da 5.9.3 era uma malha de 3.133 faces (6.676 elementos na tela, 1,4 MB de
+  desenho); agora cada cabo é um objeto com poucos trechos (647 elementos, 82 kB). Na medição do Claude, 60 quadros de
+  animação caíram de 14,4 s para 2,0 s.
+- Nenhum cabo ocupa o lugar de outro. Cada circuito tem a sua camada de profundidade no chicote; cabos da mesma
+  hierarquia correm na mesma altura, um atrás do outro, com folga; onde dois se cruzam, um passa à frente.
+- Os terminais das proteções no BEP mudaram de lugar, para os cabos que recuam não atravessarem a fase do ramal.
+- Saíram as abraçadeiras, que eram desenhadas por cima dos cabos.
+
 ## 5.9.3 · 2026-12-01
 
 - Condutores com curvas contínuas em três dimensões, disjuntores separados e barramentos apoiados sobre bases de fixação.
