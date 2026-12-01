@@ -1,6 +1,6 @@
 /* Elétrica Fácil 5 · telas: Início, Documentos, o documento (orçamento ou relatório), Preços e Mais.
    Ideias trazidas de apps premiados em design, e como entram aqui:
-   - a informação que importa fica na frente e o resto sai do caminho (Flighty): o Início abre com o que há para receber;
+   - a informação que importa fica na frente e o resto sai do caminho (Flighty): Documentos abre com o que há para receber;
    - mostrar só o passo atual (Crouton): no documento, o botão do pé é sempre o próximo passo, e só ele;
    - tema e paleta coesos, dados claros (Tide Guide): fundo neutro e o amarelo só no destaque, números grandes numa fonte só;
    - uso simples e intuitivo, começo fácil (Moonlitt): somar um serviço é um toque num bloco;
@@ -33,17 +33,40 @@ function janelaNovo() {
     aoMontar: j => j.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b) { fecharJanela(true); novoDocumento(b.dataset.novoTipo); } }) });
 }
 
-/* ================= Início: o que há para receber e os documentos em andamento ================= */
+/* ================= Início (5.6.0): o quadro de distribuição, com o menu na porta (quadro.js) =================
+   A tela inicial é um menu, como o de um jogo: Novo (orçamento ou relatório), Documentos, Preços e Mais. Não tem contas
+   nem lista: o que há para receber e os documentos em andamento ficam em Documentos. Sem a barra de baixo e sem o
+   trilho (Anexo IX, Arts. 59, 60 e 64). */
 TELAS.inicio = {
-  html() {
-    const P = painel(), L = docs.filter(d => !docVazio(d));
-    const abertos = L.filter(d => d.etapa !== 'recebido' && d.etapa !== 'recusado').sort((a, b) => b.mudou - a.mudou);
-    const nome = primeiroNome(ajustes.nome);
-    const linha = (r, v) => `<div><dt>${r}</dt><dd class="num">${v}</dd></div>`;
+  html(r) {
+    if (r && r.chave !== chaveAtual) Quadro.fecharNovo(); // voltou de outra tela: o Novo começa recolhido
     return `${barraTopo()}
-    <main class="tela inicio" id="conteudo">
-      ${KitFacil.ui.cabecalho({ titulo: 'Início', sub: nome ? `Olá, ${esc(nome)}. Aqui está o que falta enviar e receber.` : 'O que falta enviar, aprovar e receber.' })}
-      <section class="painel" aria-label="Resumo">
+    <main class="inicio" id="conteudo">
+      <h1 class="qd-so">Início</h1>
+      ${Quadro.html({ nome: ajustes.nome, escuro: KitFacil.tema.escuro(), animar: ajustes.cena !== false, guia: typeof guiaAtivo === 'function' && guiaAtivo() })}
+    </main>`;
+  },
+  ligar(el) { Quadro.ligar(el, { novo: tipo => novoDocumento(tipo) }); },
+};
+
+/* ================= Documentos: o que há para receber e todos os documentos, com busca e filtro =================
+   Desde a 5.6.0 ficam aqui o resumo (para receber, esperando resposta, aprovados e recebido no mês) e os documentos em
+   andamento, que antes abriam o Início. A lista vem em dois grupos: em andamento e, depois, recebidos e recusados. */
+let filtroDocs = 'todos', buscaDocs = '';
+function docsFiltrados() {
+  const q = dobra(buscaDocs);
+  return docs.filter(d => !docVazio(d) && (filtroDocs === 'todos' || d.tipo === filtroDocs) && (!q || dobra([d.cliente.nome, d.titulo, numTxt(d), ...d.linhas.map(l => l.nome)].join(' ')).includes(q))).sort((a, b) => b.mudou - a.mudou);
+}
+const emAndamento = d => d.etapa !== 'recebido' && d.etapa !== 'recusado';
+function docsCorpo() {
+  const L = docsFiltrados();
+  if (!L.length) return KitFacil.ui.vazio({ titulo: 'Nada por aqui', texto: buscaDocs ? 'Nenhum documento com esse nome.' : 'Os documentos deste tipo aparecem aqui.', icone: IC.busca });
+  const grupo = (id, titulo, G) => G.length ? `<section aria-labelledby="${id}"><h2 class="sec" id="${id}">${titulo} <span class="sec-n">· ${G.length}</span></h2>${listaDocs(G)}</section>` : '';
+  return grupo('dc-and', 'Em andamento', L.filter(emAndamento)) + grupo('dc-fim', 'Recebidos e recusados', L.filter(d => !emAndamento(d)));
+}
+function resumoDocs() {
+  const P = painel(), linha = (r, v) => `<div><dt>${r}</dt><dd class="num">${v}</dd></div>`;
+  return `<section class="painel" aria-label="Resumo">
         <span class="pn-rot">Para receber</span>
         <b class="pn-num num">${BRL(P.receber)}</b>
         <span class="pn-sub">${P.nReceber ? `de ${plural(P.nReceber, 'documento', 'documentos')}` : 'Nada para receber agora.'}</span>
@@ -52,45 +75,26 @@ TELAS.inicio = {
           ${linha('Aprovados, para fazer', P.aprovados || 'Nenhum')}
           ${linha('Recebido neste mês', BRL(P.recebidoMes))}
         </dl>
-      </section>
-      <section aria-labelledby="in-and">
-        <h2 class="sec" id="in-and">Em andamento${abertos.length ? ` <span class="sec-n">· ${abertos.length}</span>` : ''}</h2>
-        ${abertos.length ? listaDocs(abertos) : KitFacil.ui.vazio({ titulo: L.length ? 'Tudo em dia' : 'Nenhum documento ainda', icone: IC.raio,
-          texto: L.length ? 'Nenhum documento esperando por você. Os recebidos ficam em Documentos.' : 'O primeiro orçamento começa pelo + da barra de baixo.',
-          acao: L.length ? '' : '<button type="button" class="kf-btn kf-sec" data-exemplo>Abrir um exemplo</button>' })}
-      </section>
+      </section>`;
+}
+TELAS.docs = {
+  html() {
+    const tem = docs.some(d => !docVazio(d));
+    return `${barraTopo()}
+    <main class="tela" id="conteudo">
+      ${KitFacil.ui.cabecalho({ titulo: 'Documentos', sub: 'O que há para receber e todos os orçamentos e relatórios, do rascunho ao recibo.' })}
+      ${tem ? `${resumoDocs()}
+        <div class="busca"><span class="busca-ic">${IC.busca}</span><input id="dc-q" class="kf-entrada" type="search" value="${esc(buscaDocs)}" placeholder="Buscar por cliente ou serviço" aria-label="Buscar documento"></div>
+        ${segmento('Filtrar documentos', 'filtro', [['todos', 'Todos'], ['orc', 'Orçamentos'], ['rel', 'Relatórios']], filtroDocs)}
+        <div id="dc-lista" aria-live="polite">${docsCorpo()}</div>`
+      : KitFacil.ui.vazio({ titulo: 'Nenhum documento ainda', texto: 'Os orçamentos e os relatórios que você fizer ficam guardados aqui. O + cria o primeiro.', icone: IC.docs,
+          acao: '<button type="button" class="kf-btn kf-sec" data-exemplo>Abrir um exemplo</button>' })}
     </main>`;
   },
   ligar(el) {
     el.addEventListener('click', e => {
       if (abrirDoc(el, e)) return;
       if (e.target.closest('[data-exemplo]')) return criarExemplo();
-    });
-  },
-};
-
-/* ================= Documentos: todos, com busca e filtro ================= */
-let filtroDocs = 'todos', buscaDocs = '';
-function docsFiltrados() {
-  const q = dobra(buscaDocs);
-  return docs.filter(d => !docVazio(d) && (filtroDocs === 'todos' || d.tipo === filtroDocs) && (!q || dobra([d.cliente.nome, d.titulo, numTxt(d), ...d.linhas.map(l => l.nome)].join(' ')).includes(q))).sort((a, b) => b.mudou - a.mudou);
-}
-const docsCorpo = () => { const L = docsFiltrados(); return L.length ? listaDocs(L) : KitFacil.ui.vazio({ titulo: 'Nada por aqui', texto: buscaDocs ? 'Nenhum documento com esse nome.' : 'Os documentos deste tipo aparecem aqui.', icone: IC.busca }); };
-TELAS.docs = {
-  html() {
-    const tem = docs.some(d => !docVazio(d));
-    return `${barraTopo()}
-    <main class="tela" id="conteudo">
-      ${KitFacil.ui.cabecalho({ titulo: 'Documentos', sub: 'Todos os orçamentos e relatórios, do rascunho ao recibo.' })}
-      ${tem ? `<div class="busca"><span class="busca-ic">${IC.busca}</span><input id="dc-q" class="kf-entrada" type="search" value="${esc(buscaDocs)}" placeholder="Buscar por cliente ou serviço" aria-label="Buscar documento"></div>
-        ${segmento('Filtrar documentos', 'filtro', [['todos', 'Todos'], ['orc', 'Orçamentos'], ['rel', 'Relatórios']], filtroDocs)}
-        <div id="dc-lista" aria-live="polite">${docsCorpo()}</div>`
-      : KitFacil.ui.vazio({ titulo: 'Nenhum documento ainda', texto: 'Os orçamentos e os relatórios que você fizer ficam guardados aqui. O + da barra de baixo cria o primeiro.', icone: IC.docs })}
-    </main>`;
-  },
-  ligar(el) {
-    el.addEventListener('click', e => {
-      if (abrirDoc(el, e)) return;
       const f = e.target.closest('[data-filtro]'); if (f) { filtroDocs = f.dataset.filtro; redesenhar(); }
     });
     $('#dc-q', el)?.addEventListener('input', e => { buscaDocs = e.target.value; const cx = $('#dc-lista', el); cx.innerHTML = docsCorpo(); });

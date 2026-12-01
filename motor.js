@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.5.2';
+const VERSAO = '5.6.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -148,7 +148,7 @@ const FORMATO = '4';
 })();
 
 const DEF = { nome: '', empresa: '', fone: '', email: '', doc: '', registro: '', cidade: '', pix: '', logo: '', logoProp: 1,
-  validade: 10, garAd: 0, pag: 'vista', entradaPct: 50, obs: '', seq: 0, raio: true, usos: {},
+  validade: 10, garAd: 0, pag: 'vista', entradaPct: 50, obs: '', seq: 0, raio: true, cena: true, usos: {},
   // a hora é a base dos preços (0 = ainda não informada); os três números de "Descobrir minha hora"; deslocamento, diária,
   // mínimo por ida e condição. Nenhum valor em dinheiro vem de fábrica: o que está em 0 é pedido na primeira vez que se usa
   hora: 0, hTirar: 0, hCustos: 0, hHoras: 0, deslModo: 'fixo', deslIda: 0, deslKm: 0, diaria: 0, minIda: 0, cond1: 25, cond2: 50, tab: 0 };
@@ -226,7 +226,7 @@ function acertaAjustes(a) {
   ['nome', 'empresa', 'fone', 'email', 'doc', 'registro', 'cidade', 'pix', 'logo', 'obs'].forEach(k => { o[k] = txt(o[k]); });
   o.validade = Math.max(1, Math.min(365, Math.round(num(o.validade, 10)))); o.garAd = garAdDe(a && typeof a === 'object' && a.garAd === undefined && a.garantia !== undefined ? { garantia: a.garantia } : o); delete o.garantia;
   o.pag = ['vista', 'entrada', 'combinar'].includes(o.pag) ? o.pag : 'vista'; o.entradaPct = [30, 40, 50, 60, 70].includes(o.entradaPct) ? o.entradaPct : 50;
-  o.seq = Math.max(0, Math.round(num(o.seq))); o.raio = o.raio !== false;
+  o.seq = Math.max(0, Math.round(num(o.seq))); o.raio = o.raio !== false; o.cena = o.cena !== false;
   ['hora', 'hTirar', 'hCustos', 'hHoras', 'deslIda', 'deslKm', 'diaria', 'minIda', 'tab'].forEach(k => { o[k] = Math.max(0, Math.min(99999999, Math.round(num(o[k])))); });
   o.deslModo = o.deslModo === 'km' ? 'km' : 'fixo'; o.cond1 = Math.max(0, Math.min(300, Math.round(num(o.cond1, 25)))); o.cond2 = Math.max(0, Math.min(300, Math.round(num(o.cond2, 50)))); o.logoProp = num(o.logoProp, 1) || 1;
   if (!/^data:image\/(png|jpeg|webp);base64,/.test(o.logo)) o.logo = ''; // o logotipo é sempre uma imagem guardada no aparelho, nunca um endereço
@@ -283,7 +283,12 @@ if (ajustes.tab < 7) {
 docs = (Array.isArray(docs) ? docs : []).map(acertaDoc);
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.5.2', itens: [
+const NOVIDADES = [{ versao: '5.6.0', itens: [
+  'O Início agora é um quadro de distribuição: a porta abre, e a identificação dos circuitos é o menu.',
+  'Novo, Documentos, Preços e Mais ficam na porta do quadro. O Início não tem mais a barra de baixo.',
+  'O que há para receber e os documentos em andamento passaram para Documentos.',
+  'As animações do quadro se desligam em Ajustes, em Animações e apresentação.',
+] }, { versao: '5.5.2', itens: [
   'Textos revistos: o app mostra o que dá para fazer, sem dar ordens.',
 ] }, { versao: '5.5.1', itens: [
   'A primeira tela diz que o cliente pode pagar por Pix, e o QR code do desenho ficou nítido.',

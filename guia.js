@@ -7,18 +7,20 @@ const gVisivel = e => !!e && e.getClientRects().length > 0;
 const gDoc = () => docs.find(d => !d.exemplo);
 // põe o documento da demonstração na tela, sem dedo, quando o passo recomeça depois de um "voltar"
 async function gNoDoc(m) { const d = gDoc(); if (d && (rota().nome !== 'doc' || rota().id !== d.id)) { ir('/d/' + d.id, true); await m.espera(300); } return m.acha('#pe-doc'); }
-async function gPelaBarra(m, id, sel) { if (!gVisivel($(sel))) { const b = $(`#kf-nav-${id}`), t = $(`#kf-trilho-${id}`); await m.tocar(gVisivel(b) ? b : t, { depois: 520 }); } return m.acha(sel); }
+// troca de tela como a pessoa faria: pela barra de baixo, pelo trilho ou, no Início, pela linha do menu na porta do quadro
+async function gPelaBarra(m, id, sel) { if (!gVisivel($(sel))) { await m.tocar([$(`#kf-nav-${id}`), $(`#kf-trilho-${id}`), $(`#qd-${id}`)].find(gVisivel), { depois: 520 }); } return m.acha(sel); }
 async function gSomar(m) { await gNoDoc(m); if (!gVisivel($('#so-q'))) await m.tocar('#conteudo [data-somar], #pe-doc [data-prox="somar"]', { depois: 600 }); return m.acha('#so-q'); }
 
 const GUIA = [
   { t: 'Primeiro, a sua hora', d: 'Ela é a base dos preços. Cada serviço guarda um tempo, e o preço é o tempo vezes a sua hora.',
     acao: async m => { await gPelaBarra(m, 'precos', '#conteudo .hora-pn'); await m.apontar('#conteudo .hora-pn', 1900); } },
-  { t: 'Comece pelo +', d: 'O + cria o documento. Orçamento é para antes do serviço; relatório, para cobrar o que já foi feito.',
+  { t: 'Comece pelo Novo', d: 'O Novo cria o documento. Orçamento é para antes do serviço; relatório, para cobrar o que já foi feito.',
     acao: async m => {
       if (rota().nome !== 'inicio') { ir('/', true); await m.espera(300); }
-      const b = $('#kf-nav-novo'), t = $('#kf-trilho-novo');
-      await m.tocar(gVisivel(b) ? b : t, { depois: 600 }); await m.apontar('.kf-dlg .opcoes', 1500);
-      await m.tocar('.kf-dlg [data-novo-tipo="orc"]', { depois: 900 });
+      // no Início, o Novo é a primeira linha do menu, na porta do quadro: um toque mostra Orçamento e Relatório
+      if ($('#qd-novo').getAttribute('aria-expanded') !== 'true') await m.tocar('#qd-novo', { depois: 700 });
+      await m.apontar('#qd-rel', 900); await m.apontar('#qd-orc', 900);
+      await m.tocar('#qd-orc', { depois: 900 });
     } },
   { t: 'Primeiro, o cliente', d: 'Nome, telefone e endereço do serviço. Saem no documento e deixam o orçamento valendo como manda a lei.',
     acao: async m => {
@@ -92,9 +94,9 @@ const GUIA = [
       await gNoDoc(m); await m.apontar('#pnl .pnl-t', 1300);
       await m.tocar('#conteudo [data-recibo]', { depois: 600 }); await m.apontar('.kf-dlg .envios', 1500); await m.fechar();
     } },
-  { t: 'Acompanhe no Início', d: 'O Início mostra quanto há para receber e os documentos em andamento.',
+  { t: 'Acompanhe em Documentos', d: 'Documentos mostra quanto há para receber e, em cada documento, o próximo passo.',
     acao: async m => {
-      if (rota().nome !== 'inicio') { ir('/', true); await m.espera(350); }
+      if (rota().nome !== 'docs') { ir('/docs', true); await m.espera(350); }
       await m.apontar('#conteudo .painel', 1700); await m.apontar('#conteudo .docs .doc', 1300);
     } },
   { t: 'Ajuste os seus preços', d: 'Em Preços fica tudo o que você criou. Toque na linha para mudar o tempo ou o preço.',

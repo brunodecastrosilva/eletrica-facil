@@ -43,7 +43,8 @@ for (const tema of ['light', 'dark']) {
     await p.click('.ab-cadastro #kf-ab-pular'); await p.locator('.ab-guia').waitFor(); await varrer(p, `primeiro uso, convite ao guia (${nome})`);
     await p.click('#kf-ab-ex');
     await p.locator('main.inicio').waitFor();
-    await varrer(p, `Início, vazio (${nome})`);
+    await varrer(p, `Início, o quadro (${nome})`);
+    await p.click('#qd-novo'); await varrer(p, `Início, Novo aberto (${nome})`); await p.keyboard.press('Escape');
     await p.evaluate(() => ir('/docs', true)); await varrer(p, `Documentos, vazio (${nome})`);
     await p.evaluate(() => ir('/precos', true)); await varrer(p, `Preços, vazio (${nome})`);
     // documento novo, em branco, e a janela de somar; a hora é pedida antes do primeiro serviço
@@ -107,7 +108,7 @@ for (const tema of ['light', 'dark']) {
     await p.evaluate(() => { const d = getDoc('exemplo'); d.tipo = 'rel'; d.etapa = 'rascunho'; d.pagos = []; d.pag = 'vista'; d.feito = Date.now(); tocarDoc(d); redesenhar(); }); await varrer(p, `relatório (${nome})`);
     await p.click('#conteudo [data-cond]'); await p.click('.kf-dlg [data-j="feito"]'); await p.locator('.kf-dlg #cd-corpo').waitFor(); await varrer(p, `janela do dia do serviço (${nome})`); await fechar(p);
     // telas principais com dados
-    await p.evaluate(() => { const d = getDoc('exemplo'); d.tipo = 'orc'; d.etapa = 'aprovado'; tocarDoc(d); ir('/', true); }); await varrer(p, `Início, com documento (${nome})`);
+    await p.evaluate(() => { const d = getDoc('exemplo'); d.tipo = 'orc'; d.etapa = 'aprovado'; tocarDoc(d); ir('/', true); }); await varrer(p, `Início, com documento guardado (${nome})`);
     await p.evaluate(() => ir('/docs', true)); await varrer(p, `Documentos (${nome})`);
     await p.evaluate(() => ir('/precos', true)); await varrer(p, `Preços (${nome})`);
     await p.click('#conteudo [data-nova-cat]'); await p.locator('#ct-n').waitFor(); await varrer(p, `Nova categoria (${nome})`); await fechar(p);

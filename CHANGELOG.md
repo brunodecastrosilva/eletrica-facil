@@ -3,6 +3,39 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.6.0 · 2026-12-01
+
+O Início novo, escolhido pelo Bruno no concurso da tela inicial (30/11/2026): um quadro de distribuição.
+
+- O Início agora é um quadro de distribuição: a porta abre, e a identificação dos circuitos é o menu.
+- Novo, Documentos, Preços e Mais ficam na porta do quadro. O Início não tem mais a barra de baixo.
+- O que há para receber e os documentos em andamento passaram para Documentos.
+- As animações do quadro se desligam em Ajustes, em Animações e apresentação.
+
+Também:
+
+- **O app abre com o quadro fechado**, com a etiqueta de perigo na porta ("Perigo, risco de choque elétrico" e o nome do
+  eletricista responsável, tirado dos seus dados). A porta abre sozinha, os aparelhos armam em fila e a câmera chega
+  perto do menu. A entrada leva 2,6 s e toca só quando o app abre; o menu responde desde o primeiro instante, com a porta
+  ainda fechada, e o primeiro toque pula a entrada.
+- **As etiquetas seguem o modelo de etiquetas de quadro do Bruno:** a de perigo na tampa (faixa zebrada, triângulo com o
+  raio e o eletricista responsável), a identificação dos circuitos por dentro da tampa (a tabela "Quadro de
+  distribuição", que é o menu) e a etiqueta de cada aparelho da fileira, com o nome e a corrente.
+- **O quadro é montado como um de verdade:** DDR geral, dois DPS e quatro disjuntores, em duas fileiras de quatro
+  módulos. De cada circuito saem a fase do disjuntor, um neutro do barramento azul e um condutor de proteção do
+  barramento verde, no mesmo eletroduto. A cada 10 s a corrente sai por um circuito, e o número dele acende no aparelho e
+  na linha do menu.
+- **Novo** mostra Orçamento e Relatório dentro da própria linha; a tecla Esc recolhe. Nas outras telas, o + da barra
+  continua abrindo a janela de escolha.
+- **Documentos** ganhou o resumo que abria o Início (para receber, esperando resposta, aprovados e recebido no mês) e
+  mostra a lista em dois grupos: em andamento e, depois, recebidos e recusados.
+- **Tema escuro:** o quadro fica à meia-luz, e a folha do menu segue as cores do tema.
+- **Movimento reduzido** no aparelho, ou a chave "Animar o quadro" desligada: o quadro aparece aberto e parado.
+- **Guia e apresentação** começam pelo Novo do quadro; o passo "Acompanhe no Início" virou "Acompanhe em Documentos".
+- A guia "Raio e apresentação" dos Ajustes passou a se chamar **Animações e apresentação**.
+- Regra comum mudada com o "sim" do Bruno (Anexo IX, Arts. 59, 60 e 64): a tela inicial pode ser um menu de entrada,
+  sem a barra de baixo, sem o trilho e sem o título grande.
+
 ## 5.5.2 · 2026-11-25
 
 - Textos revistos: o app mostra o que dá para fazer, sem dar ordens.

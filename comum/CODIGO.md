@@ -1,6 +1,6 @@
 # Código do Projeto Fácil
 
-Versão **0.15.0 (rascunho)** · 30/11/2026 · Kit Fácil **0.9.1**
+Versão **0.15.1 (rascunho)** · 01/12/2026 · Kit Fácil **0.9.1**
 
 Princípios comuns dos aplicativos do Projeto Fácil, em artigos. Os detalhes (medidas, cores, nomes de funções, o
 comportamento de cada controle) ficam nos **Anexos do Código** (`comum/ANEXOS.md`). O estado de cada aplicativo, as

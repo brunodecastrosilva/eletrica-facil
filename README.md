@@ -2,7 +2,7 @@
 
 Orçamento de serviços de elétrica, do pedido ao recibo, direto no celular, no tablet ou no computador.
 
-Versão **5.5.2** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
+Versão **5.6.0** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
 [Código do Projeto Fácil](comum/CODIGO.md). Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só,
@@ -28,9 +28,12 @@ os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
 - **Receber.** QR code do Pix com o valor (a entrada primeiro; depois, o que falta) e Pix copia e cola. O pagamento
   pode entrar em partes; quando quita, o documento vira Recebido. Cada pagamento tem o seu **recibo**, em PDF (com o
   valor por extenso) ou em mensagem.
-- **Início.** Quanto há para receber, o que espera resposta, o que está aprovado para fazer, o recebido no mês e os
-  documentos em andamento.
-- **Documentos.** Todos os orçamentos e relatórios, com busca e filtro.
+- **Início.** Um quadro de distribuição (5.6.0). O app abre com o quadro fechado, com a etiqueta de perigo na porta; a
+  porta abre sozinha, e a identificação dos circuitos, colada por dentro dela, é o menu: **Novo** (orçamento ou
+  relatório), **Documentos**, **Preços** e **Mais**. Sem contas e sem lista. Ver "O Início é um quadro".
+- **Documentos.** O resumo (quanto há para receber, o que espera resposta, o que está aprovado para fazer e o recebido
+  no mês) e todos os orçamentos e relatórios, com busca e filtro, em dois grupos: em andamento e, depois, recebidos e
+  recusados.
 - **Preços.** Só o que você criou (5.3): a sua hora no alto, a busca, os chips das categorias (com Todas) e as linhas
   agrupadas por categoria: nome, tempo (ou "fixo"), preço e seta para editar. A tabela começa vazia; mostra as
   categorias com itens e as que você criou, cada uma com o lápis para editar o nome e o ícone. O material fica na sua
@@ -38,12 +41,52 @@ os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
   **banco** de 8 categorias, 10 ações, 90 objetos de serviço e 30 materiais de eletricista predial de baixa tensão
   (Regras do app, Art. 9º).
 - **O raio.** De tempos em tempos um raio rasga a tela, sozinho, com ou sem toque. É enfeite: não recebe toque, não
-  cai com alguém digitando nem com janela aberta, respeita o movimento reduzido e pode ser desligado em Ajustes.
+  cai com alguém digitando nem com janela aberta, respeita o movimento reduzido e pode ser desligado em Ajustes
+  (Animações e apresentação), onde também se desliga a animação do quadro do Início.
 - **Da família:** primeiro uso de quatro telas (a proposta, os seus dados, a sua hora e o convite ao guia), guia único (o app faz cada passo na tela), sincronização entre
   aparelhos, cópia de segurança, temas claro, escuro e automático, avaliação e apoio.
 
 Saíram na 4.0.0, com a aprovação do Bruno: conquistas e lâmpadas, Obra (levar, comprar, estoque e ferramentas),
 deslocamento, adicionais, impostos, cartão com taxa, ambientes, composição de material e o relatório técnico em blocos.
+
+## O Início é um quadro (versão 5.6)
+
+Desenho escolhido pelo Bruno no concurso da tela inicial (30/11/2026; a prancha fica no Integrador). A tela inicial é um
+menu de entrada, como o menu principal de um jogo: não é painel, não tem contas nem lista.
+
+- **A cena.** Um quadro de distribuição embutido na parede, em 3D feito só com CSS (`quadro.js` e `quadro.css`, sem
+  imagem de fundo nem biblioteca): DDR geral, dois DPS e quatro disjuntores, em duas fileiras de quatro módulos. A
+  alimentação chega por cima; de cada circuito saem a fase do disjuntor, um neutro do barramento azul e um condutor de
+  proteção do barramento verde, pelo mesmo eletroduto. Cores dos condutores pela NBR 5410.
+- **A entrada (2,6 s, só quando o app abre).** 0,8 s com o quadro fechado; a porta abre; os aparelhos armam em fila; a
+  câmera chega perto do menu. Depois, a cada 10 s a corrente sai por um circuito: o aparelho acende, ela vai pela fase,
+  desce pelo eletroduto e volta pelo neutro (o condutor de proteção fica apagado), e o número do circuito acende no
+  aparelho e na linha do menu. Voltar ao Início não repete a entrada. Na primeira vez, ela espera a apresentação sair.
+- **As etiquetas** seguem o modelo de etiquetas de quadro do Bruno: a de perigo na tampa (faixa zebrada, triângulo com o
+  raio, "Perigo, risco de choque elétrico" e o eletricista responsável, que é o nome dos seus dados; sem nome, a marca
+  do app), a identificação dos circuitos por dentro da tampa (a tabela "Quadro de distribuição", que é o menu) e a
+  etiqueta de cada aparelho, com o nome e a corrente.
+- **O toque não espera a cena.** A cena inteira é enfeite (`aria-hidden`). Por cima dela há uma camada parada, com um
+  botão no lugar final de cada linha do menu: responde desde o primeiro instante, com a porta ainda fechada, e nunca se
+  mexe. O primeiro toque, ou o foco do teclado, pula a entrada. **Novo** mostra Orçamento e Relatório na própria linha
+  (Esc recolhe). Arrastar a cena para o lado mostra o resto do quadro; ao soltar, ela volta.
+- **Sem a barra de baixo e sem o trilho** (Anexo IX, Art. 59, parágrafo único): o menu tem os mesmos destinos. Nas
+  outras telas a navegação continua, com o item Início.
+- **Tamanho da tela.** A cena é desenhada para 390 px de largura e muda de escala; a porta, com o menu, cabe sempre na
+  altura livre. Em tela larga, a porta e o quadro inteiro vão para o meio. Em tela baixa demais (celular deitado), a
+  escala para em 0,72 e a tela rola, para a letra continuar legível.
+- **Tema escuro.** As peças ficam à meia-luz (cada cor é misturada com o fundo escuro do app) e a folha do menu segue as
+  cores do tema.
+- **Movimento reduzido** no aparelho, ou a chave "Animar o quadro" desligada em Ajustes: o quadro aparece aberto e
+  parado.
+- **Conferido** (01/12/2026, Chrome): contraste de todos os textos medido na tela, no claro e no escuro, com o Novo
+  recolhido e aberto (o mais apertado dá 5,05:1; o limite é 4,5:1); alvos de toque de 44 px ou mais de 320 × 568 a
+  1440 × 900; o menu responde com a porta fechada. Falta conferir num iPhone e num celular simples: a cena tem cerca de
+  150 camadas.
+- **Por que as faces não escondem o verso.** Com `backface-visibility: hidden`, o Chrome deixava de desenhar a porta por
+  alguns quadros quando a câmera cruzava o plano de uma face lateral. Sem ele, quem decide o que fica na frente é a
+  profundidade, e o defeito some. As letras da cena são escritas 3 vezes maiores e encolhidas, para ficarem nítidas com
+  a câmera perto (e para não esbarrarem no tamanho mínimo de letra do navegador).
 
 ## A hora como base (versão 5)
 
@@ -199,7 +242,8 @@ O modo sem internet (service worker) só funciona em `https`, ou seja, no endere
 - **Botões cheios (Art. 66):** amarelo com letra `#16171A` e uma borda de baixo mais escura, que afunda no toque
   (contraste acima de 12:1). Vermelho só para excluir.
 - **Navegação (Art. 60):** Início, Documentos, o documento novo no centro, Preços e Mais. No tablet (a partir de 768 px)
-  e no computador, o trilho lateral (5.3.1).
+  e no computador, o trilho lateral (5.3.1). No Início (5.6.0) não há barra nem trilho: o menu é a porta do quadro
+  (Art. 59, parágrafo único).
 - **Mais (5.4.0):** "Seu trabalho" (Hora e cobrança, Chave Pix, Padrões do orçamento, Seus dados e logotipo, com o valor
   ou "Falta" à direita; cada uma abre a guia dos Ajustes, e a volta leva ao Mais), "Ajuda" (o guia e o exemplo) e, por
   último, Ajustes.
@@ -210,11 +254,11 @@ O modo sem internet (service worker) só funciona em `https`, ou seja, no endere
   `node ferramentas/icones.mjs` (sem CDN). Onde há Pix, o ícone é um QR code (Regras do app, Art. 12). O ícone do app
   (o raio amarelo) é do app. Os ícones que vêm do Kit (nuvem, presente, balão, Mais e as guias comuns dos Ajustes)
   ainda são os desenhados do Kit; ver "Peças do Kit passadas por cima".
-- **Ajustes (Art. 62):** as oito guias comuns e quatro do app: Cobrança, Pix, Documento novo e Raio e
+- **Ajustes (Art. 62):** as oito guias comuns e quatro do app: Cobrança, Pix, Documento novo e Animações e
   apresentação. Os dados que
   saem nos documentos ficam como extra de Conta e perfil.
 - **Referências de design.** Princípios tirados de apps premiados e onde entram: a informação que importa fica na
-  frente (Flighty, Apple Design Award 2023): o Início abre com o que há para receber; mostrar só o passo atual
+  frente (Flighty, Apple Design Award 2023): Documentos abre com o que há para receber; mostrar só o passo atual
   (Crouton, Apple Design Award 2024): o botão do pé é o próximo passo; tema e paleta coesos e dados claros (Tide Guide,
   Apple Design Award 2026, Visuais e gráficos): duas cores e uma fonte de números em tudo; uso simples e começo fácil
   (Moonlitt, Apple Design Award 2026, Interação): somar um serviço é um toque num bloco; nada só pela cor (Guitar Wiz,
@@ -230,7 +274,9 @@ O modo sem internet (service worker) só funciona em `https`, ou seja, no endere
 | `icones/lucide/` | os SVG da Lucide usados no app e a licença ISC |
 | `motor.js` | utilidades, banco de fábrica (categorias, ações, objetos e unidades), dados, contas, sincronização, janelas e rotas |
 | `documento.js` | PDF do orçamento e do relatório, recibo, mensagem de WhatsApp, código do Pix e cópia de segurança |
-| `telas.js` | Início, Documentos, o documento e as suas janelas, Preços e Mais |
+| `quadro.js`, `quadro.css` | o Início: o quadro de distribuição em 3D, as etiquetas, a entrada e a camada dos toques do menu |
+| `icons/perigo.png` | o triângulo com o raio da etiqueta de perigo (do modelo de etiquetas do Bruno) |
+| `telas.js` | Início (chama o quadro), Documentos, o documento e as suas janelas, Preços e Mais |
 | `raio.js` | o raio (o desenho é o da versão 3) e a hora de cair |
 | `guia.js` | o roteiro do guia único |
 | `casca.js` | troca de tela, navegação, Ajustes, apresentação e cadastro, troca de dados do guia e arranque |
@@ -312,6 +358,9 @@ As cores e a fonte dos títulos do Elétrica Fácil (fundo `#F4F3EF` e `#141518`
 `#16171A` nos dois temas; Red Hat Display) estão no Anexo I desde o Código 0.13.1 (27/11/2026).
 
 ## Exceções ao padrão
+
+- **O guia no Início:** a janela do guia fica no pé e, no Início, cobre a última linha do menu (Mais) enquanto o guia
+  roda. O guia não usa essa linha: vai ao Mais direto.
 
 - **Lista de escolha e calendário do Kit perto do pé de uma janela:** o Kit só rola quando a lista passa do fim da
   janela do navegador; dentro de uma janela do app, a lista pode ficar atrás do rodapé. O app completa: depois de

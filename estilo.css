@@ -100,7 +100,9 @@ ol{padding:0;list-style:none}
 .escolhas{display:flex;flex-wrap:wrap;gap:8px}
 .nota-pe{text-align:center;padding:0 12px}
 
-/* ---------- Início: o painel com o que há para receber ---------- */
+/* ---------- Documentos: o painel com o que há para receber (até a 5.5.2 ficava no Início) e os dois grupos da lista ---------- */
+#dc-lista{display:flex;flex-direction:column;gap:18px;min-width:0}
+#dc-lista > section{display:flex;flex-direction:column;gap:10px;min-width:0}
 .painel{position:relative;overflow:hidden;border-radius:var(--kf-r-lg);padding:22px 22px 10px;background:var(--painel);color:var(--painel-tinta);box-shadow:var(--sombra);gap:0!important}
 .pn-rot{font-size:13.5px;font-weight:700;color:var(--painel-apoio)}
 .pn-num{display:block;font-family:var(--kf-font-display);font-weight:900;font-size:clamp(36px,11.5vw,50px);line-height:1.08;letter-spacing:-.035em;color:var(--painel-num);margin-top:2px}
@@ -487,6 +489,10 @@ h3.sec-g[data-cod]::before{content:attr(data-cod);min-width:34px;height:28px;pad
 .ab-guia{align-items:center;gap:22px}
 .ab-g-mais{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--am);color:#16171A;box-shadow:0 10px 24px rgba(22,23,26,.2)}
 .ab-g-mais .kf-i{width:30px;height:30px}
+/* 5.6.0: o convite ao guia mostra o Novo do Início, a primeira linha do menu do quadro */
+.ab-g-novo{width:auto;padding:0 28px;border-radius:18px;font-family:var(--kf-font-display);font-size:28px;line-height:1;box-shadow:inset 0 0 0 2px var(--am-borda),inset 0 -4px 0 #E0B400,0 10px 24px rgba(22,23,26,.2)}
+.ab-g-novo b{font-weight:900}
+.ab-g-novo .ab-g-anel{border-radius:24px}
 .ab-g-anel{position:absolute;inset:-8px;border-radius:50%;box-shadow:0 0 0 3px var(--am);animation:ab-anel 1.6s var(--kf-curva) infinite}
 @keyframes ab-anel{from{opacity:.9;transform:scale(.85)}to{opacity:0;transform:scale(1.35)}}
 .ab-g-doca{width:min(100%,300px);display:flex;flex-direction:column;gap:4px;padding:14px 14px 10px 16px;border-radius:20px;background:var(--sup);color:var(--tinta);box-shadow:0 0 0 2px var(--am),var(--sombra);text-align:left}

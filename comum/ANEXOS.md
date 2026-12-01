@@ -1,6 +1,6 @@
 # Anexos do Código do Projeto Fácil
 
-Versão **0.15.0 (rascunho)** · 30/11/2026 · Kit Fácil **0.9.1** (com as peças do Conta Fácil)
+Versão **0.15.1 (rascunho)** · 01/12/2026 · Kit Fácil **0.9.1** (com as peças do Conta Fácil)
 
 Detalhes técnicos do Código do Projeto Fácil (arquivo à parte). Os anexos mudam sem alterar os artigos, desde que não
 os contrariem (Código, Art. 2º, II); se contrariarem, vale o artigo.
@@ -25,7 +25,7 @@ Nos Anexos I a VIII, "Art. N" sem outra indicação é artigo do Anexo IX, que g
 | Aplicativo | Repositório | Endereço | Prefixo dos dados | Destaque (`--kf-accent`) | Ideia visual | Tema de fábrica | Fonte dos títulos |
 |---|---|---|---|---|---|---|---|
 | Conta Fácil | `brunodecastrosilva/conta-facil` | `…github.io/conta-facil/` | `contafacil.` | verde azulejo `#1D5A3B` | comanda de papel (IBM Plex Mono no papel; papel claro atenuado no escuro: Art. 56, V) | Automático | Bricolage Grotesque |
-| Elétrica Fácil | `brunodecastrosilva/eletrica-facil` | `…github.io/eletrica-facil/` | `eletricafacil.` | amarelo `#FFD21F` (letra `#16171A`); fundo `#F4F3EF` no claro e `#141518` no escuro | ferramenta de obra | Automático | Red Hat Display (700 a 900) |
+| Elétrica Fácil | `brunodecastrosilva/eletrica-facil` | `…github.io/eletrica-facil/` | `eletricafacil.` | amarelo `#FFD21F` (letra `#16171A`); fundo `#F4F3EF` no claro e `#141518` no escuro | ferramenta de obra; o Início é um quadro de distribuição, com o menu na porta (5.6.0; Art. 59, parágrafo único) | Automático | Red Hat Display (700 a 900) |
 | Estudo Fácil (pessoal, fora da família comercial: Código, Art. 1º, § 1º) | `brunodecastrosilva/estudo-facil` | `…github.io/estudo-facil/` | `estudofacil.` | azul caneta `#2742D3` | caderno e marca-texto | Automático | Fraunces (500 a 800) |
 | Guitarra Fácil (em espera) | `brunodecastrosilva/guitarra-facil` | `…github.io/guitarra-facil/` | `guitarrafacil.` | grafite `#2B2B30`, com o vermelho do pedal | pedal de efeito sobre amplificador | Escuro | Big Shoulders Display (700 a 900) |
 
@@ -40,7 +40,7 @@ Nos Anexos I a VIII, "Art. N" sem outra indicação é artigo do Anexo IX, que g
 | Aplicativo | Guias próprias | Extras nas guias comuns |
 |---|---|---|
 | Conta Fácil | Tampinhas e apresentação (guia, comanda de exemplo e Cadastros ficam em Mais) | Conta e perfil: "Você nas comandas", onde a pessoa escreve o próprio nome |
-| Elétrica Fácil | Cobrança · Pix · Documento novo · Raio e apresentação (o Mais tem atalhos para elas: 5.4.0) | Conta e perfil: "Seus dados nos documentos" (nome, WhatsApp e logotipo) |
+| Elétrica Fácil | Cobrança · Pix · Documento novo · Animações e apresentação (o Mais tem atalhos para elas: 5.4.0) | Conta e perfil: "Seus dados nos documentos" (nome, WhatsApp e logotipo) |
 | Estudo Fácil | Rotina · Medalhas e apresentação | Conta e perfil: "Você no app" · Privacidade e segurança: apagar todos os dados, inclusive na nuvem |
 | Guitarra Fácil | Prática | — |
 
@@ -602,6 +602,19 @@ II – à direita, nesta ordem: nuvem, presente e balão, os três em traço e n
 **Art. 59.** No celular e no tablet, a navegação é uma barra baixa, colada ao pé da tela; no computador, um trilho
 lateral com a marca e todas as seções.
 
+**Parágrafo único.** A tela inicial pode ser um menu de entrada, como o menu principal de um jogo, quando as Regras do
+aplicativo disserem (no Elétrica Fácil, o quadro de distribuição, com o menu na porta). Nesse caso:
+
+I – nela não há a barra de baixo nem o trilho, e o menu leva à ação principal e a todas as seções da navegação;
+
+II – ela não tem o título grande nem a linha de apoio do Art. 64, I: o título fica para o leitor de tela, e cada linha
+do menu diz para que serve;
+
+III – ela não tem contas nem listas: a lista vazia que explica como começar (Arts. 64, III, e 75) fica na tela da
+lista;
+
+IV – nas outras telas principais a navegação continua, com o item que volta ao Início.
+
 **Art. 60.** A barra de baixo tem até 5 posições, sem encolher nem cortar nomes:
 
 I – no centro, a ação principal do aplicativo (no Conta Fácil, a comanda);
@@ -609,6 +622,9 @@ I – no centro, a ação principal do aplicativo (no Conta Fácil, a comanda);
 II – na última posição, "Mais", que é uma tela com o que não cabe na barra e, por último, os Ajustes;
 
 III – no computador, os Ajustes ficam no pé do trilho.
+
+**Parágrafo único.** Na tela inicial em forma de menu (Art. 59, parágrafo único), as linhas do menu fazem o papel das
+posições da barra: a ação principal em destaque e "Mais" por último.
 
 **Art. 61.** Barras e botões fixos do aplicativo ficam acima da navegação de baixo e, no computador, começam depois do
 trilho.
@@ -652,7 +668,8 @@ mudam.
 
 **Art. 64.** Toda tela principal tem:
 
-I – título grande, igual ao nome do item na navegação, com uma linha de apoio dizendo para que a tela serve;
+I – título grande, igual ao nome do item na navegação, com uma linha de apoio dizendo para que a tela serve (a tela
+inicial em forma de menu segue o Art. 59, parágrafo único, II);
 
 II – um só jeito de criar, com verbo ou "Novo/Nova":
 

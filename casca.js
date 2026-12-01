@@ -37,7 +37,8 @@ function desenhar(o = {}) {
   const cab = $(':scope > header', app);
   if (cab) cab.after(...fixos); else app.prepend(...fixos);
   const principal = PRINCIPAIS.includes(r.nome);
-  $('#nav').hidden = !principal;
+  // o Início é o quadro, com o menu na porta: sem a barra de baixo (e sem o trilho, em quadro.css)
+  $('#nav').hidden = !principal || r.nome === 'inicio';
   document.body.dataset.tela = r.nome;
   pintarNav(r);
   KitFacil.topo.atualizar();
@@ -58,7 +59,8 @@ function aoRolar() { const b = $('.barra-app'); if (b) b.classList.toggle('kf-ro
 window.addEventListener('scroll', aoRolar, { passive: true });
 
 /* ---------- navegação: a barra de baixo e o trilho são os do Kit ----------
-   Início, Documentos, o documento novo no centro, Preços e Mais (guia, exemplo e Ajustes). */
+   Início, Documentos, o documento novo no centro, Preços e Mais (guia, exemplo e Ajustes). No Início (5.6.0) não há barra
+   nem trilho: o menu é a porta do quadro (quadro.js), com os mesmos destinos. */
 const ROTAS = { inicio: '/', docs: '/docs', precos: '/precos', mais: '/mais' };
 function pintarNav(r = rota()) {
   const n = r.nome, it = (id, rotulo, icone, atual) => ({ id, rotulo, icone, atual });
@@ -177,7 +179,7 @@ function resumosAjustes() {
     cobranca: `${s.hora ? BRL(s.hora) + ' a hora' : 'Hora ainda não informada'} · ${s.deslModo === 'km' ? (s.deslKm ? BRL(s.deslKm) + ' por km' : 'km sem valor') : s.deslIda ? BRL(s.deslIda) + ' por ida' : 'ida sem valor'} · ${s.minIda ? 'mínimo de ' + BRL(s.minIda) : 'sem mínimo por ida'}`,
     pix: s.pix || 'Nenhuma chave cadastrada',
     padrao: `Validade de ${plural(s.validade, 'dia', 'dias')} · garantia de ${garCurta(s)} · ${s.pag === 'entrada' ? `entrada de ${s.entradaPct}%` : s.pag === 'combinar' ? 'pagamento a combinar' : 'à vista'}`,
-    raio: Raio.ligado() ? 'Raio ligado' : 'Raio desligado',
+    raio: `${ajustes.cena !== false ? 'Quadro animado' : 'Quadro parado'} · ${Raio.ligado() ? 'raio ligado' : 'raio desligado'}`,
   };
 }
 function pintarResumos() { const S = resumosAjustes(); for (const k in S) KitFacil.ajustes.resumo(k, S[k]); }
@@ -225,7 +227,9 @@ TELAS.ajustes = {
             <div class="kf-campo"><span class="kf-rotulo">Pagamento</span>${segmento('Pagamento', 'aj-pag', [['vista', 'À vista'], ['entrada', 'Entrada'], ['combinar', 'A combinar']], s.pag)}</div>
             ${s.pag === 'entrada' ? `<div class="kf-campo"><span class="kf-rotulo">Quanto de entrada</span>${segmento('Quanto de entrada', 'aj-ep', [30, 40, 50, 60, 70].map(n => [n, n + '%']), s.entradaPct)}</div>` : ''}
             ${campo('aj-obs', 'Observações que sempre vão no documento', `<textarea id="aj-obs" class="kf-entrada" data-aj="obs" rows="4" placeholder="Ex.: Não inclui reparos de alvenaria, gesso ou pintura.">${esc(s.obs)}</textarea>`)}`) },
-          { id: 'raio', titulo: 'Raio e apresentação', icone: ICONES_AJ.raio, resumo: S.raio, html: bloco('Um raio de vez em quando', `<label class="aj-chave"><span class="aj-chave-tx"><b>Soltar raios</b><small>Cai sozinho, de tempos em tempos. É enfeite: não recebe toque e some em um segundo.</small></span>${KitFacil.ui.chave({ attrs: 'id="aj-raio"', on: Raio.ligado() })}</label>
+          { id: 'raio', titulo: 'Animações e apresentação', icone: ICONES_AJ.raio, resumo: S.raio, html: bloco('O quadro do Início', `<label class="aj-chave"><span class="aj-chave-tx"><b>Animar o quadro</b><small>A porta abre quando o app abre, e a corrente passa pelos circuitos. É enfeite: o menu responde desde o primeiro instante.</small></span>${KitFacil.ui.chave({ attrs: 'id="aj-cena"', on: ajustes.cena !== false })}</label>
+              ${semMovimento() ? '<p class="kf-ajuda">Seu aparelho pede menos movimento, então o quadro já fica parado.</p>' : ''}`)
+            + bloco('Um raio de vez em quando', `<label class="aj-chave"><span class="aj-chave-tx"><b>Soltar raios</b><small>Cai sozinho, de tempos em tempos. É enfeite: não recebe toque e some em um segundo.</small></span>${KitFacil.ui.chave({ attrs: 'id="aj-raio"', on: Raio.ligado() })}</label>
               <button type="button" class="kf-btn kf-sec" id="aj-raio-ver">Soltar um raio agora</button>
               ${semMovimento() ? '<p class="kf-ajuda">Seu aparelho pede menos movimento, então os raios ficam desligados.</p>' : ''}`)
             + bloco('Apresentação', '<p class="kf-ajuda">A primeira tela do app e o convite para fazer o guia. O exemplo fica em Mais.</p><button type="button" class="kf-btn kf-sec" id="aj-abertura">Rever a apresentação</button>') },
@@ -239,6 +243,7 @@ TELAS.ajustes = {
     $$('[data-ajd]', v).forEach(i => i.addEventListener('focusout', () => { const k = i.dataset.ajd, n = lerDinheiro(i); if (n === ajustes[k]) return; ajustes[k] = n; salvarAjustes(); pintarResumos(); aviso('Salvo.'); }));
     $$('[data-ajn]', v).forEach(i => i.addEventListener('change', () => { const k = i.dataset.ajn; ajustes[k] = Math.max(0, Math.min(300, parseInt(i.value, 10) || 0)); i.value = ajustes[k]; salvarAjustes(); aviso('Salvo.'); }));
     $('#aj-abertura', v)?.addEventListener('click', () => aberturaAbrir({ rever: true }));
+    $('#aj-cena', v)?.addEventListener('change', e => { ajustes.cena = e.target.checked; salvarAjustes(); pintarResumos(); aviso(ajustes.cena ? 'Quadro animado.' : 'Quadro parado.'); });
     $('#aj-raio', v)?.addEventListener('change', e => { Raio.ligar(e.target.checked); pintarResumos(); aviso(Raio.ligado() ? 'Raios ligados.' : 'Raios desligados.'); });
     $('#aj-raio-ver', v)?.addEventListener('click', () => { if (semMovimento()) return aviso('Com movimento reduzido no aparelho, o raio não cai.'); Raio.cair({ forcar: true }); });
     let t;
@@ -309,8 +314,8 @@ function aberturaAbrir({ rever = false } = {}) {
   const guardarHora = () => { const v = hora(); if (!v) return; ajustes.hora = v; if (h.modo === 'conta') { ajustes.hTirar = h.T; ajustes.hCustos = h.C; ajustes.hHoras = h.H; } salvarAjustes(); };
   const BOAS = { arte: () => proposta, falada: true, titulo: 'Orçamento profissional, direto no WhatsApp', texto: 'Monte no celular em poucos minutos. O cliente recebe a proposta em PDF, aprova e pode pagar por Pix.' };
   const guiaArte = `<div class="ab-cena ab-guia" aria-hidden="true">
-      <span class="ab-g-mais">${IC.soma}<i class="ab-g-anel"></i></span>
-      <div class="ab-g-doca"><b>Comece pelo +</b><small>O + cria o orçamento. Depois, cada passo acontece na tela.</small>
+      <span class="ab-g-mais ab-g-novo"><b>Novo</b><i class="ab-g-anel"></i></span>
+      <div class="ab-g-doca"><b>Comece pelo Novo</b><small>O Novo cria o orçamento. Depois, cada passo acontece na tela.</small>
         <span class="ab-g-ctl"><small class="num">1 de 18</small><i class="ab-g-barra"><i></i></i><span class="ab-g-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></span></div>
     </div>`;
   const GUIA_T = { arte: () => guiaArte, titulo: 'Vamos fazer um orçamento juntos?', texto: 'O guia monta um orçamento de exemplo na tela, passo a passo, até o recibo. Leva uns dois minutos e nada fica gravado.' };
@@ -354,6 +359,7 @@ function aberturaAbrir({ rever = false } = {}) {
     aoFechar: ({ como, el }) => {
       // o que foi digitado nos dados fica, mesmo sem nome e WhatsApp completos (o pedido volta no primeiro orçamento)
       if (!rever) { if ($('#ab-dados', el)) lerEletricista(el, el0); guardarDados(); }
+      Quadro.segurar(false); // a apresentação saiu da frente: agora o quadro do Início faz a entrada dele
       redesenhar();
       return como === 'fim' ? () => setTimeout(guiaIniciar, semMovimento() ? 0 : 450) : null;
     } });
@@ -399,9 +405,12 @@ const tokenDoLink = SY.tokenDoLink();
 if (tokenDoLink) history.replaceState({ d: 0 }, '', '#/ajustes');
 if (!location.hash) history.replaceState({ d: 0 }, '', '#/');
 else if (!history.state) history.replaceState({ d: 0 }, '', location.hash);
+// a apresentação aparece uma vez (Código, Art. 75); quem chega por um link de sincronização vai direto para os Ajustes
+const vaiApresentar = !KitFacil.abertura.vista() && !tokenDoLink && !(navigator.webdriver && !window.EF_TESTE_ABERTURA);
+// enquanto a apresentação cobre a tela, o quadro do Início espera fechado; a entrada dele toca quando ela sai
+if (vaiApresentar) Quadro.segurar(true);
 desenhar();
 SY.iniciar({ token: tokenDoLink, silencioso: false, textoConfirmar: 'Os documentos deste aparelho se juntam aos da nuvem. Os preços e os ajustes passam a ser os da nuvem.' });
-// a apresentação aparece uma vez (Código, Art. 75); quem chega por um link de sincronização vai direto para os Ajustes
 // todo campo de telefone ganha a forma (61) 98136-7100 enquanto se digita; apagar não é atrapalhado (5.5.0)
 document.addEventListener('input', e => {
   const i = e.target; if (!i || !i.matches || !i.matches('input[inputmode="tel"]')) return;
@@ -409,7 +418,9 @@ document.addEventListener('input', e => {
   if (i.selectionStart !== i.value.length) return;
   const v = foneDigitando(i.value); if (v !== i.value) i.value = v;
 }, true);
-if (!KitFacil.abertura.vista() && !tokenDoLink && !(navigator.webdriver && !window.EF_TESTE_ABERTURA)) aberturaAbrir();
+if (vaiApresentar) aberturaAbrir();
+// o tema do aparelho mudou com o app aberto no Início, no automático: o quadro é redesenhado na luz nova
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(() => { if (rota().nome === 'inicio' && !KitFacil.dialogo.aberto()) redesenhar(); }, 60)); } catch {}
 // o raio cai sozinho, de tempos em tempos, com ou sem toque na tela (em navegador de teste, só quando o teste pede)
 if (!navigator.webdriver || window.EF_TESTE_RAIO) Raio.comecar();
 // atalho "Novo orçamento" do ícone do app (manifesto)
