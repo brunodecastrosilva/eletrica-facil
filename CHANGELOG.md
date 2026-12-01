@@ -3,6 +3,16 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.6.5 · 2026-12-01
+
+Pedido do Bruno: bitolas normalizadas e terminal olhal nos barramentos.
+
+- Bitolas na escala dos aparelhos, pelo diâmetro externo do cabo flexível de 750 V (catálogo SIL Flexsil): 10 mm²
+  (5,9 mm) no ramal principal e nas ligações internas que levam a corrente toda (geral, diferencial, pente, neutro e
+  aterramento); 2,5 mm² (3,4 mm) nos quatro circuitos; 4 mm² (4,0 mm) no DPS.
+- Terminal olhal em todo condutor que chega a um barramento: o anel fica preso pelo parafuso do terminal, e o corpo
+  prensado cobre a ponta do cabo. O cabo não parece mais entrar na barra.
+
 ## 5.6.4 · 2026-12-01
 
 Pedido do Bruno: disjuntor geral, neutro equipotencializado e barramentos como os de um quadro de verdade.

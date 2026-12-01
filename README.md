@@ -2,7 +2,7 @@
 
 Orçamento de serviços de elétrica, do pedido ao recibo, direto no celular, no tablet ou no computador.
 
-Versão **5.6.4** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
+Versão **5.6.5** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
 [Código do Projeto Fácil](comum/CODIGO.md). Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só,
@@ -63,7 +63,9 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
   e só dali sobe para o IDR (TN-S a partir do BEP); do BEP desce o condutor de aterramento. De cada circuito saem a
   fase do disjuntor, um neutro do barramento de neutro e um condutor de proteção do BEP. Os barramentos seguem os de
   um quadro de verdade (5.6.4; Steck, 8 terminais, 89 × 21 × 13 mm): barra de latão com um parafuso por terminal, em
-  suportes azuis (neutro) e verdes (proteção). Os fios ocupam a profundidade da caixa e entram e saem pelas bocas dos eletrodutos, no
+  suportes azuis (neutro) e verdes (proteção). Bitolas (5.6.5), pelo diâmetro externo do cabo flexível de 750 V (SIL
+  Flexsil): 10 mm² no ramal principal e nas ligações internas, 2,5 mm² nos circuitos e 4 mm² no DPS; todo condutor chega
+  ao barramento com terminal olhal. Os fios ocupam a profundidade da caixa e entram e saem pelas bocas dos eletrodutos, no
   teto e no piso dela; os eletrodutos seguem por dentro da parede e não aparecem (5.6.1). Os aparelhos e os barramentos
   não têm rótulo (5.6.1). Cores dos condutores pela NBR 5410.
 - **A entrada (2,6 s, só quando o app abre).** 0,8 s com o quadro fechado; a porta abre; os aparelhos armam em fila; a
