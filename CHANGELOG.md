@@ -3,6 +3,17 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.9.5 · 2026-12-01
+
+Pedidos do Bruno, pela foto do quadro de referência.
+
+- Saíram os círculos nas curvas dos cabos. Onde o cabo avança ou recua, ele agora faz um trecho reto inclinado, que
+  emenda nos vizinhos sem marca.
+- Barramentos parafusados no corpo do quadro: a barra deita no piso da caixa, sobre uma base isolante baixa, com um
+  parafuso em cada ponta. Saíram os pés.
+- Todos os cabos entram nos barramentos por cima, como na referência. O aterramento e o neutro do ramal saem da boca do
+  piso atrás do BEP, sobem e entram por cima.
+
 ## 5.9.4 · 2026-12-01
 
 Pedido do Bruno: corrigir o app depois das versões 5.9.1 a 5.9.3 e deixar cada elemento como um objeto, sem um ocupar o
