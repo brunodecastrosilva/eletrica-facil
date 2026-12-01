@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.7.0';
+const VERSAO = '5.8.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -283,7 +283,10 @@ if (ajustes.tab < 7) {
 docs = (Array.isArray(docs) ? docs : []).map(acertaDoc);
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.7.0', itens: [
+const NOVIDADES = [{ versao: '5.8.0', itens: [
+  'O quadro do Início foi reorganizado: disjuntor geral, diferencial e DPS em cima, e os circuitos embaixo.',
+  'Nenhum cabo passa por trás dos aparelhos: todos vão pelas laterais, e os barramentos ficam embaixo.',
+] }, { versao: '5.7.0', itens: [
   'O quadro do Início foi remontado como um quadro de verdade: cabos em chicote, com terminal ilhós, e barramentos parafusáveis.',
   'A alimentação entra por baixo e os circuitos saem por cima.',
 ] }, { versao: '5.6.5', itens: [

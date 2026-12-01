@@ -2,7 +2,7 @@
 
 Orçamento de serviços de elétrica, do pedido ao recibo, direto no celular, no tablet ou no computador.
 
-Versão **5.7.0** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
+Versão **5.8.0** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
 [Código do Projeto Fácil](comum/CODIGO.md). Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só,
@@ -58,14 +58,15 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
   imagem de fundo nem biblioteca): disjuntor geral, interruptor diferencial (IDR), um DPS e quatro disjuntores, em duas
   fileiras de quatro módulos, nas medidas dos fabricantes (5.6.3; escala de 24 px por módulo de 17,5 mm: minidisjuntor
   17,5 × 85 × 69 mm e IDR 35 × 85 × 69 mm, pelas fichas da ABB; DPS 17,5 × 90 × 74 mm, pela ficha do Clamper Front;
-  nariz de 45 mm). A ligação (5.7.0): a alimentação entra por baixo; a fase sobe pela esquerda
-  até o disjuntor geral, passa para o IDR e sai dele para o pente, nos bornes de baixo dos disjuntores da fileira de
-  cima; cada disjuntor manda a sua fase para o eletroduto de cima. A derivação do DPS sai do borne de entrada do IDR,
-  depois do geral, e o DPS descarrega no BEP. O neutro da alimentação vai direto ao BEP, embaixo, onde é
-  equipotencializado, e dali sobe para o IDR (TN-S a partir do BEP); o neutro do IDR sobe pela direita até o barramento
-  de neutro, em cima, de onde sai o neutro de cada circuito. Os condutores de proteção sobem do BEP em chicote, pela
-  esquerda, e o aterramento desce do BEP para o eletrodo. Barramentos parafusáveis (Steck, 89 × 21 × 13 mm): barra de
-  latão com um parafuso por terminal, em suportes azuis (neutro) e verdes (proteção). Cabos (5.7.0): pelo diâmetro
+  nariz de 45 mm). A ligação (5.8.0): geral, IDR e DPS na fileira de cima, nessa ordem; os quatro
+  disjuntores dos circuitos na de baixo, com o pente nos bornes de cima. A alimentação entra por baixo e os circuitos
+  saem por cima. Nenhum cabo passa por trás dos aparelhos: as fases sobem pela esquerda, os neutros e as proteções pela
+  direita, em dois chicotes lado a lado. A fase do ramal sobe pela esquerda ao borne de cima do geral, dá a volta ao
+  borne de cima do IDR e sai dele, preta, para o pente; a derivação do DPS sai do borne de entrada do IDR. Os dois
+  barramentos ficam embaixo: o BEP à esquerda e o de neutro à direita. O neutro e o aterramento do ramal entram no BEP
+  por baixo; do BEP o neutro, equipotencializado, sobe pela direita ao IDR (TN-S a partir do BEP); o neutro que sai do
+  IDR e a descarga do DPS descem pela direita, ao barramento de neutro e ao BEP. Barramentos parafusáveis (Steck, 89 × 21 × 13 mm): barra de
+  latão com um parafuso por terminal, em suportes azuis (neutro) e verdes (proteção). Cabos (5.7.0; do ilhós só se vê a luva, 5.8.0): pelo diâmetro
   externo do cabo flexível de 750 V (SIL Flexsil), 10 mm² no ramal principal e nas ligações internas, 2,5 mm² nos
   circuitos e 4 mm² no DPS, desenhados a 80% da medida (decisão do Bruno); toda ponta leva terminal ilhós, com a luva
   da cor da bitola; cores fortes, com contorno e sem sombra; chicote com cantos iguais e abraçadeiras. Os fios ocupam a profundidade da caixa e entram e saem pelas bocas dos eletrodutos, no

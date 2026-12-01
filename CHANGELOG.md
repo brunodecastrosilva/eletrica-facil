@@ -3,6 +3,19 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.8.0 · 2026-12-01
+
+Pedidos do Bruno, com a foto de um quadro de verdade como referência: o quadro do Início foi reorganizado.
+
+- Em cima, o disjuntor geral, o interruptor diferencial e o DPS, nessa ordem; embaixo, os quatro disjuntores dos
+  circuitos, com o pente nos bornes de cima. A alimentação continua entrando por baixo e os circuitos saindo por cima.
+- Nenhum cabo passa por trás dos aparelhos: todos vão pelas laterais. As fases sobem pela esquerda; os neutros e os
+  condutores de proteção, pela direita, em dois chicotes lado a lado. Os cabos do ramal ficam no plano da frente.
+- Os dois barramentos ficam embaixo, presos no fundo da caixa: o BEP à esquerda e o de neutro à direita. Os cabos chegam
+  neles por cima; só o neutro e o aterramento do ramal entram no BEP por baixo.
+- Geral e diferencial com a entrada no borne de cima. A saída do diferencial para o pente é preta.
+- Do terminal ilhós só aparece a luva. Cabos com volume (contorno e brilho) e aparelhos com relevo nos bornes.
+
 ## 5.7.0 · 2026-12-01
 
 Pedido do Bruno, com fotos de quadros de verdade como referência: a fiação foi refeita.
