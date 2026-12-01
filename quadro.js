@@ -209,15 +209,13 @@ const Quadro = (() => {
   const LINHAS = [['docs', 'Documentos', 'Do rascunho ao recibo'], ['precos', 'Preços', 'Hora e serviços'], ['mais', 'Mais', 'Ajustes, guia e exemplo']];
   function folha() {
     const al = nome => ` data-alvo="${nome}"`;
-    const cel = () => '';   // os números das linhas saíram na 5.9.0: ligavam cada linha a um disjuntor que acendia
     const opcao = (alvo, nome, apoio) => `<div class="qd-op"${al(alvo)}><b>${nome}</b><small>${apoio}</small></div>`;
     return `<div class="qd-fl-topo"${al('topo')}></div>
       <div class="qd-ln qd-novo"${al('novo')}>
-        <div class="qd-fechado"><b class="qd-rot">Novo</b><small>Orçamento ou relatório</small></div>
+        <div class="qd-fechado"><b class="qd-rot">Novo</b><small>Orçamento ou relatório</small>${SETA}</div>
         <div class="qd-aberto"><div class="qd-nv-t"${al('novo-titulo')}><b>Novo</b>${SETA}</div>${opcao('orc', 'Orçamento', 'Antes do serviço')}${opcao('rel', 'Relatório', 'Depois do serviço')}</div>
-        ${cel(0)}
       </div>
-      ${LINHAS.map(([alvo, nome, apoio], k) => `<div class="qd-ln"${al(alvo)}><b class="qd-rot">${nome}</b><small>${apoio}</small>${cel(k + 1)}</div>`).join('')}`;
+      ${LINHAS.map(([alvo, nome, apoio]) => `<div class="qd-ln"${al(alvo)}><b class="qd-rot">${nome}</b><small>${apoio}</small></div>`).join('')}`;
   }
 
   /* ---------- a etiqueta de perigo, na tampa: faixa zebrada, o triângulo com o raio, o aviso e o eletricista responsável ---------- */
@@ -229,7 +227,7 @@ const Quadro = (() => {
 
   /* ---------- o modelo inteiro ---------- */
   const FECHO = lado => `<i class="qd-fecho" style="${lado};background:#E1DED6"></i>`;
-  const PORTA_DENTRO = 'background:#F7F6F2;border-radius:11px;box-shadow:inset 0 0 0 1.5px #D9D6CE,inset 0 0 0 5px #FBFAF7,inset 0 0 0 6px #E4E1D9';
+  const PORTA_DENTRO = 'background:linear-gradient(140deg,#F7F6F1,#DAD8D0);border-radius:11px;box-shadow:inset 0 0 0 1px #ABAAA3,inset 0 0 0 3px #F8F7F2,inset 0 0 0 4px #C9C6BE';
   const PORTA_FORA = 'background:linear-gradient(160deg,#FFFFFF,#F1EFEA 70%);border-radius:11px;box-shadow:inset 0 0 0 1.5px #D9D6CE,inset 0 0 0 9px #FBFAF7,inset 0 0 0 10px #E4E1D9';
   const modelo = nome => [
     // a parede, com o vão do quadro: quatro panos em volta
@@ -254,8 +252,8 @@ const Quadro = (() => {
     // o pente de fase, por cima dos quatro disjuntores
     caixa(IX0 + 70, IY0 + 181, ZTR + 38, MOD * 4 - 4, 9, 12, PENTE),
     // a moldura da caixa, rente à parede
-    face(PL, 9, `translate3d(2px,-194px,${ZP}px)`, 'background:#FBFAF7;border-radius:9px 9px 0 0;box-shadow:inset 0 -1px 0 #D9D6CE'),
-    face(PL, 9, `translate3d(2px,185px,${ZP}px)`, 'background:#F1EFEA;border-radius:0 0 9px 9px;box-shadow:inset 0 1px 0 #FFFFFF'),
+    face(PL, 9, `translate3d(2px,-194px,${ZP}px)`, 'background:linear-gradient(#F8F7F2,#DFDDD5);border-radius:9px 9px 0 0;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #B7B4AB'),
+    face(PL, 9, `translate3d(2px,185px,${ZP}px)`, 'background:linear-gradient(#F4F3EE,#D8D6CE);border-radius:0 0 9px 9px;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #AEACA4'),
     face(9, 370, `translate3d(2px,-185px,${ZP}px)`, 'background:#F7F6F2'),
     face(9, 370, `translate3d(${PL - 7}px,-185px,${ZP}px)`, 'background:#F4F3EF;box-shadow:inset 1px 0 0 #E1DED6'),
     // dobradiças
@@ -313,7 +311,10 @@ const Quadro = (() => {
     const barra = document.querySelector('.barra-app'), topo = barra ? barra.offsetHeight : 60;
     const pe = parseFloat(getComputedStyle(raiz).paddingBottom) || 0;
     const W = raiz.clientWidth, livre = Math.max(240, window.innerHeight - topo - pe);
-    const k = Math.max(K_MIN, Math.min(W / 390, livre / CAIXA_H, K_MAX)), h = Math.max(livre, CAIXA_H * k);
+    const larga = W >= 768;
+    const alturaComMargem = livre - (larga ? 64 : 8);
+    const larguraDeReferencia = 390 + (larga ? 24 : 0);
+    const k = Math.max(K_MIN, Math.min(W / larguraDeReferencia, alturaComMargem / CAIXA_H, K_MAX)), h = Math.max(livre, CAIXA_H * k);
     const folga = Math.max(0, Math.min(FOLGA_LARGA, (W / k - 390) / 2)), meio = 195 + folga;
     raiz.style.setProperty('--qd-f0', `${(folga / 1.6).toFixed(2)}px`); // com o quadro fechado, na entrada, ele fica no meio da tela
     raiz.style.height = `${Math.round(topo + h + pe)}px`;

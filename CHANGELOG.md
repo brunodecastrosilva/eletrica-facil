@@ -3,6 +3,10 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.9.1 · 2026-12-01
+
+- Novo acabamento visual no quadro do Início, com mais contraste na moldura, mais margem em telas largas e indicadores nos atalhos.
+
 ## 5.9.0 · 2026-12-01
 
 Pedidos do Bruno, depois do review do menu e de olhar o quadro de perto.
