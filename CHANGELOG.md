@@ -3,6 +3,21 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.9.0 · 2026-12-01
+
+Pedidos do Bruno, depois do review do menu e de olhar o quadro de perto.
+
+- Fiação em três dimensões: cada cabo tem caminho próprio em x, y e z, com avanços e recuos, em vez de ficar chapado num
+  plano. Os trechos em profundidade têm o mesmo contorno e o mesmo brilho do cabo, com uma junta em cada ponta: os
+  condutores ficam contínuos de qualquer ângulo.
+- Barramentos na frente da caixa, de pé no piso, e não mais no fundo. Os cabos avançam para entrar neles por cima.
+- Mesma hierarquia, mesma altura: em cima, a fase ao geral, a volta ao diferencial, a derivação do DPS e o neutro ao
+  diferencial; no vão entre as fileiras, as saídas do geral, do diferencial e do DPS.
+- Arrastar o quadro só mexe para os lados; o balanço da cena também. Saiu a inclinação vertical.
+- Menu: saíram os números das linhas; as três linhas ficaram com o mesmo fundo; os textos de apoio ficaram maiores e
+  mais escuros, e "A sua hora e os seus serviços" virou "Hora e serviços"; o botão diz "Fechar quadro" e "Abrir quadro"
+  (em tela estreita, "Fechar" e "Abrir"); no tema escuro, o interior do quadro escurece junto com a porta.
+
 ## 5.8.2 · 2026-12-01
 
 - Pedido do Bruno: saiu o disjuntor que acendia a cada 10 s, e com ele o número que acendia na linha do menu. Na

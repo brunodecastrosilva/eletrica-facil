@@ -2,7 +2,7 @@
 
 Orçamento de serviços de elétrica, do pedido ao recibo, direto no celular, no tablet ou no computador.
 
-Versão **5.8.2** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
+Versão **5.9.0** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
 [Código do Projeto Fácil](comum/CODIGO.md). Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só,
@@ -63,7 +63,8 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
   saem por cima. Nenhum cabo passa por trás dos aparelhos: as fases sobem pela esquerda, os neutros e as proteções pela
   direita, em dois chicotes lado a lado. A fase do ramal sobe pela esquerda ao borne de cima do geral, dá a volta ao
   borne de cima do IDR e sai dele, preta, para o pente; a derivação do DPS sai do borne de entrada do IDR. Os dois
-  barramentos ficam embaixo: o BEP à esquerda e o de neutro à direita. O neutro e o aterramento do ramal entram no BEP
+  barramentos ficam embaixo, na frente da caixa (5.9.0): o BEP à esquerda e o de neutro à direita. Cada cabo tem
+  caminho em x, y e z, com avanços e recuos; cabos da mesma hierarquia correm na mesma altura (5.9.0). O neutro e o aterramento do ramal entram no BEP
   por baixo; do BEP o neutro, equipotencializado, sobe pela direita ao IDR (TN-S a partir do BEP); o neutro que sai do
   IDR e a descarga do DPS descem pela direita, ao barramento de neutro e ao BEP. Barramentos parafusáveis (Steck, 89 × 21 × 13 mm): barra de
   latão com um parafuso por terminal, em suportes azuis (neutro) e verdes (proteção). Cabos (5.7.0; do ilhós só se vê a luva, 5.8.0): pelo diâmetro

@@ -971,11 +971,11 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   // 5.6.1: o Início não rola; o botão fecha e abre o quadro; fechado, o menu sai do alcance e a porta também abre
   assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('qd-trava'), getComputedStyle(document.body).overflowY, getComputedStyle(document.querySelector('.qd')).touchAction]), [true, 'hidden', 'none']);
   const tampa = () => p.evaluate(() => { const b = document.querySelector('#qd-tampa'), r = b.getBoundingClientRect(); return [b.getAttribute('aria-label') + '|' + b.textContent.trim(), Math.min(r.width, r.height) >= 44 && r.bottom <= innerHeight && r.right <= innerWidth, document.querySelector('.qd').classList.contains('qd-tr'), getComputedStyle(document.querySelector('.qd-menu')).display, getComputedStyle(document.querySelector('#qd-porta')).display]; });
-  assert.deepEqual(await tampa(), ['Fechar o quadro|Fechar', true, false, 'block', 'none']);
-  await p.click('#qd-tampa'); assert.deepEqual(await tampa(), ['Abrir o quadro|Abrir', true, true, 'none', 'block']);
-  await p.evaluate(() => redesenhar()); assert.deepEqual(await tampa(), ['Abrir o quadro|Abrir', true, true, 'none', 'block'], 'redesenhada, a tela continua com o quadro fechado');
-  await p.click('#qd-porta'); assert.deepEqual(await tampa(), ['Fechar o quadro|Fechar', true, false, 'block', 'none']);
-  await p.click('#qd-tampa'); await p.click('#qd-tampa'); assert.deepEqual(await tampa(), ['Fechar o quadro|Fechar', true, false, 'block', 'none']);
+  assert.deepEqual(await tampa(), ['Fechar o quadro|Fechar quadro', true, false, 'block', 'none']);
+  await p.click('#qd-tampa'); assert.deepEqual(await tampa(), ['Abrir o quadro|Abrir quadro', true, true, 'none', 'block']);
+  await p.evaluate(() => redesenhar()); assert.deepEqual(await tampa(), ['Abrir o quadro|Abrir quadro', true, true, 'none', 'block'], 'redesenhada, a tela continua com o quadro fechado');
+  await p.click('#qd-porta'); assert.deepEqual(await tampa(), ['Fechar o quadro|Fechar quadro', true, false, 'block', 'none']);
+  await p.click('#qd-tampa'); await p.click('#qd-tampa'); assert.deepEqual(await tampa(), ['Fechar o quadro|Fechar quadro', true, false, 'block', 'none']);
   // a cena é enfeite, fora do leitor de tela; o menu é uma navegação com nome, e o Início tem o seu título
   assert.deepEqual(await p.evaluate(() => [document.querySelector('.qd-palco').getAttribute('aria-hidden'), document.querySelector('.qd-menu').getAttribute('aria-label'), document.querySelector('main h1').textContent, document.querySelectorAll('.qd-palco a, .qd-palco button').length]), ['true', 'Menu principal', 'Início', 0]);
   assert.equal(await p.evaluate(() => document.querySelector('#nav').hidden), true, 'o Início não tem a barra de baixo');
