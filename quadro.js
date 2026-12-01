@@ -1,18 +1,22 @@
 /* O Início do Elétrica Fácil: um quadro de distribuição.
 
-   A instalação (esquema TN-S; revista em 01/12/2026): a alimentação chega por cima com fase, neutro e condutor de
-   proteção separados. A fase e o neutro entram nos bornes de cima do interruptor diferencial (IDR, dois módulos); dali
-   sai a derivação, curta, para os dois DPS (um para a fase, um para o neutro), que ficam antes do IDR e descarregam no
-   barramento de proteção. A fase sai do IDR para o pente, que alimenta os quatro disjuntores; o neutro sai para o
-   barramento azul, isolado. O barramento verde é o BEP (barramento de equipotencialização principal): recebe o condutor
-   de proteção da alimentação, os DPS, o condutor de proteção de cada circuito e o condutor de aterramento, que desce
-   para o eletrodo. Neutro e proteção não se juntam em nenhum ponto do quadro. De cada circuito saem três condutores
-   para o mesmo eletroduto: a fase do disjuntor, um neutro do barramento azul e um condutor de proteção do BEP. A cada
-   10 s a corrente sai por um circuito: vai pela fase e volta pelo neutro. O condutor de proteção fica apagado, porque
-   por ele só passa corrente de defeito.
+   A instalação (revista em 01/12/2026, a pedido do Bruno): a alimentação chega por cima com a fase e o neutro. A fase
+   entra no disjuntor geral (1 polo) e sai dele, por uma volta pela lateral, para o borne de cima do interruptor
+   diferencial (IDR, dois módulos); desse borne sai a derivação, curta, para o DPS, que fica antes do IDR e descarrega
+   no BEP. O neutro da alimentação vai primeiro ao barramento verde, que é o BEP (barramento de equipotencialização
+   principal), e só dali sobe para o IDR: é no BEP que o neutro é equipotencializado, e dali em diante neutro e proteção
+   seguem separados (TN-S a partir do BEP; por isso basta um DPS, entre a fase e o BEP). A fase sai do IDR para o pente,
+   que alimenta os quatro disjuntores; o neutro sai para o barramento de neutro, isolado. O BEP recebe ainda o condutor
+   de aterramento, que desce para o eletrodo, e o condutor de proteção de cada circuito. De cada circuito saem três
+   condutores para o mesmo eletroduto: a fase do disjuntor, um neutro do barramento de neutro e um condutor de proteção
+   do BEP. A cada 10 s a corrente sai por um circuito: vai pela fase e volta pelo neutro. O condutor de proteção fica
+   apagado, porque por ele só passa corrente de defeito.
+
+   Os barramentos seguem os de um quadro de verdade (Steck, 8 terminais, 89 × 21 × 13 mm): uma barra de latão com um
+   parafuso por terminal, presa em dois suportes de plástico, azuis no neutro e verdes no de proteção.
 
    Os aparelhos seguem as medidas dos desenhos dos fabricantes (conferidas em 01/12/2026), na escala de 24 px por módulo
-   de 17,5 mm: minidisjuntor de 1 polo, 17,5 × 85 × 69 mm, com o nariz de 45 mm (DIN 43880; ABB SH200/SJ200); IDR de 2
+   de 17,5 mm: minidisjuntor de 1 polo (os dos circuitos e o geral), 17,5 × 85 × 69 mm, com o nariz de 45 mm (DIN 43880; ABB SH200/SJ200); IDR de 2
    polos, 35 × 85 × 69 mm (ABB FH202); DPS monopolar, 17,5 × 90 × 74 mm, com o nariz de 45 mm, vermelho (Clamper Front).
    Sem marca nem texto nos aparelhos.
 
@@ -34,7 +38,8 @@ const Quadro = (() => {
   const IXS = [34, 58, 82, 106];     // os quatro módulos de cada fileira, em x do interior
   const ZT = -64, PROF = ZP - ZT;    // o fundo da caixa e a profundidade dela (cabe o aparelho de 69 mm sobre o trilho)
   const ZTR = ZT + 10;               // a frente do trilho, onde o aparelho encosta
-  const IXT = 126;                   // por onde o condutor de aterramento desce para o eletrodo
+  const IXT = 13;                    // por onde o condutor de aterramento desce para o eletrodo
+  const BX0 = 9, BT = i => BX0 + 8 + i * 15; // onde a barra dos barramentos começa (x do interior) e o x de cada um dos 8 terminais
   const BIT = [2.6, 3, 3.4, 4.2];    // grossura do fio de cada circuito
   const AMP = [10, 16, 20, 32];      // corrente de cada disjuntor
   const IXA = 100;                   // por onde a alimentação entra, em x do interior
@@ -52,6 +57,7 @@ const Quadro = (() => {
   const VERDE = { f: '#2E9F5C', t: '#5BBF84', d: '#1F7A44', e: '#278B50' };
   const PENTE = { f: '#4A4D55', t: '#70747C', d: '#2B2D33', e: '#3A3D44' };
   const DOBRA = { f: '#E7E4DC', t: '#FBFAF7', d: '#C9C6BE', e: '#D6D3CB' };
+  const LATAO = { f: '#D9B65A', t: '#F2D88E', d: '#A8862F', e: '#BF9C42' };
   const DPSC = { f: '#D8322E', t: '#EC5B52', d: '#A52420', e: '#BC2A26' }; // o vermelho do DPS
   const PRETO = '#2B2D33', VERM = '#D4402B', AZ = '#56B0E6', VD = '#2E9F5C'; // fase da alimentação, fase dos circuitos, neutro e proteção (NBR 5410)
 
@@ -84,8 +90,10 @@ const Quadro = (() => {
     return o;
   }
   const FENDA = '<i class="qd-fenda" style="background:#C9C6BE"></i>';   // o rasgo por onde a alavanca corre
+  // disjuntor geral, de 1 polo, na primeira posição; arma junto com o IDR
+  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD, [MOD / 2], luz(0) + FENDA, [0, 12]);
   // IDR de 2 polos: dois módulos, alavanca larga e botão de teste
-  const idr = () => aparelho(IX0 + (IXS[0] + IXS[1]) / 2, CY1, MOD * 2, [MOD / 2, MOD * 1.5], luz(0) + FENDA + '<i class="qd-tst" style="background:#C3C5CA"></i>', [0, 30]);
+  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2, [MOD / 2, MOD * 1.5], luz(0) + FENDA + '<i class="qd-tst" style="background:#C3C5CA"></i>', [0, 30]);
   // DPS monopolar: vermelho, com a faixa branca da frente e o visor de estado (verde: em serviço)
   const dps = ix => aparelho(IX0 + ix, CY1, MOD, [MOD / 2], '<i class="qd-faixa" style="background:#F7F6F2"></i><i class="qd-visor" style="background:#2E9F5C;box-shadow:0 0 0 1px #1F7A44"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC });
   const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD, [MOD / 2], luz(k + 1) + FENDA, [k + 1, 12]);
@@ -101,33 +109,34 @@ const Quadro = (() => {
     const L = n1(Math.hypot(y1 - y0, z1 - z0)), ang = n1(Math.atan2(z1 - z0, y1 - y0) * 180 / Math.PI);
     return plano(L, `translate3d(${IX0}px,${IY0 + y0}px,${z0}px) rotateX(${ang}deg)`, desenho(L));
   }
-  // junto aos barramentos: as descidas pelas laterais, do IDR e dos DPS até o neutro e o BEP
+  // junto ao fundo: o neutro da alimentação desce ao BEP e, equipotencializado, sobe para o IDR; o DPS descarrega no BEP; o neutro sai do IDR para o barramento de neutro
   function fiosFundo() {
-    const [a, b, c, d] = IXS;
+    const [a, b, c, d] = IXS, fim = BX0 + 122;
     return plano(370, `translate3d(${IX0}px,${IY0}px,${ZF}px)`,
-      fio('M136 30L136 337C136 344 134 344 129 344', VD, 3.6)                                          // proteção da alimentação, ao BEP
-      + fio(`M${c} 154C${c} 168 ${d} 168 ${d} 154`, VD, 3)                                             // ponte entre os dois DPS
-      + fio(`M${d} 154C${d} 172 131 162 131 182L131 337C131 344 129 344 126 344`, VD, 3)               // DPS: ao BEP, pelo caminho mais curto
-      + fio(`M${b} 154C${b} 172 9 160 9 180L9 317C9 324 9 324 11 324`, AZ, 4));                        // neutro: do IDR ao barramento azul
+      fio(`M136 30L136 340C136 347 ${fim + 4} 347 ${fim} 346`, AZ, 4.2)                                // neutro da alimentação: ao BEP
+      + fio(`M${fim} 342C${fim + 3} 342 131 340 131 334L131 44C131 16 ${c + 2} 20 ${c + 2} 40`, AZ, 4.2)  // do BEP, o neutro sobe para o IDR
+      + fio(`M${d} 154C${d} 172 124 162 124 182L124 334C124 340 ${BT(7) + 3} 344 ${BT(7)} 344`, VD, 3) // DPS: ao BEP
+      + fio(`M${c} 154C${c} 172 6 160 6 180L6 318C6 324 ${BT(0) - 4} 324 ${BT(0)} 324`, AZ, 4));       // neutro: do IDR ao barramento de neutro
   }
-  // no plano das bocas: a alimentação sai do eletroduto de cima e entra nos bornes do IDR; dali sai a derivação para os DPS; as fases dos circuitos descem dos disjuntores e entram nos eletrodutos de baixo
+  // no plano das bocas: a fase sai do eletroduto de cima e entra no disjuntor geral; do geral, dá a volta pela lateral e entra no IDR; do borne do IDR sai a derivação para o DPS; as fases dos circuitos descem dos disjuntores e entram nos eletrodutos de baixo
   function fiosMeio() {
     const [a, b, c, d] = IXS, e = IXA;
-    let s = fio(`M${a} 154L${a} 184`, VERM, 4)                                                         // fase: do IDR ao pente
-      + fio(`M${d} 40C${d} 22 ${b + 3} 24 ${b + 3} 40`, AZ, 3)                                         // derivação do neutro para o DPS
-      + fio(`M${c} 40C${c} 10 ${a + 3} 12 ${a + 3} 40`, PRETO, 3)                                      // derivação da fase para o DPS
-      + fio(`M${e} 0C${e} 26 ${b - 2} 14 ${b - 2} 40`, AZ, 4.2)                                        // neutro da alimentação, no IDR
-      + fio(`M${e - 6} 0C${e - 6} 30 ${a - 2} 10 ${a - 2} 40`, PRETO, 4.2);                            // fase da alimentação, no IDR
+    let s = fio(`M${b} 154L${b} 184`, VERM, 4)                                                         // fase: do IDR ao pente
+      + fio(`M${a} 154C${a} 174 12 172 12 152L12 46C12 14 ${b - 2} 14 ${b - 2} 40`, PRETO, 4.2)        // fase: do geral ao IDR, pela lateral
+      + fio(`M${d} 40C${d} 16 ${b + 3} 22 ${b + 3} 40`, PRETO, 3)                                      // derivação da fase para o DPS
+      + fio(`M${e - 6} 0C${e - 6} 32 ${a} 10 ${a} 40`, PRETO, 4.2);                                    // fase da alimentação, no disjuntor geral
     IXS.forEach((x, k) => { s += fio(`M${x} 302L${x} 370`, VERM, BIT[k]); });
     IXS.forEach((x, k) => { s += `<path class="qd-pf qd-pf${k}" pathLength="100" d="M${x} 302L${x} 370" fill="none" stroke-width="${n1(BIT[k] + 0.6)}" stroke-linecap="round"/>`; });
     return plano(370, `translate3d(${IX0}px,${IY0}px,${ZB}px)`, s);
   }
-  // em rampa: a proteção da alimentação vai da boca de cima para o fundo; o neutro e a proteção de cada circuito vêm dos barramentos até a boca do eletroduto; o condutor de aterramento sai do BEP para o eletrodo
-  const fiosRampa = () => rampa(0, ZB, 30, ZF, L => fio(`M${IXA + 6} 0C${IXA + 6} ${n1(L * 0.6)} 136 ${n1(L * 0.4)} 136 ${L}`, VD, 3.6))
-    + rampa(324, ZF, 370, ZB - 2, L => IXS.map((x, k) => fio(`M${x - 6} 0L${x - 6} ${L}`, AZ, BIT[k])).join('')
-      + IXS.map((x, k) => `<path class="qd-pn qd-pn${k}" pathLength="100" d="M${x - 6} 0L${x - 6} ${L}" fill="none" stroke-width="${n1(BIT[k] + 0.6)}" stroke-linecap="butt"/>`).join(''))
-    + rampa(344, ZF, 370, ZB - 2, L => IXS.map((x, k) => fio(`M${x + 6} 0L${x + 6} ${L}`, VD, BIT[k])).join('') + fio(`M${IXT} 0L${IXT} ${L}`, VD, 5));
-  const bornes = xs => xs.map(x => `<i class="qd-borne" style="left:${x - 3}px;background:#E3C16A"></i>`).join('');
+  // em rampa: o neutro da alimentação vai da boca de cima para o fundo; o neutro e a proteção de cada circuito vêm dos terminais dos barramentos até a boca do eletroduto; o condutor de aterramento sai do BEP para o eletrodo
+  const fiosRampa = () => rampa(0, ZB, 30, ZF, L => fio(`M${IXA + 4} 0C${IXA + 4} ${n1(L * 0.6)} 136 ${n1(L * 0.4)} 136 ${L}`, AZ, 4.2))
+    + rampa(324, ZF, 370, ZB - 2, L => IXS.map((x, k) => fio(`M${BT(k + 1)} 0L${x - 6} ${L}`, AZ, BIT[k])).join('')
+      + IXS.map((x, k) => `<path class="qd-pn qd-pn${k}" pathLength="100" d="M${BT(k + 1)} 0L${x - 6} ${L}" fill="none" stroke-width="${n1(BIT[k] + 0.6)}" stroke-linecap="butt"/>`).join(''))
+    + rampa(344, ZF, 370, ZB - 2, L => IXS.map((x, k) => fio(`M${BT(k + 1)} 0L${x + 6} ${L}`, VD, BIT[k])).join('') + fio(`M${BT(0)} 0L${IXT} ${L}`, VD, 5));
+  // barramento: a barra de latão, com um parafuso por terminal, presa em dois suportes de plástico da cor da função
+  const barra = (y, C) => caixa(IX0 + BX0 + 61, y, ZT + 10, 122, 9, 12, LATAO, Array.from({ length: 8 }, (_, i) => `<i class="qd-borne" style="left:${BT(i) - BX0 - 2.5}px;background:#A3A6AD"></i>`).join(''))
+    + caixa(IX0 + BX0 + 3, y, ZT + 8, 7, 15, 16, C) + caixa(IX0 + BX0 + 119, y, ZT + 8, 7, 15, 16, C);
   const bocas = (xs, larg, alto) => xs.map(x => `<i class="qd-boca" style="left:${x - larg / 2}px;top:${(PROF - alto) / 2}px;width:${larg}px;height:${alto}px;background:radial-gradient(#3A3D44,#16171A)"></i>`).join('');
 
   /* ---------- a folha do menu: a identificação dos circuitos, colada por dentro da porta ----------
@@ -174,11 +183,11 @@ const Quadro = (() => {
     // trilhos dos aparelhos
     caixa(IX0 + 70, CY1, ZT + 5, 112, 26, 10, TRILHO),
     caixa(IX0 + 70, CY2, ZT + 5, 112, 26, 10, TRILHO),
-    // barramentos: o neutro (azul, isolado) e o BEP (verde), com um borne para cada circuito
-    caixa(IX0 + 70, IY0 + 324, ZT + 8, 128, 12, 14, AZUL, bornes([5, ...IXS.map(x => x - 12)])),
-    caixa(IX0 + 70, IY0 + 344, ZT + 8, 128, 12, 14, VERDE, bornes([5, ...IXS.map(x => x + 12), 121])),
+    // barramentos: o de neutro (suportes azuis, isolado) e o BEP (suportes verdes)
+    barra(IY0 + 324, AZUL),
+    barra(IY0 + 344, VERDE),
     fiosMeio(), fiosRampa(),
-    idr(), dps(IXS[2]), dps(IXS[3]), ...[0, 1, 2, 3].map(disjuntor),
+    geral(), idr(), dps(IXS[3]), ...[0, 1, 2, 3].map(disjuntor),
     // o pente de fase, por cima dos quatro disjuntores
     caixa(IX0 + 70, IY0 + 183, ZTR + 38, MOD * 4 - 4, 9, 12, PENTE),
     // a moldura da caixa, rente à parede

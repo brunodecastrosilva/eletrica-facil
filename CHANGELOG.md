@@ -3,6 +3,18 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.6.4 · 2026-12-01
+
+Pedido do Bruno: disjuntor geral, neutro equipotencializado e barramentos como os de um quadro de verdade.
+
+- Disjuntor geral de 1 polo antes do interruptor diferencial: a fase da alimentação entra nele e segue, por uma volta
+  pela lateral, para o diferencial. A fileira de cima ficou com o geral, o diferencial (2 módulos) e um DPS.
+- O neutro da alimentação vai primeiro ao barramento de proteção (o BEP) e só dali sobe para o diferencial. Com o neutro
+  equipotencializado no BEP, fica um DPS só, entre a fase e o BEP.
+- Barramentos refeitos pelo modelo de um quadro de verdade (Steck, 8 terminais, 89 × 21 × 13 mm): barra de latão com um
+  parafuso por terminal, em suportes azuis (neutro) e verdes (proteção). Cada condutor sai do seu terminal.
+- O condutor de aterramento desce do BEP para o eletrodo pela esquerda.
+
 ## 5.6.3 · 2026-12-01
 
 Pedido do Bruno: aparelhos mais realistas, pelos desenhos dos fabricantes, e a instalação revista em TN-S.
