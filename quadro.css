@@ -29,6 +29,7 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 /* ---------- peças ---------- */
 .qd-parede{background:var(--qd-parede)}
 .qd-svg{overflow:visible}
+.qd-cabo-face{overflow:visible;transform-origin:0 0;backface-visibility:hidden}
 .qd-sombra{background:rgba(22,23,26,.18);border-radius:12px;box-shadow:2px 5px 14px 7px rgba(22,23,26,.23)}
 .qd-pa,.qd-boca,.qd-visor,.qd-fecho,.qd-risco,.qd-luz,.qd-tst{position:absolute}
 .qd-pa{width:9px;height:9px;border-radius:50%;transform:translateX(-50%);background:linear-gradient(155deg,#D1D3D5,#A1A6AD 55%,#777D85);box-shadow:0 .6px .7px #26292E,inset 0 .5px .5px #E1E4E7}
@@ -78,13 +79,13 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-op small{color:#3D3500;font-size:26px;line-height:1.2}
 
 /* ---------- a etiqueta de perigo, na tampa (modelo do Bruno): escrita 3 vezes maior e encolhida ---------- */
-.qd-perigo{display:flex;flex-direction:column;border:3px solid #16171A;background:#FFFFFF;color:#16171A;font-family:var(--kf-font);box-shadow:0 1px 2px rgba(22,23,26,.25)}
-.qd-zebra{flex:none;height:20px;background:repeating-linear-gradient(135deg,#FFD21F 0 7px,#16171A 7px 14px)}
-.qd-pg-meio{flex:1 1 0;min-height:0;display:flex;align-items:center;gap:12px;padding:0 16px 0 14px}
-.qd-pg-tri{flex:none;width:104px;height:98px}
-.qd-pg-tx{min-width:0;display:flex;flex-direction:column}
-.qd-pg-tx b{font:900 60px/1 var(--kf-font-display);letter-spacing:-.01em}
-.qd-pg-tx strong{margin-top:7px;font:700 19px/1.1 var(--kf-font);white-space:nowrap}
+.qd-perigo{display:flex;flex-direction:column;overflow:hidden;border:1.5px solid #8A8273;border-radius:7px;background:linear-gradient(145deg,rgba(252,249,236,.94),rgba(226,219,201,.86));color:#25231E;font-family:var(--kf-font);box-shadow:0 1px 1.5px rgba(22,23,26,.17),inset 0 0 0 1px rgba(255,255,255,.42)}
+.qd-zebra{flex:none;height:13px;background:repeating-linear-gradient(135deg,#DCB329 0 7px,#29271F 7px 14px)}
+.qd-pg-meio{flex:1 1 0;min-height:0;display:flex;align-items:center;gap:9px;padding:0 17px}
+.qd-pg-tri{flex:none;width:77px;height:auto;filter:saturate(.78) contrast(.96)}
+.qd-pg-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.qd-pg-tx b{font:900 54px/1 var(--kf-font-display);letter-spacing:.025em}
+.qd-pg-tx strong{margin-top:6px;font:750 20px/1.12 var(--kf-font);white-space:nowrap}
 .qd-pg-tx span{margin-top:6px;font:400 17px/1.28 var(--kf-font);color:#2B2D33}
 .qd-pg-pe{flex:none;height:36px;margin:0 16px;border-top:1.5px solid #16171A;display:flex;align-items:center;justify-content:flex-end;gap:6px;font:400 16px/1 var(--kf-font);color:#2B2D33;white-space:nowrap;overflow:hidden}
 .qd-pg-pe span{flex:none}
@@ -126,9 +127,11 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-ja .qd-sombra{transition:opacity .3s linear}
 .qd-tr .qd-cam{transform:scale(1.6) translateX(calc(-81px + var(--qd-f0,0px)))}
 .qd-tr .qd-abre{transform:rotateY(180deg)}
+.qd-lista{animation:qd-mostra-lista 1.2s step-end var(--qd-ja,0s) backwards}
+@keyframes qd-mostra-lista{from{visibility:hidden}to{visibility:visible}}
+.qd-ja .qd-lista{animation:none;transition:visibility 0s .45s}
+.qd-tr .qd-lista{visibility:hidden}
 .qd-tr .qd-sombra{opacity:0}
-.qd-ja .qd-alav{transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
-.qd-tr .qd-alav{transform:rotateX(-30deg)}
 /* o botão de fechar chega quando a porta acaba de abrir */
 .qd-tampa{animation:qd-surge .3s linear calc(2.65s + var(--qd-ja,0s)) backwards}
 @keyframes qd-surge{from{opacity:0}}

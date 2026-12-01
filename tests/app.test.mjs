@@ -972,10 +972,18 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('qd-trava'), getComputedStyle(document.body).overflowY, getComputedStyle(document.querySelector('.qd')).touchAction]), [true, 'hidden', 'none']);
   const tampa = () => p.evaluate(() => { const b = document.querySelector('#qd-tampa'), r = b.getBoundingClientRect(); return [b.getAttribute('aria-label') + '|' + b.textContent.trim(), Math.min(r.width, r.height) >= 44 && r.bottom <= innerHeight && r.right <= innerWidth, document.querySelector('.qd').classList.contains('qd-tr'), getComputedStyle(document.querySelector('.qd-menu')).display, getComputedStyle(document.querySelector('#qd-porta')).display]; });
   assert.deepEqual(await tampa(), ['Fechar quadro|Fechar quadro', true, false, 'block', 'none']);
+  const alavancas = () => p.locator('.qd-alav').evaluateAll(el => el.map(e => getComputedStyle(e).transform));
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  const emServico = await alavancas();
+  assert.equal(emServico.length, 6);
   await p.click('#qd-tampa'); assert.deepEqual(await tampa(), ['Abrir quadro|Abrir quadro', true, true, 'none', 'block']);
+  assert.deepEqual(await alavancas(), emServico, 'fechar a tampa não desarma os aparelhos');
+  assert.equal(await p.locator('.qd-lista').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'o menu não vaza pela tampa fechada');
   await p.evaluate(() => redesenhar()); assert.deepEqual(await tampa(), ['Abrir quadro|Abrir quadro', true, true, 'none', 'block'], 'redesenhada, a tela continua com o quadro fechado');
   await p.click('#qd-porta'); assert.deepEqual(await tampa(), ['Fechar quadro|Fechar quadro', true, false, 'block', 'none']);
   await p.click('#qd-tampa'); await p.click('#qd-tampa'); assert.deepEqual(await tampa(), ['Fechar quadro|Fechar quadro', true, false, 'block', 'none']);
+  assert.deepEqual(await alavancas(), emServico, 'reabrir a tampa mantém os aparelhos no mesmo estado');
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
   // a cena é enfeite, fora do leitor de tela; o menu é uma navegação com nome, e o Início tem o seu título
   assert.deepEqual(await p.evaluate(() => [document.querySelector('.qd-palco').getAttribute('aria-hidden'), document.querySelector('.qd-menu').getAttribute('aria-label'), document.querySelector('main h1').textContent, document.querySelectorAll('.qd-palco a, .qd-palco button').length]), ['true', 'Menu principal', 'Início', 0]);
   assert.equal(await p.evaluate(() => document.querySelector('#nav').hidden), true, 'o Início não tem a barra de baixo');

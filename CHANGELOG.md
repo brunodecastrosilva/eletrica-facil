@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.9.3 · 2026-12-01
+
+- Condutores com curvas contínuas em três dimensões, disjuntores separados e barramentos apoiados sobre bases de fixação.
+- Aviso da tampa realinhado. Fechar e abrir o quadro preserva a posição das alavancas.
+
 ## 5.9.2 · 2026-12-01
 
 - Refinados os materiais, relevos e sombras da caixa, da tampa, dos aparelhos e da fiação do quadro inicial.

@@ -65,7 +65,6 @@ const Quadro = (() => {
   const DPSC = { f: 'linear-gradient(150deg,#DC4640,#AC2B28)', t: '#EC5B52', d: '#A52420', e: '#BC2A26' }; // o vermelho do DPS
   // cores dos condutores (NBR 5410), fortes para se lerem sobre o fundo claro da caixa, cada uma com o seu contorno escuro
   const PRETO = '#26282E', VERM = '#D62A1E', AZ = '#1B6FD0', VD = '#17964A';
-  const BORDA = { [PRETO]: '#0E0F12', [VERM]: '#8E1A12', [AZ]: '#0F4688', [VD]: '#0C5F2E' };
   const LUVA = { [W25]: '#2A62C9', [W4]: '#8E9299', [W10]: '#C8322B' }; // a luva do ilhós muda de cor com a bitola (2,5 azul; 4 cinza; 10 vermelha)
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -98,19 +97,17 @@ const Quadro = (() => {
   }
   const FENDA = '<i class="qd-fenda"></i>';   // o rasgo por onde a alavanca corre
   // disjuntor geral, de 1 polo, na primeira posição; arma junto com o IDR
-  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD, [MOD / 2], luz(0) + FENDA, [0, 12]);
+  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD - 1.8, [(MOD - 1.8) / 2], luz(0) + FENDA, [0, 12]);
   // IDR de 2 polos: dois módulos, alavanca larga e botão de teste
-  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2, [MOD / 2, MOD * 1.5], luz(0) + FENDA + '<i class="qd-tst"></i>', [0, 30]);
+  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2 - 1.8, [MOD / 2 - .9, MOD * 1.5 - .9], luz(0) + FENDA + '<i class="qd-tst"></i>', [0, 30]);
   // DPS monopolar: vermelho, com a faixa branca da frente e o visor de estado (verde: em serviço)
-  const dps = ix => aparelho(IX0 + ix, CY1, MOD, [MOD / 2], '<i class="qd-faixa"></i><i class="qd-visor"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC });
-  const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD, [MOD / 2], luz(k + 1) + FENDA, [k + 1, 12]);
+  const dps = ix => aparelho(IX0 + ix, CY1, MOD - 1.8, [(MOD - 1.8) / 2], '<i class="qd-faixa"></i><i class="qd-visor"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC });
+  const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD - 1.8, [(MOD - 1.8) / 2], luz(k + 1) + FENDA, [k + 1, 12]);
 
   /* ---------- fios, barramentos e eletrodutos ---------- */
-  // cabo com volume: o contorno escuro, a cor e um fio de luz ao longo dele, que o faz parecer redondo; sem sombra
-  const fio = (d, cor, larg) => `<path d="${d}" fill="none" stroke="${BORDA[cor] || '#16171A'}" stroke-width="${n1(larg + 1.1)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#FFFFFF" stroke-opacity=".24" stroke-width="${n1(larg * 0.17)}" stroke-linejoin="round" transform="translate(${n1(-larg * 0.17)} ${n1(-larg * 0.17)})"/>`;
   /* Os fios ocupam a profundidade da caixa (pedido do Bruno, 01/12/2026): entram e saem pelas bocas dos eletrodutos, que
      ficam no meio do teto e do piso da caixa (z = ZB). Os eletrodutos seguem por dentro da parede e não aparecem. */
-  const ZB = ZT + PROF / 2, ZF = ZT + 17.6;           // o plano das bocas e dos bornes dos aparelhos; o plano da frente dos barramentos
+  const ZB = ZT + PROF / 2;           // o plano das bocas e dos bornes dos aparelhos
   const plano = (alto, tf, dentro) => `<svg class="qd-f qd-svg" width="${LI}" height="${alto}" viewBox="0 0 ${LI} ${alto}" style="overflow:visible;transform-origin:0 0;transform:${tf}">${dentro}</svg>`;
   /* terminal ilhós (pedido do Bruno, 01/12/2026, pelas fotos de quadros reais): a ponta do cabo leva uma luva de plástico,
      da cor da bitola, e um tubo de metal, que entra no furo do barramento ou no borne do aparelho; o parafuso aperta
@@ -122,8 +119,7 @@ const Quadro = (() => {
      neutros e as proteções pela direita; os dois barramentos embaixo, presos na FRENTE da caixa (BEP à esquerda, neutro
      à direita); a saída do IDR é preta; do ilhós só se vê a luva; cabos da mesma hierarquia correm alinhados, na mesma
      altura; e cada cabo tem caminho próprio em x, y e z, com avanços e recuos, em vez de ficar chapado num plano.
-     Como é feito: cada cabo é uma lista de pontos (x, y, z). Os trechos que ficam num mesmo z viram um traço no plano
-     desse z; cada mudança de z vira um trecho em profundidade (duas fitas cruzadas) com uma junta redonda em cada ponta. */
+     O revestimento é uma superfície tubular: as curvas têm anéis intermediários, ligados pelas mesmas faces da reta. */
   const YB = 354, YBT = YB - 4.5 - 4.2, YBB = YB + 4.5 + 4.2;   // a altura dos dois barramentos e onde a capa do cabo acaba, acima e abaixo deles
   const BEP0 = 6, BEPL = 62, NB0 = 80, NBL = 42;               // o BEP, à esquerda; o de neutro, à direita
   const TB = { pe: [12, 20, 28, 36], dps: 46, n: 57, terra: 24, pen: 34 }; // terminais do BEP: por cima, as proteções, o DPS e o neutro para o IDR; por baixo, o aterramento e o neutro do ramal
@@ -138,33 +134,85 @@ const Quadro = (() => {
   const YD = 319, YM = 325.5, YNO = 332;                       // embaixo, na frente: a descarga do DPS, o neutro para o IDR e o neutro que vem do IDR
   const YPE = 331, YNC = 338;                                  // embaixo, ao fundo: as proteções e os neutros dos circuitos
   const COL = 3.9, XDP = 125.9, XNE = 131.2, XNI = 136.2;      // de um cabo ao outro, no chicote; na lateral direita, os três principais
-  const canto = (pts, r = 4) => pts.map(([x, y], i) => {      // caminho em ângulo reto, com os cantos arredondados, como num chicote arrumado
-    if (i === 0) return `M${x} ${y}`;
-    if (i === pts.length - 1) return `L${x} ${y}`;
-    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i + 1], a = Math.hypot(x - x0, y - y0), b = Math.hypot(x1 - x, y1 - y), q = Math.min(r, a / 2, b / 2);
-    return `L${n1(x - (x - x0) / a * q)} ${n1(y - (y - y0) / a * q)}Q${x} ${y} ${n1(x + (x1 - x) / b * q)} ${n1(y + (y1 - y) / b * q)}`;
-  }).join('');
+  const sub = (a, b) => a.map((v, i) => v - b[i]);
+  const prod = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+  const cruz = ([x, y, z], [a, b, c]) => [y * c - z * b, z * a - x * c, x * b - y * a];
+  const norma = v => Math.hypot(...v);
+  const unit = v => { const n = norma(v); return v.map(x => x / n); };
+  const entre = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+  function eixoDoCabo(pts, w) {
+    const eixo = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+      const entrada = norma(sub(b, a)), saida = norma(sub(c, b));
+      const r = Math.min(w * 1.8, entrada * .46, saida * .46);
+      const antes = entre(b, a, r / entrada), depois = entre(b, c, r / saida);
+      for (const t of [0, .25, .5, .75, 1]) eixo.push(entre(entre(antes, b, t), entre(b, depois, t), t));
+    }
+    eixo.push(pts.at(-1));
+    return eixo;
+  }
+
+  const LADOS_CABO = 10;
+  const radiais = Array.from({ length: LADOS_CABO }, (_, i) => {
+    const a = (i + .5) * 2 * Math.PI / LADOS_CABO;
+    return [Math.cos(a), Math.sin(a)];
+  });
+  const luzCabo = unit([-.55, -.55, 1]);
+  const tintaCabo = (rgb, normal) => {
+    const luz = prod(normal, luzCabo);
+    return '#' + rgb.map(c => Math.round(luz > 0 ? c + (255 - c) * luz * .11 : c * (1 + luz * .24)).toString(16).padStart(2, '0')).join('');
+  };
+
+  // Cada face é projetada no seu plano local; os vértices comuns são os mesmos em ambos os lados da emenda.
+  function faceDoCabo(a, b, c, d, rgb) {
+    const u = unit(sub(b, a)), normal = unit(cruz(u, sub(d, a))), v = cruz(normal, u);
+    // As faces voltadas para o fundo da caixa ficam ocultas pelo próprio cabo, inclusive ao arrastar a cena.
+    if (normal[2] < -.36) return '';
+    const pontos = [a, b, c, d].map(p => {
+      const delta = sub(p, a);
+      return [prod(delta, u), prod(delta, v)];
+    });
+    const xs = pontos.map(p => p[0]), ys = pontos.map(p => p[1]);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys);
+    const w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+    const cor = tintaCabo(rgb, normal);
+    const origem = a.map((n, i) => n + u[i] * x0 + v[i] * y0 + [IX0, IY0, 0][i]);
+    const matriz = [...u, 0, ...v, 0, ...normal, 0, ...origem, 1].map(n => +n.toFixed(4)).join(',');
+    const forma = pontos.map(([x, y]) => `${(x - x0 + .15).toFixed(3)},${(y - y0 + .15).toFixed(3)}`).join(' ');
+    return `<svg class="qd-f qd-cabo-face" width="${(w + .3) * E}" height="${(h + .3) * E}" viewBox="0 0 ${w + .3} ${h + .3}" style="transform:matrix3d(${matriz}) translate(-.15px,-.15px) ${ENC}"><polygon points="${forma}" fill="${cor}" stroke="${cor}" stroke-width=".12" stroke-linejoin="round"/></svg>`;
+  }
+
+  function tuboDoCabo(pts, cor, w) {
+    const eixo = eixoDoCabo(pts, w);
+    const rgb = cor.slice(1).match(/../g).map(c => parseInt(c, 16));
+    let lateral = null;
+    const aneis = eixo.map((p, i) => {
+      const t = unit(sub(eixo[Math.min(i + 1, eixo.length - 1)], eixo[Math.max(i - 1, 0)]));
+      const base = lateral || (Math.abs(t[2]) < .9 ? [0, 0, 1] : [1, 0, 0]);
+      const proj = prod(base, t);
+      lateral = unit(base.map((n, j) => n - proj * t[j]));
+      const cima = cruz(t, lateral);
+      return radiais.map(([a, b]) => p.map((n, j) => n + (a * lateral[j] + b * cima[j]) * w / 2));
+    });
+    return aneis.slice(1).map((fim, i) => {
+      const inicio = aneis[i];
+      return inicio.map((p, j) => {
+        const k = (j + 1) % LADOS_CABO;
+        return faceDoCabo(p, inicio[k], fim[k], fim[j], rgb);
+      }).join('');
+    }).join('');
+  }
+
   // A cabeça quadrada fica na ponta da cinta e faz a abraçadeira aparecer contra o chicote.
   const fita = (x, y, w, h) => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" rx=".65" fill="#DFDDD1" stroke="#7D7C73" stroke-width=".45"/><rect x="${n1(x + w - 2.7)}" y="${n1(y - .45)}" width="2.7" height="${n1(h + .9)}" rx=".45" fill="#C4C2B7" stroke="#7D7C73" stroke-width=".35"/>`;
   // a ponta do cabo escurece ao entrar na boca do eletroduto
   const some = (x, y, w) => `<path d="M${x} ${y}L${x} ${y < 100 ? y + 5 : y - 5}" fill="none" stroke="#16171A" stroke-opacity=".5" stroke-width="${n1(w + 1.1)}"/>`;
-  // trecho em profundidade, de z1 a z2: duas fitas cruzadas, com o mesmo contorno e o mesmo brilho do cabo
-  const recuo = (x, y, z1, z2, w, cor) => { const D = Math.abs(z2 - z1), zc = (z1 + z2) / 2, bd = BORDA[cor] || '#16171A', g = dir => `background:linear-gradient(${dir},${bd} 0,${cor} 16%,${cor} 26%,rgba(255,255,255,.24) 34%,${cor} 44%,${cor} 84%,${bd} 100%),${cor}`;
-    return face(n1(w + 1.1), D, `translate3d(${n1(IX0 + x - w / 2 - 0.55)}px,${n1(IY0 + y - D / 2)}px,${zc}px) rotateX(90deg)`, g('90deg')) + face(D, n1(w + 1.1), `translate3d(${n1(IX0 + x - D / 2)}px,${n1(IY0 + y - w / 2 - 0.55)}px,${zc}px) rotateY(90deg)`, g('180deg')); };
-  const junta = (x, y, w, cor) => `<circle cx="${x}" cy="${y}" r="${n1(w / 2)}" fill="${cor}" stroke="${BORDA[cor] || '#16171A'}" stroke-width=".55"/>`;
   function fiacao() {
-    const planos = new Map(), pontas = new Map(), soltos = [];
+    const pontas = new Map(), cabos = [];
     const poe = (m, z, t) => m.set(z, (m.get(z) || '') + t);
-    const cabo = (pts, cor, w) => {
-      let tr = [pts[0]];
-      const fecha = () => { if (tr.length > 1) poe(planos, tr[0][2], fio(canto(tr.map(p => [p[0], p[1]]), 3), cor, w)); };
-      for (let i = 1; i < pts.length; i++) {
-        const p = pts[i], q = pts[i - 1];
-        if (p[2] === q[2]) { tr.push(p); continue; }
-        fecha(); soltos.push(recuo(q[0], q[1], q[2], p[2], w, cor)); poe(pontas, q[2], junta(q[0], q[1], w, cor)); poe(pontas, p[2], junta(p[0], p[1], w, cor)); tr = [p];
-      }
-      fecha();
-    };
+    const cabo = (pts, cor, w) => cabos.push(tuboDoCabo(pts, cor, w));
     const [a, b, c, d] = IXS;
     // os circuitos: a proteção e o neutro saem do barramento, na frente, recuam e sobem pela direita; a fase sai do
     // disjuntor, recua e sobe pela esquerda; os três entram juntos na boca do circuito, em cima
@@ -197,11 +245,20 @@ const Quadro = (() => {
     poe(pontas, ZAV, fita(122.6, 250, 12.4, 3) + fita(122.6, 205, 12.4, 3));
     poe(pontas, ZBR, some(TB.terra, 370, W10) + some(TB.pen, 370, W10) + ilhos(TB.terra, YBB, 180, W10) + ilhos(TB.pen, YBB, 180, W10)
       + TB.pe.map(x => ilhos(x, YBT, 0, W25)).join('') + TN.c.map(x => ilhos(x, YBT, 0, W25)).join('') + ilhos(TN.idr, YBT, 0, W10) + ilhos(TB.n, YBT, 0, W10) + ilhos(TB.dps, YBT, 0, W4));
-    return [...new Set([...planos.keys(), ...pontas.keys()])].map(z => plano(370, `translate3d(${IX0}px,${IY0}px,${z}px)`, (planos.get(z) || '') + (pontas.get(z) || ''))).join('') + soltos.join('');
+    return cabos.join('') + [...pontas].map(([z, t]) => plano(370, `translate3d(${IX0}px,${IY0}px,${z + .12}px)`, t)).join('');
   }
-  // barramento parafusável: a barra de latão com um parafuso por terminal, em dois suportes de plástico da cor da função, de pé no piso, na frente da caixa (pedido do Bruno, 01/12/2026)
-  const barra = (x0, larg, y, C, terms) => caixa(IX0 + x0 + larg / 2, IY0 + y, ZBR, larg, 9, 12, LATAO, terms.map(x => parafuso(x - x0, 2, true)).join(''))
-    + [x0 - 3, x0 + larg + 3].map(x => caixa(IX0 + x, IY0 + y, ZBR, 6, 15, 16, C) + caixa(IX0 + x, IY0 + (y + 7.5 + 370) / 2, ZBR, 4, 370 - y - 7.5, 10, C)).join('');
+  // O pé abraça a barra e termina numa base aparafusada ao piso da caixa.
+  function barra(x0, larg, y, C, terms) {
+    const latao = caixa(IX0 + x0 + larg / 2, IY0 + y, ZBR, larg, 9, 12, LATAO, terms.map(x => parafuso(x - x0, 2, true)).join(''));
+    const suportes = [x0, x0 + larg].map(x => {
+      const cx = IX0 + x, piso = IY0 + 370;
+      return caixa(cx, IY0 + y, ZBR, 6, 15, 16, C)
+        + caixa(cx, IY0 + (y + 7 + 367) / 2, ZBR, 5, 367 - y - 7, 13, C)
+        + caixa(cx, piso - 1.5, ZBR, 9, 3, 19, C)
+        + face(9, 19, `translate3d(${cx - 4.5}px,${piso - 12.6}px,${ZBR}px) rotateX(90deg)`, '', parafuso(4.5, 13, true));
+    }).join('');
+    return latao + suportes;
+  }
   const bocas = (xs, larg, alto, topo = (PROF - alto) / 2) => xs.map(x => `<i class="qd-boca" style="left:${x - larg / 2}px;top:${topo}px;width:${larg}px;height:${alto}px;background:radial-gradient(ellipse at 50% 60%,#111215 52%,#242629 66%,#4B4B47 71%,#252623 80%,#72716A 95%)"></i>`).join('');
 
   /* ---------- a folha do menu: a identificação dos circuitos, colada por dentro da porta ----------
@@ -220,7 +277,7 @@ const Quadro = (() => {
   }
 
   /* ---------- a etiqueta de perigo, na tampa: faixa zebrada, o triângulo com o raio, o aviso e o eletricista responsável ---------- */
-  const PG_L = 136, PG_A = 82, PG_Y = -112; // largura e altura da etiqueta e o alto dela na porta: acima do fecho
+  const PG_L = 123, PG_A = 67, PG_Y = -112; // largura e altura da etiqueta e o alto dela na porta: acima do fecho
   const perigo = nome => `<i class="qd-zebra"></i>
       <div class="qd-pg-meio"><img class="qd-pg-tri" src="icons/perigo.png" alt="" width="360" height="339" decoding="async">
         <div class="qd-pg-tx"><b>PERIGO</b><strong>Risco de choque elétrico</strong></div></div>
@@ -230,6 +287,7 @@ const Quadro = (() => {
   const FECHO = lado => `<i class="qd-fecho" style="${lado}"></i>`;
   const PORTA_DENTRO = 'background:linear-gradient(140deg,#F7F6F1,#DAD8D0);border-radius:11px;box-shadow:inset 0 0 0 1px #ABAAA3,inset 0 0 0 3px #F8F7F2,inset 0 0 0 4px #C9C6BE';
   const PORTA_FORA = 'background:linear-gradient(155deg,#F9F8F2,#E1DFD6 72%,#D6D3C8);border-radius:11px;box-shadow:inset 0 0 0 1.5px #D9D6CE,inset 0 0 0 8px #EEECE4,inset 0 0 0 9px #C8C6BC';
+  let cabosDoModelo;
   const modelo = nome => [
     // a parede, com o vão do quadro: quatro panos em volta
     face(550, 300, `translate3d(-275px,-494px,${ZP - 1}px)`, '', '', 'qd-parede'),
@@ -246,9 +304,9 @@ const Quadro = (() => {
     caixa(IX0 + 70, CY1, ZT + 5, 112, 26, 10, TRILHO),
     caixa(IX0 + 70, CY2, ZT + 5, 112, 26, 10, TRILHO),
     // barramentos: o de neutro (suportes azuis, isolado) e o BEP (suportes verdes)
-    barra(NB0, NBL, YB, AZUL, TN.c),
+    barra(NB0, NBL, YB, AZUL, [TN.idr, ...TN.c]),
     barra(BEP0, BEPL, YB, VERDE, [...TB.pe, TB.dps, TB.n]),
-    fiacao(),
+    cabosDoModelo ??= fiacao(),
     geral(), idr(), dps(IXS[3]), ...[0, 1, 2, 3].map(disjuntor),
     // o pente de fase, por cima dos quatro disjuntores
     caixa(IX0 + 70, IY0 + 181, ZTR + 38, MOD * 4 - 4, 9, 12, PENTE),
