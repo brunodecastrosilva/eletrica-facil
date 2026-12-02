@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.17 · 2026-12-02
+
+- As fases dos circuitos sobem na coluna do cabo que vai do disjuntor geral ao IDR (pedido do Bruno); antes subiam atrás
+  da fase do ramal.
+
 ## 5.10.16 · 2026-12-02
 
 - Parafusos refeitos (pedido do Bruno): cabeça abaulada, com brilho, e a cruz Phillips rebaixada e centrada, de braços

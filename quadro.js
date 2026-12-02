@@ -223,11 +223,11 @@ const Quadro = (() => {
          Antes (5.10.6) cada cabo virava numa altura diferente, e as curvas encaixadas formavam uma escada.
          5.10.12: a coluna na lateral também é uma só para cada função; os quatro cabos sobem um atrás do outro.
          5.10.13: de frente, cada função fica alinhada com o cabo principal da mesma função: as fases dos circuitos sobem
-         atrás da fase do ramal; as proteções, atrás do terra do DPS; os neutros, atrás do neutro que vai ao IDR. */
+         atrás da volta do geral ao IDR (5.10.17; antes, atrás da fase do ramal); as proteções, atrás do terra do DPS; os neutros, atrás do neutro que vai ao IDR. */
       const X = IXS[k], z = ZC(k), tp = TB.pe[3 - k], tn = TN.c[3 - k];   // o circuito mais fundo pega o terminal mais longe da lateral: ao recuar, não cruza a pista dos outros
       const yp = YD, xp = XDP, tpe = YT + 5;       // a proteção: a altura embaixo, a coluna na lateral, a altura em cima
       const yn = YNL, xn = XNE, tnc = YT;
-      const yf = 320.5, xf = XFA, tf = YT;
+      const yf = 320.5, xf = XVO, tf = YT;   // 5.10.17 (pedido do Bruno): as fases sobem na coluna da volta do geral ao IDR
       cabo('pe' + k, VD, W25, [[[[tp, YBT], [tp, yp]], 0, ZBR], funda(tp, yp, ZBR, z), [[[tp, yp], [xp, yp], [xp, tpe], [X, tpe], [X, 0]], 9, z]]);
       cabo('n' + k, AZ, W25, [[[[tn, YBT], [tn, yn]], 0, ZBR], funda(tn, yn, ZBR, z), [[[tn, yn], [xn, yn], [xn, tnc], [X + DX, tnc], [X + DX, 0]], 7, z]]);
       cabo('f' + k, VERM, W25, [[[[X, 307], [X, yf]], 0, C], funda(X, yf, C, z), [[[X, yf], [xf, yf], [xf, tf], [X - DX, tf], [X - DX, 0]], 7, z]]);
