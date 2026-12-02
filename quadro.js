@@ -61,9 +61,9 @@ const Quadro = (() => {
   const VERDE = { f: '#2E9F5C', t: '#5BBF84', d: '#1F7A44', e: '#278B50' };
   const COBRE = { f: 'linear-gradient(90deg,#9A6532,#E0A66A 35%,#C98A4B 60%,#8E5A2B)', t: '#E2A869', d: '#8E5A2B', e: '#B0763C' };
   const ALAVC = { f: 'linear-gradient(#E4E5E7,#C9CBCF 45%,#B4B7BC)', t: '#EEEFF1', d: '#9EA2A8', e: '#AEB2B8', b: '#8E9299' };   // a alavanca cinza-clara do minidisjuntor
-  const TAMPA = { f: '#8E9299', t: '#B4B8BE', d: '#6C7078', e: '#7D8188' };
+  const TAMPA = { f: '#A3A7AC', t: '#C4C7CA', d: '#7D8188', e: '#8E9299' };
   const CONEC = { f: 'linear-gradient(#C9CCD1,#9EA3AA)', t: '#DDE0E4', d: '#7D8188', e: '#8E9299' };
-  const PENTE = { f: '#4A4D55', t: '#70747C', d: '#2B2D33', e: '#3A3D44' };
+  const PENTE = { f: 'linear-gradient(#D9DBDD,#C4C7CA 55%,#AEB2B6)', t: '#E6E8EA', d: '#8E9299', e: '#A3A7AC' };   // o perfil isolante do pente, cinza-claro
   const DOBRA = { f: 'linear-gradient(90deg,#AEADA4,#E0DFD6 27%,#E8E7DE 48%,#BEBDB3 80%,#99988F)', t: '#FBFAF7', d: '#C9C6BE', e: '#D6D3CB' };
   const LATAO = { f: 'linear-gradient(#9C7735,#E9CE85 19%,#C6A254 29%,#B18A43 71%,#8A682F 93%)', t: '#E1C88D', d: '#A8862F', e: '#BF9C42' };
   const DPSC = { f: 'linear-gradient(150deg,#DC4640,#AC2B28)', t: '#EC5B52', d: '#A52420', e: '#BC2A26' }; // o vermelho do DPS
@@ -221,7 +221,7 @@ const Quadro = (() => {
     cabo('volta', PRETO, W10, [[[[a, 159.5], [a, YG], [a - 8, YG]], 7, [159.5, C, YG, AV]], [[[a - 8, YG], [XVO, YG], [XVO, YT], [b - 11.2, YT]], 9, AV], [[[b - 11.2, YT], [b - 3.2, YT], [b - 3.2, 34.6]], 7, [YT, AV, 34.6, C]]]);
     // derivação para o DPS, depois do geral e antes do IDR: passa à frente do neutro do IDR
     cabo('deriv', PRETO, W4, [[[[b + 4.2, 34.6], [b + 4.2, YT], [b + 12, YT]], 6, [34.6, C, YT, AV]], [[[b + 12, YT], [d - 8, YT]], 0, AV], [[[d - 8, YT], [d, YT], [d, 31.4]], 6, [YT, AV, 31.4, C]]]);
-    cabo('pente', PRETO, W10, [[[[b, 159.5], [b, 163.2]], 0, C]]);                                // fase: do IDR ao pente (preta)
+    cabo('pente', PRETO, W10, [[[[b, 159.5], [b, 161.3]], 0, C]]);                                // fase: do IDR ao pente (preta)
     // neutro: sai do IDR avançando, vai pela direita à frente dos outros e avança de novo ao descer para o barramento de neutro
     cabo('nsai', AZ, W10, [[[[c, 159.5], [c, YG], [c + 8, YG]], 7, [159.5, C, YG, AV]], [[[c + 8, YG], [XNI, YG], [XNI, YM], [TN.idr + 9, YM]], 9, AV], [[[TN.idr + 9, YM], [TN.idr, YM], [TN.idr, YBT]], 8, [YM, AV, YBT, ZBR]]]);
     // neutro, já equipotencializado: sai do BEP recuando, sobe pela direita e chega ao borne de cima do IDR
@@ -231,7 +231,7 @@ const Quadro = (() => {
     // pontas nas bocas, terminais (a luva do ilhós) e anilhos
     poe(pontas, C, some(XFA, 370, W10)
       + ilhos(a, 34.6, 0, W10) + ilhos(b - 3.2, 34.6, 0, W10) + ilhos(b + 4.2, 34.6, 0, W4) + ilhos(c, 34.6, 0, W10) + ilhos(d, 31.4, 0, W4)
-      + ilhos(a, 159.5, 180, W10) + ilhos(b, 159.5, 180, W10) + ilhos(c, 159.5, 180, W10) + ilhos(d, 162.7, 180, W4) + ilhos(b, 163.2, 0, W10)
+      + ilhos(a, 159.5, 180, W10) + ilhos(b, 159.5, 180, W10) + ilhos(c, 159.5, 180, W10) + ilhos(d, 162.7, 180, W4) + ilhos(b, 161.3, 0, W10)
       + IXS.map(x => ilhos(x, 307, 180, W25) + anilho(x, 308.4, W25)).join(''));
     poe(pontas, RM, some(16, 370, W10) + some(23, 370, W10));
     poe(pontas, ZBR, ilhos(TB.terra, YBT, 0, W10) + ilhos(TB.pen, YBT, 0, W10)
@@ -297,14 +297,18 @@ const Quadro = (() => {
     cabosDoModelo ??= fiacao(),
     geral(), idr(), dps(IXS[3]), ...[0, 1, 2, 3].map(disjuntor),
     // o pente de fase, por cima dos quatro disjuntores
-    // o pente: o corpo isolante e um dente de cobre descendo para o borne de cada disjuntor
-    caixa(IX0 + 70, IY0 + 179.5, ZTR + 38, MOD * 4 - 4, 6, 12, PENTE),
-    ...IXS.map(x => caixa(IX0 + x, IY0 + 184.8, ZTR + 38, 5.5, 4.6, 2.4, COBRE)),
+    /* o barramento tipo pente (5.10.3), pela foto que o Bruno abriu (pente DIN monofásico, na página da Manplex): um
+       perfil isolante cinza-claro, deitado sobre os bornes de cima dos disjuntores, com um ressalto por módulo na borda
+       de cima, a impressão ao longo dele e uma tampa em cada ponta. Os pinos de cobre descem para os bornes. */
+    caixa(IX0 + 70, IY0 + 179.75, ZTR + 38, MOD * 4 - 4, 10.5, 12, PENTE),
+    ...IXS.map(x => caixa(IX0 + x + 6, IY0 + 173.6, ZTR + 38, 5, 1.8, 12, PENTE)),
+    nitida(MOD * 4 - 4, 10.5, `translate3d(${IX0 + 70 - (MOD * 4 - 4) / 2}px,${IY0 + 174.5}px,${ZTR + 44.25}px)`, `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${MOD * 4 - 4} 10.5"><rect x="0" y="0" width="${MOD * 4 - 4}" height=".5" fill="#fff" fill-opacity=".7"/><rect x="0" y="7.4" width="${MOD * 4 - 4}" height=".35" fill="#7D8188"/>${IXS.map(x => `<path d="M${x - 24 - 2.2} 10.5V8.6H${x - 24 + 2.2}V10.5" fill="none" stroke="#7D8188" stroke-width=".4"/>`).join('')}<text x="${(MOD * 4 - 4) / 2 + 8}" y="5.2" text-anchor="middle" font-size="2.7" font-weight="600" fill="#5A5D63">63 A · 230/400 V~ · 10 mm² · 1P</text></svg>`),
+    ...IXS.map(x => caixa(IX0 + x, IY0 + 185.8, ZTR + 38, 5.5, 2.4, 2.4, COBRE)),
     // as tampas das pontas do pente
-    ...[IX0 + 70 - (MOD * 4 - 4) / 2 - 1, IX0 + 70 + (MOD * 4 - 4) / 2 + 1].map(x => caixa(x, IY0 + 179.5, ZTR + 38, 2.4, 7, 13, TAMPA)),
+    ...[IX0 + 70 - (MOD * 4 - 4) / 2 - 1, IX0 + 70 + (MOD * 4 - 4) / 2 + 1].map(x => caixa(x, IY0 + 179.75, ZTR + 38, 2.4, 11.2, 13, TAMPA)),
     // o conector de alimentação do pente: um borne genérico, preso no barramento, que recebe o cabo que vem do IDR
-    caixa(IX0 + IXS[1], IY0 + 172, ZTR + 38, 11, 9, 12, CONEC, parafuso(5.5, 2, true)),
-    face(8, 8, `translate3d(${IX0 + IXS[1] - 4}px,${IY0 + 167.5 - .3 - 4}px,${ZTR + 38}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px'),
+    caixa(IX0 + IXS[1], IY0 + 170, ZTR + 38, 11, 9, 12, CONEC, parafuso(5.5, 2, true)),
+    face(8, 8, `translate3d(${IX0 + IXS[1] - 4}px,${IY0 + 165.5 - .3 - 4}px,${ZTR + 38}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px'),
     // a moldura da caixa, rente à parede
     face(PL, 9, `translate3d(2px,-194px,${ZP}px)`, 'background:linear-gradient(#F8F7F2,#DFDDD5);border-radius:9px 9px 0 0;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #B7B4AB'),
     face(PL, 9, `translate3d(2px,185px,${ZP}px)`, 'background:linear-gradient(#F4F3EE,#D8D6CE);border-radius:0 0 9px 9px;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #AEACA4'),

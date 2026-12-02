@@ -3,6 +3,12 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.3 · 2026-12-01
+
+- Barramento tipo pente refeito pela foto que o Bruno abriu (pente DIN monofásico): perfil isolante cinza-claro, mais
+  alto, deitado sobre os bornes dos disjuntores, com um ressalto por módulo, a impressão ao longo dele, a marca de cada
+  pino e uma tampa em cada ponta. O conector de alimentação subiu junto.
+
 ## 5.10.2 · 2026-12-01
 
 Os três aparelhos refeitos pelas fotos dos fabricantes que o Bruno abriu (ABB SJ201T e FH202; Clamper Front V), sem
