@@ -32,7 +32,8 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-sombra{background:rgba(22,23,26,.18);border-radius:12px;box-shadow:2px 5px 14px 7px rgba(22,23,26,.23)}
 .qd-pa,.qd-boca,.qd-visor,.qd-fecho,.qd-risco,.qd-luz,.qd-tst{position:absolute}
 .qd-pa{width:9px;height:9px;border-radius:50%;transform:translateX(-50%);background:linear-gradient(155deg,#D1D3D5,#A1A6AD 55%,#777D85);box-shadow:0 .6px .7px #26292E,inset 0 .5px .5px #E1E4E7}
-.qd-pa::after{content:"";position:absolute;inset:42% 14%;border-radius:.3px;background:#4C5159;box-shadow:0 .45px 0 rgba(255,255,255,.5);transform:rotate(-30deg)}
+/* parafuso Phillips (5.10.15, pedido do Bruno): a cruz no lugar da fenda */
+.qd-pa::after{content:"";position:absolute;inset:16%;background:linear-gradient(#4C5159,#4C5159) center/100% 17% no-repeat,linear-gradient(#4C5159,#4C5159) center/17% 100% no-repeat;transform:rotate(20deg)}
 .qd-pa-menor{width:5px;height:5px}
 .qd-boca{border-radius:50%;box-shadow:0 .55px .6px rgba(255,255,255,.46)}
 .qd-visor{left:7px;right:7px;top:6px;height:6px;border-radius:1px;background:linear-gradient(#175038,#35975F 48%,#24824D);box-shadow:0 0 0 .65px #442A26,inset 0 .65px .55px rgba(0,0,0,.48)}

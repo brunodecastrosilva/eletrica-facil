@@ -3,6 +3,14 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.15 · 2026-12-02
+
+- O conector do pente voltou a ser baixo, na frente do barramento, com o cabo do IDR entrando por cima. É a exceção à
+  economia de curvas: ali o cabo desce, avança e desce (pedido do Bruno).
+- Parafusos Phillips, com a cruz no lugar da fenda, em todos os aparelhos, nos barramentos e no conector.
+- O neutro que sai do IDR desce na coluna dos neutros e entra reto no barramento, sem pista embaixo. Para isso o
+  barramento de neutro andou 5 px para a direita.
+
 ## 5.10.14 · 2026-12-02
 
 - Economia de curvas (pedido do Bruno): nenhum cabo desce ou sobe em duas etapas. Ele sai reto do terminal até a altura
