@@ -162,7 +162,7 @@ const Quadro = (() => {
   const YG = 171;                                              // no vão entre as fileiras: as saídas do geral, do IDR e do DPS
   const TF = 7, TNC = 12, TPE = 17, DX = 5;                    // em cima, ao fundo: as fases, as proteções e os neutros dos circuitos, a caminho das bocas
   const YF = 318;                                              // embaixo: as fases que saem dos disjuntores
-  const YD = 323, YM = 327.5;                                // embaixo, na frente: a descarga do DPS; os dois neutros do IDR
+  const YD = 325, YM = 330.5;                                // embaixo, na frente: a descarga do DPS; os dois neutros do IDR
   const YPE = 331, YNC = 338;                                  // embaixo, ao fundo: as proteções e os neutros dos circuitos
   const XEN = 85.7;                                            // o eletroduto de entrada, um só, no piso: a fase, o neutro e o aterramento do ramal chegam juntos (5.10.8)
   const XFA = 17.6, XVO = 9.5, XDP = 122, XNE = 130.5, XNI = 135.5; // nas laterais: a fase do ramal e a volta ao IDR; a descarga do DPS, o neutro que sobe ao IDR e o que desce dele
@@ -222,11 +222,13 @@ const Quadro = (() => {
       /* sem escada (5.10.11, pedido do Bruno): os cabos de mesma função fazem a curva na mesma altura, numa linha só. Cabe
          porque cada circuito corre no seu plano de profundidade: na curva, um cabo fica atrás do outro, sem encostar.
          Antes (5.10.6) cada cabo virava numa altura diferente, e as curvas encaixadas formavam uma escada.
-         5.10.12: a coluna na lateral também é uma só para cada função; os quatro cabos sobem um atrás do outro. */
+         5.10.12: a coluna na lateral também é uma só para cada função; os quatro cabos sobem um atrás do outro.
+         5.10.13: de frente, cada função fica alinhada com o cabo principal da mesma função: as fases dos circuitos sobem
+         atrás da fase do ramal; as proteções, atrás do terra do DPS; os neutros, atrás do neutro que vai ao IDR. */
       const X = IXS[k], z = ZC(k), tp = TB.pe[k], tn = TN.c[k];
-      const yp = 326.5, xp = 124.9, tpe = 22;       // a proteção: a altura embaixo, a coluna na lateral, a altura em cima
-      const yn = 332, xn = 128.7, tnc = 14;
-      const yf = 321, xf = 3.5, tf = 6;
+      const yp = YD, xp = XDP, tpe = YT + 5;       // a proteção: a altura embaixo, a coluna na lateral, a altura em cima
+      const yn = YM, xn = XNE, tnc = YT;
+      const yf = 320.5, xf = XFA, tf = YT;
       cabo('pe' + k, VD, W25, [[[[tp, YBT], [tp, YS]], 0, ZBR], funda(tp, YS, ZBR, z), [[[tp, YS], [tp, yp], [xp, yp], [xp, tpe], [X, tpe], [X, 0]], 9, z]]);
       cabo('n' + k, AZ, W25, [[[[tn, YBT], [tn, YS]], 0, ZBR], funda(tn, YS, ZBR, z), [[[tn, YS], [tn, yn], [xn, yn], [xn, tnc], [X + DX, tnc], [X + DX, 0]], 7, z]]);
       cabo('f' + k, VERM, W25, [[[[X, 307], [X, YSF]], 0, C], funda(X, YSF, C, z), [[[X, YSF], [X, yf], [xf, yf], [xf, tf], [X - DX, tf], [X - DX, 0]], 7, z]]);

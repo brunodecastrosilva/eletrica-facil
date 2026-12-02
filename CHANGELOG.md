@@ -3,6 +3,13 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.13 · 2026-12-02
+
+- De frente, fase alinhada com fase, neutro com neutro e terra com terra (pedido do Bruno): as fases dos circuitos sobem
+  atrás da fase do ramal; as proteções, atrás do terra do DPS; os neutros, atrás do neutro que vai ao IDR. As pistas
+  deitadas também se alinham: as proteções com a descarga do DPS, os neutros com os neutros principais e, em cima, as
+  fases com a fase do ramal.
+
 ## 5.10.12 · 2026-12-02
 
 - Os chicotes dos circuitos viraram uma fita só (pedido do Bruno): também na lateral, as quatro fases sobem numa coluna
