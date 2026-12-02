@@ -413,11 +413,11 @@ const Quadro = (() => {
     raiz.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { abrir(false); bt.focus(); } });
     // o dedo arrasta a cena para o lado, para ver o resto do quadro; ao soltar, ela volta
     const dedo = raiz.querySelector('.qd-dedo'), lim = v => Math.max(-1, Math.min(1, v));
-    // o quadro fica onde o dedo deixa (5.9.6): antes voltava sozinho ao soltar, e escondia de novo o que a pessoa tinha ido ver
     let d0 = null;
     const poeDedo = () => { dedo.style.transform = fica ? `translateX(${(fica * 95).toFixed(1)}px) rotateY(${(fica * 9).toFixed(1)}deg)` : ''; };
     poeDedo();
-    const solta = () => { if (!d0) return; d0 = null; dedo.classList.remove('qd-seg'); };
+    // ao soltar, o quadro volta ao lugar (5.9.8): o menu é uma camada parada por cima da cena; com a cena deslocada, os toques do menu ficavam fora do lugar e não havia como trazê-la de volta
+    const solta = () => { if (!d0) return; d0 = null; dedo.classList.remove('qd-seg'); fica = 0; poeDedo(); };
     raiz.addEventListener('pointerdown', e => { if (e.target.closest('.qd-menu,.qd-ov,.qd-tampa')) return; d0 = { x: e.clientX, f: fica }; dedo.classList.add('qd-seg'); try { raiz.setPointerCapture(e.pointerId); } catch {} });
     raiz.addEventListener('pointermove', e => { if (!d0) return; const k = +raiz.dataset.k || 1; fica = lim(d0.f + (e.clientX - d0.x) / (150 * k)); poeDedo(); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => raiz.addEventListener(t, solta));

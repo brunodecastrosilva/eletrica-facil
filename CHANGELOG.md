@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.9.8 · 2026-12-01
+
+- Correção: ao arrastar o quadro, a tela ia e não voltava (defeito da 5.9.6). Ao soltar, o quadro volta ao lugar, como
+  antes. O menu é uma camada parada por cima da cena; com a cena deslocada, os toques do menu ficavam fora do lugar.
+
 ## 5.9.7 · 2026-12-01
 
 Sete pontos da avaliação do quadro, a pedido do Bruno.
