@@ -1095,3 +1095,11 @@ test('guia: um só, do começo ao fim, sem avisos e sem gravar nada', async () =
   assert.deepEqual(a.erros, []);
   await a.fechar();
 });
+
+test('5.11.0: o modelo em 3D do quadro foi gerado do quadro.js e do quadro.css atuais', async () => {
+  const { marca } = await import('../ferramentas/quadro3d.mjs');
+  const { readFileSync } = await import('node:fs');
+  const raiz = new URL('..', import.meta.url).pathname, modelo = JSON.parse(readFileSync(raiz + 'quadro3d/modelo.json', 'utf8'));
+  assert.equal(modelo.origem, await marca(raiz), 'quadro.js ou quadro.css mudou: rode node ferramentas/quadro3d.mjs');
+  assert.ok(modelo.faces.length > 100 && modelo.tubos.length > 20);
+});

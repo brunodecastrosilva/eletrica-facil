@@ -20,6 +20,14 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 /* as faces não escondem o verso (backface-visibility): quem decide o que fica na frente é a profundidade. Com o verso
    escondido, o Chrome deixava de desenhar a porta por alguns quadros quando a câmera cruzava o plano de uma face lateral */
 .qd-f{position:absolute;left:0;top:0;box-sizing:border-box}
+/* o miolo em WebGL (5.11.0): a tela fica atrás da cena de CSS, do tamanho do palco; com ela ligada, as faces de CSS do
+   miolo e os cabos em folha somem (a moldura fica). No tema escuro, a tela clareia 47% sobre o fundo escuro, a mesma
+   conta que noite() faz nas cores do CSS. */
+.qd-tela3d{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
+.qd-3d .qd-tela3d{display:block}
+.qd-3d .qd-gira [data-g]:not([data-g="Moldura da caixa"]),.qd-3d .qd-gira>svg.qd-svg{display:none}
+.qd-noite.qd-3d .qd-palco{background:#141518}
+.qd-noite .qd-tela3d{opacity:.47}
 .qd-g{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
 .qd-nit{transform-origin:0 0}
 /* o que se move avisa o navegador: assim ele não redesenha as peças quando uma animação termina (a porta sumia por um instante) */

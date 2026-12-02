@@ -3,6 +3,16 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.11.0 · 2026-12-02
+
+- O miolo do quadro do Início passa a ser desenhado em 3D de verdade (escolha do Bruno): os cabos são tubos redondos, de
+  qualquer ângulo, em vez de fitas. A parede, a moldura, a porta e o menu continuam como eram.
+- Se o aparelho não tiver como desenhar em 3D (sem WebGL), o Início aparece como na 5.10.18, sem aviso e sem perder nada.
+- Para quem mantém o app: o desenho continua saindo de `quadro.js`. Depois de mexer nele ou no `quadro.css`, rode
+  `node ferramentas/quadro3d.mjs` para refazer `quadro3d/atlas.png` e `quadro3d/modelo.json`; um teste acusa se ficaram
+  para trás. O three.js (licença MIT) vai junto, em `vendor/`, só com as partes usadas.
+- O que se perde: com o 3D ligado, a animação de armar os aparelhos na chegada fica parada.
+
 ## 5.10.18 · 2026-12-02
 
 - Parafusos refeitos de novo (pedido do Bruno): um desenho só, vetorial, para todos. Cabeça abaulada, com aro e brilho, e

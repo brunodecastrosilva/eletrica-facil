@@ -307,6 +307,9 @@ const Quadro = (() => {
   const PORTA_DENTRO = 'background:linear-gradient(140deg,#F7F6F1,#DAD8D0);border-radius:11px;box-shadow:inset 0 0 0 1px #ABAAA3,inset 0 0 0 3px #F8F7F2,inset 0 0 0 4px #C9C6BE';
   const PORTA_FORA = 'background:linear-gradient(155deg,#F9F8F2,#E1DFD6 72%,#D6D3C8);border-radius:11px;box-shadow:inset 0 0 0 1.5px #D9D6CE,inset 0 0 0 8px #EEECE4,inset 0 0 0 9px #C8C6BC';
   let cabosDoModelo;
+  /* cada elemento do miolo num grupo com nome (5.11.0). O nome serve ao modelo em 3D: ferramentas/quadro3d.mjs fotografa as
+     faces de cada grupo, e quadro3d.js mostra o miolo em WebGL no lugar delas (a "Moldura da caixa" fica no CSS). */
+  const GR = (n, h) => `<div class="qd-g" data-g="${n}">${h}</div>`;
   const modelo = nome => [
     // a parede, com o vão do quadro: quatro panos em volta
     face(550, 300, `translate3d(-275px,-494px,${ZP - 1}px)`, '', '', 'qd-parede'),
@@ -314,37 +317,53 @@ const Quadro = (() => {
     face(277, 388, `translate3d(-275px,-194px,${ZP - 1}px)`, '', '', 'qd-parede'),
     face(275 - PL - 2, 388, `translate3d(${PL + 2}px,-194px,${ZP - 1}px)`, '', '', 'qd-parede'),
     // a caixa embutida: fundo e paredes de dentro, com as bocas dos eletrodutos
+    GR('Caixa: fundo e paredes', [
     face(LI, 370, `translate3d(${IX0}px,${IY0}px,${ZT}px)`, 'background:linear-gradient(90deg,#A3A299,transparent 17% 84%,#AAA89F),linear-gradient(#95948B,#CFCDC2 15%,#DAD8CE 68%,#A9A79E)'),
     face(PROF, 370, `translate3d(${IX0 - PROF / 2}px,${IY0}px,${ZB}px) rotateY(90deg)`, 'background:linear-gradient(90deg,#9E9C92,#CFCEC3)'),
     face(PROF, 370, `translate3d(${IX0 + LI - PROF / 2}px,${IY0}px,${ZB}px) rotateY(-90deg)`, 'background:linear-gradient(90deg,#EEECE2,#B4B2A9)'),
     face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#9D9B92,#E7E5DB 75%,#D0CEC3)', furo(XEN, ZEN, 25, 0)),
-    face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:linear-gradient(180deg,#A29F96,#C9C7BC)', IXS.map((x, k) => furo(x, ZC(k), 18, 1)).join('')),
+    face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:linear-gradient(180deg,#A29F96,#C9C7BC)', IXS.map((x, k) => furo(x, ZC(k), 18, 1)).join(''))
+    ].flat().join('')),
     // trilhos dos aparelhos
-    caixa(IX0 + 70, CY1, ZT + 5, 112, 26, 10, TRILHO),
-    caixa(IX0 + 70, CY2, ZT + 5, 112, 26, 10, TRILHO),
+    GR('Trilho de cima', [
+    caixa(IX0 + 70, CY1, ZT + 5, 112, 26, 10, TRILHO)
+    ].flat().join('')),
+    GR('Trilho de baixo', [
+    caixa(IX0 + 70, CY2, ZT + 5, 112, 26, 10, TRILHO)
+    ].flat().join('')),
     // barramentos: o de neutro (suportes azuis, isolado) e o BEP (suportes verdes)
-    barra(NB0, NBL, YB, AZUL, [TN.idr, ...TN.c]),
-    barra(BEP0, BEPL, YB, VERDE, [TB.n, ...TB.pe, TB.dps, TB.pen, TB.terra]),
+    GR('Barramento de neutro', [
+    barra(NB0, NBL, YB, AZUL, [TN.idr, ...TN.c])
+    ].flat().join('')),
+    GR('BEP (barramento de terra)', [
+    barra(BEP0, BEPL, YB, VERDE, [TB.n, ...TB.pe, TB.dps, TB.pen, TB.terra])
+    ].flat().join('')),
     cabosDoModelo ??= fiacao(),
-    geral(), idr(), dps(IXS[3]), ...[0, 1, 2, 3].map(disjuntor),
+    GR('Disjuntor geral', geral()), GR('IDR', idr()), GR('DPS', dps(IXS[3])), ...[0, 1, 2, 3].map(k => GR('Disjuntor do circuito ' + (k + 1), disjuntor(k))),
     // o pente de fase, por cima dos quatro disjuntores
     /* o barramento tipo pente (5.10.3), pela foto que o Bruno abriu (pente DIN monofásico, na página da Manplex): um
        perfil isolante cinza-claro, deitado sobre os bornes de cima dos disjuntores, com um ressalto por módulo na borda
        de cima, a impressão ao longo dele e uma tampa em cada ponta. Os pinos de cobre descem para os bornes. */
+    GR('Barramento pente', [
     caixa(IX0 + 70, IY0 + 179.75, ZTR + 38, MOD * 4 - 4, 10.5, 12, PENTE),
     ...IXS.map(x => caixa(IX0 + x - 6, IY0 + 173.6, ZTR + 38, 5, 1.8, 12, PENTE)),   // do lado esquerdo de cada pino: do lado direito, o último ressalto encostava na descarga do DPS
     nitida(MOD * 4 - 4, 10.5, `translate3d(${IX0 + 70 - (MOD * 4 - 4) / 2}px,${IY0 + 174.5}px,${ZTR + 44.25}px)`, `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${MOD * 4 - 4} 10.5"><rect x="0" y="0" width="${MOD * 4 - 4}" height=".5" fill="#fff" fill-opacity=".7"/><rect x="0" y="7.4" width="${MOD * 4 - 4}" height=".35" fill="#7D8188"/>${IXS.map(x => `<path d="M${x - 24 - 2.2} 10.5V8.6H${x - 24 + 2.2}V10.5" fill="none" stroke="#7D8188" stroke-width=".4"/>`).join('')}</svg>`),
     ...IXS.map(x => caixa(IX0 + x, IY0 + 185.8, ZTR + 38, 5.5, 2.4, 2.4, COBRE)),
     // as tampas das pontas do pente
-    ...[IX0 + 70 - (MOD * 4 - 4) / 2 - 1, IX0 + 70 + (MOD * 4 - 4) / 2 + 1].map(x => caixa(x, IY0 + 179.75, ZTR + 38, 2.4, 11.2, 13, TAMPA)),
+    ...[IX0 + 70 - (MOD * 4 - 4) / 2 - 1, IX0 + 70 + (MOD * 4 - 4) / 2 + 1].map(x => caixa(x, IY0 + 179.75, ZTR + 38, 2.4, 11.2, 13, TAMPA))
+    ].flat().join('')),
     // o conector de alimentação do pente: um borne genérico, preso na FRENTE do barramento, que recebe o cabo que vem do IDR; o cabo entra direto, sem terminal ilhós (pedidos do Bruno, 01/12/2026)
+    GR('Conector do pente', [
     caixa(IX0 + IXS[1], IY0 + 179.75, ZTR + 49, 11, 9.5, 9, CONEC, parafuso(5.5, 2.4, true)),
-    face(8, 7, `translate3d(${IX0 + IXS[1] - 4}px,${IY0 + 175 - .3 - 3.5}px,${ZTR + 49}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px'),
+    face(8, 7, `translate3d(${IX0 + IXS[1] - 4}px,${IY0 + 175 - .3 - 3.5}px,${ZTR + 49}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px')
+    ].flat().join('')),
     // a moldura da caixa, rente à parede
+    GR('Moldura da caixa', [
     face(PL, 9, `translate3d(2px,-194px,${ZP}px)`, 'background:linear-gradient(#F8F7F2,#DFDDD5);border-radius:9px 9px 0 0;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #B7B4AB'),
     face(PL, 9, `translate3d(2px,185px,${ZP}px)`, 'background:linear-gradient(#F4F3EE,#D8D6CE);border-radius:0 0 9px 9px;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #AEACA4'),
     face(9, 370, `translate3d(2px,-185px,${ZP}px)`, 'background:linear-gradient(90deg,#EAE8DF,#C5C3BA)'),
-    face(9, 370, `translate3d(${PL - 7}px,-185px,${ZP}px)`, 'background:linear-gradient(90deg,#C4C2B8,#F0EEE5 60%,#D1CFC5)'),
+    face(9, 370, `translate3d(${PL - 7}px,-185px,${ZP}px)`, 'background:linear-gradient(90deg,#C4C2B8,#F0EEE5 60%,#D1CFC5)')
+    ].flat().join('')),
     // dobradiças
     caixa(0, -128, (ZP + ZD) / 2, 9, 34, ZD - ZP, DOBRA),
     caixa(0, 128, (ZP + ZD) / 2, 9, 34, ZD - ZP, DOBRA),
@@ -443,9 +462,15 @@ const Quadro = (() => {
   }
 
   /* ---------- ligar a tela ---------- */
+  /* o miolo em WebGL (5.11.0): quadro3d.js é carregado depois da primeira pintura e toma o lugar das faces de CSS do
+     miolo. Sem WebGL, sem os arquivos ou com a chave "eletricafacil.sem3d" no aparelho, fica o desenho em CSS. */
+  let modulo3d = null;
+  const tresD = raiz => { try { if (localStorage.getItem('eletricafacil.sem3d')) return; } catch { /* sem armazenamento: segue */ }
+    (modulo3d ||= import('./quadro3d.js')).then(m => m.ligar(raiz), () => { modulo3d = null; }); };
   function ligar(tela, { novo } = {}) {
     const raiz = tela.querySelector('.qd'); if (!raiz) return;
     acertar(raiz);
+    tresD(raiz);
     const A = medir(raiz), bt = raiz.querySelector('#qd-novo'), nav = raiz.querySelector('.qd-menu');
     bt.setAttribute('aria-expanded', String(aberto));
     porAlvos(raiz, A);
