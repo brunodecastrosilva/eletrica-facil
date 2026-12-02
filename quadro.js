@@ -221,11 +221,12 @@ const Quadro = (() => {
     for (const k of [3, 2, 1, 0]) {
       /* sem escada (5.10.11, pedido do Bruno): os cabos de mesma função fazem a curva na mesma altura, numa linha só. Cabe
          porque cada circuito corre no seu plano de profundidade: na curva, um cabo fica atrás do outro, sem encostar.
-         Antes (5.10.6) cada cabo virava numa altura diferente, e as curvas encaixadas formavam uma escada. */
+         Antes (5.10.6) cada cabo virava numa altura diferente, e as curvas encaixadas formavam uma escada.
+         5.10.12: a coluna na lateral também é uma só para cada função; os quatro cabos sobem um atrás do outro. */
       const X = IXS[k], z = ZC(k), tp = TB.pe[k], tn = TN.c[k];
-      const yp = 326.5, xp = 119.5 + 3 * k, tpe = 22;       // a proteção: a altura embaixo, a coluna na lateral, a altura em cima
-      const yn = 332, xn = 130.6 + 2.4 * k, tnc = 14;
-      const yf = 321, xf = 16.8 - 4.6 * k, tf = 6;
+      const yp = 326.5, xp = 124.9, tpe = 22;       // a proteção: a altura embaixo, a coluna na lateral, a altura em cima
+      const yn = 332, xn = 128.7, tnc = 14;
+      const yf = 321, xf = 3.5, tf = 6;
       cabo('pe' + k, VD, W25, [[[[tp, YBT], [tp, YS]], 0, ZBR], funda(tp, YS, ZBR, z), [[[tp, YS], [tp, yp], [xp, yp], [xp, tpe], [X, tpe], [X, 0]], 9, z]]);
       cabo('n' + k, AZ, W25, [[[[tn, YBT], [tn, YS]], 0, ZBR], funda(tn, YS, ZBR, z), [[[tn, YS], [tn, yn], [xn, yn], [xn, tnc], [X + DX, tnc], [X + DX, 0]], 7, z]]);
       cabo('f' + k, VERM, W25, [[[[X, 307], [X, YSF]], 0, C], funda(X, YSF, C, z), [[[X, YSF], [X, yf], [xf, yf], [xf, tf], [X - DX, tf], [X - DX, 0]], 7, z]]);

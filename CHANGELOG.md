@@ -3,6 +3,12 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.12 · 2026-12-02
+
+- Os chicotes dos circuitos viraram uma fita só (pedido do Bruno): também na lateral, as quatro fases sobem numa coluna
+  única, um cabo atrás do outro; os quatro neutros, em outra; as quatro proteções, em outra. De frente e de trás, cada
+  função aparece como uma linha.
+
 ## 5.10.11 · 2026-12-02
 
 - Sem escada nos chicotes (pedido do Bruno): as quatro fases fazem a curva na mesma altura, numa linha só; os quatro
