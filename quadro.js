@@ -219,12 +219,13 @@ const Quadro = (() => {
        ramal, embaixo; na subida (em YVR) volta ao plano dos bornes e chega reta ao IDR, numa pista própria rente ao teto (YV). */
     const YS = YBT - 10, YSF = 316, YEC = 26, YEB = 163, YV = 10, YVR = 140, funda = (x, y, za, zb) => [[[x, za], [x, zb]], 0, { y }];
     for (const k of [3, 2, 1, 0]) {
-      /* sem escada (5.10.6): em cada chicote os cabos fazem curvas encaixadas, uma dentro da outra. O terminal mais
-         afastado da lateral pega a pista de cima e a coluna de dentro; assim nenhum cruza o caminho do vizinho. */
+      /* sem escada (5.10.11, pedido do Bruno): os cabos de mesma função fazem a curva na mesma altura, numa linha só. Cabe
+         porque cada circuito corre no seu plano de profundidade: na curva, um cabo fica atrás do outro, sem encostar.
+         Antes (5.10.6) cada cabo virava numa altura diferente, e as curvas encaixadas formavam uma escada. */
       const X = IXS[k], z = ZC(k), tp = TB.pe[k], tn = TN.c[k];
-      const yp = 325.2 + 2.4 * k, xp = 119.5 + 3 * k, tpe = 27 - 2 * k;       // a proteção: a altura embaixo, a coluna na lateral, a altura em cima
-      const yn = 330.2 + 2.4 * k, xn = 130.6 + 2.4 * k, tnc = 18 - 2 * k;
-      const yf = 320 + 2.2 * k, xf = 16.8 - 4.6 * k, tf = 3 + 2 * k;
+      const yp = 326.5, xp = 119.5 + 3 * k, tpe = 22;       // a proteção: a altura embaixo, a coluna na lateral, a altura em cima
+      const yn = 332, xn = 130.6 + 2.4 * k, tnc = 14;
+      const yf = 321, xf = 16.8 - 4.6 * k, tf = 6;
       cabo('pe' + k, VD, W25, [[[[tp, YBT], [tp, YS]], 0, ZBR], funda(tp, YS, ZBR, z), [[[tp, YS], [tp, yp], [xp, yp], [xp, tpe], [X, tpe], [X, 0]], 9, z]]);
       cabo('n' + k, AZ, W25, [[[[tn, YBT], [tn, YS]], 0, ZBR], funda(tn, YS, ZBR, z), [[[tn, YS], [tn, yn], [xn, yn], [xn, tnc], [X + DX, tnc], [X + DX, 0]], 7, z]]);
       cabo('f' + k, VERM, W25, [[[[X, 307], [X, YSF]], 0, C], funda(X, YSF, C, z), [[[X, YSF], [X, yf], [xf, yf], [xf, tf], [X - DX, tf], [X - DX, 0]], 7, z]]);

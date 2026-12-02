@@ -3,6 +3,12 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.11 · 2026-12-02
+
+- Sem escada nos chicotes (pedido do Bruno): as quatro fases fazem a curva na mesma altura, numa linha só; os quatro
+  neutros, em outra; as quatro proteções, em outra. Vale embaixo e em cima. Cabe porque cada circuito corre no seu
+  plano de profundidade: na curva, um cabo fica atrás do outro, sem encostar.
+
 ## 5.10.10 · 2026-12-02
 
 - Cabos revistos num giro de 360° (pedido do Bruno). Não sobra nenhuma peça em diagonal: também em cima e embaixo dos
