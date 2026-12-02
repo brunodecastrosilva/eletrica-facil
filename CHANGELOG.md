@@ -3,6 +3,17 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.10 · 2026-12-02
+
+- Cabos revistos num giro de 360° (pedido do Bruno). Não sobra nenhuma peça em diagonal: também em cima e embaixo dos
+  aparelhos da fileira de cima o cabo sai reto do borne e, se precisa mudar de plano, corre reto para o fundo.
+- Só troca de plano quem precisa cruzar outro cabo: a derivação do DPS corre toda no plano dos bornes; o neutro do IDR
+  desce já no plano do barramento; a volta do geral ao IDR só avança para cruzar a fase do ramal e chega reta ao IDR,
+  numa pista própria rente ao teto.
+- Na frente dos aparelhos fica só o texto principal: a curva e a corrente dos disjuntores, "40A" no IDR e "DPS". As
+  marcações menores e o texto do pente saíram.
+- Os aparelhos ganharam costas e fundo, e o borne do IDR que recebe dois cabos ganhou a boca mais larga.
+
 ## 5.10.9 · 2026-12-01
 
 - Sem descida em diagonal (pedido do Bruno): junto dos barramentos e abaixo dos disjuntores, o cabo sai reto do

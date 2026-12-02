@@ -84,20 +84,21 @@ const Quadro = (() => {
     let o = '';
     if (quais.includes('f')) o += face(w, h, `translate3d(${x - w / 2}px,${y - h / 2}px,${z + d / 2}px)`, `background:${C.f}`, frente);
     if (quais.includes('t')) o += face(w, d, `translate3d(${x - w / 2}px,${y - h / 2 - d / 2}px,${z}px) rotateX(90deg)`, `background:${C.t}`);
-    if (quais.includes('b')) o += face(w, d, `translate3d(${x - w / 2}px,${y + h / 2 - d / 2}px,${z}px) rotateX(-90deg)`, `background:${C.b}`);
+    if (quais.includes('b')) o += face(w, d, `translate3d(${x - w / 2}px,${y + h / 2 - d / 2}px,${z}px) rotateX(-90deg)`, `background:${C.b || C.d}`);
     if (quais.includes('d')) o += face(d, h, `translate3d(${x + w / 2 - d / 2}px,${y - h / 2}px,${z}px) rotateY(90deg)`, `background:${C.d}`);
     if (quais.includes('e')) o += face(d, h, `translate3d(${x - w / 2 - d / 2}px,${y - h / 2}px,${z}px) rotateY(-90deg)`, `background:${C.e}`);
+    if (quais.includes('c')) o += face(w, h, `translate3d(${x - w / 2}px,${y - h / 2}px,${z - d / 2}px)`, `background:${C.b || C.d}`);   // as costas (5.10.10): o aparelho fecha por trás
     return o;
   }
   const parafuso = (x, y, pequeno = false) => `<i class="qd-pa${pequeno ? ' qd-pa-menor' : ''}" style="left:${n1(x)}px;top:${y}px"></i>`;
   const luz = i => `<i class="qd-luz qd-l${i}"></i>`;
   /* aparelho: o corpo (encostado no trilho, 44 mm de fundo), com um parafuso de borne em cada ponta de cada polo; o
      nariz (45 mm de altura, até os 69 mm de fundo), com o desenho da frente; e a alavanca. Sem rótulo (pedido do Bruno). */
-  function aparelho(cx, cy, w, polos, frente, alav, { alt = 116, nariz = 34, C = CORPO, N = NARIZ, imp = '', marcas = [] } = {}) {
+  function aparelho(cx, cy, w, polos, frente, alav, { alt = 116, nariz = 34, C = CORPO, N = NARIZ, imp = '', marcas = [], dupla = -1 } = {}) {
     const zc = ZTR + 30, zn = ZTR + 60 + nariz / 2;
-    let o = caixa(cx, cy, zc, w, alt, 60, C, `<i class="qd-ombro" style="top:27px;background:#C9C6BE"></i><i class="qd-ombro" style="top:${alt - 28}px;background:#C9C6BE"></i>` + polos.map(x => `<i class="qd-bocab" style="left:${x - 7}px;top:3px"></i><i class="qd-bocab" style="left:${x - 7}px;top:${alt - 17}px"></i>` + parafuso(x, 5) + parafuso(x, alt - 15)).join('')) + caixa(cx, cy, zn, w - 2, 62, nariz, N, '<i class="qd-chanfro"></i>' + frente);
+    let o = caixa(cx, cy, zc, w, alt, 60, C, `<i class="qd-ombro" style="top:27px;background:#C9C6BE"></i><i class="qd-ombro" style="top:${alt - 28}px;background:#C9C6BE"></i>` + polos.map(x => `<i class="qd-bocab" style="left:${x - 7}px;top:3px"></i><i class="qd-bocab" style="left:${x - 7}px;top:${alt - 17}px"></i>` + parafuso(x, 5) + parafuso(x, alt - 15)).join(''), 'ftdebc') + caixa(cx, cy, zn, w - 2, 62, nariz, N, '<i class="qd-chanfro"></i>' + frente);
     // a boca de cada borne, em cima e embaixo: a abertura escura por onde o cabo entra (nos catálogos, o borne aceita cabo e pente ao mesmo tempo)
-    o += polos.map(x => [cy - alt / 2 - .3, cy + alt / 2 + .3].map(y => face(10, 9, `translate3d(${n1(cx - w / 2 + x - 5)}px,${n1(y - 4.5)}px,${ZB}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px;box-shadow:0 0 0 .8px #8E9299')).join('')).join('');
+    o += polos.map((x, i) => [cy - alt / 2 - .3, cy + alt / 2 + .3].map((y, j) => { const l = i === dupla && !j ? 15.5 : 10; return face(l, 9, `translate3d(${n1(cx - w / 2 + x - 5 - (l - 10) / 2 + (l > 10 ? .5 : 0))}px,${n1(y - 4.5)}px,${ZB}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px;box-shadow:0 0 0 .8px #8E9299'); }).join('')).join('');   // dupla: o borne de cima desse polo recebe dois cabos, e a boca é mais larga
     // as marcas gravadas no corpo, junto dos bornes (1 e 2, N, L, PE)
     if (marcas.length) o += nitida(w, alt, `translate3d(${n1(cx - w / 2)}px,${cy - alt / 2}px,${ZTR + 60 + .25}px)`, `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(w)} ${alt}">${marcas.map(([i, cima, t]) => `<text x="${n1(polos[i] + 6.4)}" y="${cima ? 21.5 : alt - 18.5}" text-anchor="middle" font-size="3.6" font-weight="700" fill="${C === DPSC ? '#F6DEDB' : '#5A5D63'}">${t}</text>`).join('')}</svg>`);
     if (imp) o += nitida(w - 2, 62, `translate3d(${n1(cx - (w - 2) / 2)}px,${cy - 31}px,${ZTR + 60 + nariz + .25}px)`, imp);
@@ -110,21 +111,22 @@ const Quadro = (() => {
   const folhaImp = (w, dentro) => `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(w)} 62">${dentro}</svg>`;
   const FAIXA = w => `<rect x="0" y="0" width="${n1(w)}" height="5.2" fill="#E0281E"/><rect x="0" y="5.2" width="${n1(w)}" height=".5" fill="#8E1A12"/>`;
   // minidisjuntor: a faixa, a curva e a corrente em letra pequena logo abaixo dela, e nada mais
-  const frenteDisj = (w, curva) => folhaImp(w, FAIXA(w) + TXT(2.2, 10.6, curva, 4.2, 800, '#2E3136') + TXT(2.2, 14.6, '230/400V~', 2.4) + TXT(w / 2, 45, 'I · ON', 2.6, 700, '#6B6E74', 'middle'));
-  // diferencial: a faixa; o botão de teste redondo, à esquerda, com "TEST"; os dados em linhas e o esquema; a alavanca fica à direita
-  const frenteIdr = w => folhaImp(w, FAIXA(w) + `<circle cx="7.2" cy="11.6" r="3.5" fill="#ECEAE1" stroke="#8D8B82" stroke-width=".5"/><circle cx="6.6" cy="11" r="1.4" fill="#fff" fill-opacity=".7"/>` + TXT(12.6, 12.8, 'TEST', 3, 700, '#3A3D42')
-    + TXT(2.4, 20.6, '40A', 3.8, 800, '#2E3136') + TXT(11.6, 20.6, 'IΔn 0,03A', 2.6) + TXT(2.4, 24.6, 'Un 230V~', 2.6) + `<rect x="2.4" y="26" width="8.4" height="3.2" fill="none" stroke="#6B6E74" stroke-width=".3"/>` + TXT(6.6, 28.6, '6000', 2.3, 600, '#55585E', 'middle')
-    + `<g fill="none" stroke="#6B6E74" stroke-width=".35"><path d="M5 33V37L7.4 40.6M5 42V50M10 33V37L12.4 40.6M10 42V50"/><ellipse cx="7.5" cy="45.8" rx="5" ry="1.6"/><rect x="14.6" y="43.6" width="3.4" height="4.4"/><path d="M12.5 45.8H14.6"/></g>` + TXT(5, 32.2, '1', 2.2, 600, '#6B6E74', 'middle') + TXT(10, 32.2, 'N', 2.2, 600, '#6B6E74', 'middle') + TXT(5, 53, '2', 2.2, 600, '#6B6E74', 'middle') + TXT(10, 53, 'N', 2.2, 600, '#6B6E74', 'middle'));
-  // DPS: a etiqueta branca na frente, com os dados em linhas, e a janela de estado embaixo, à direita
-  const frenteDps = w => folhaImp(w, `<rect x="2" y="4" width="${n1(w - 4)}" height="52" rx="1" fill="#F4F2EA" stroke="#8E2420" stroke-width=".4"/>` + TXT(w / 2, 11.5, 'DPS', 4, 800, '#23408E', 'middle') + TXT(w / 2, 16, 'SPD', 2.6, 600, '#23408E', 'middle') + TXT(w / 2, 24.5, '275 V~', 3.3, 700, '#2E3136', 'middle') + TXT(w / 2, 30, '20 kA', 3.3, 700, '#2E3136', 'middle')
-    + `<rect x="${n1(w / 2 - 4)}" y="33.6" width="8" height="4.4" fill="none" stroke="#23408E" stroke-width=".4"/>` + TXT(w / 2, 37.1, 'T2', 2.8, 700, '#23408E', 'middle') + `<rect x="${n1(w - 8.6)}" y="44" width="4.8" height="8.4" rx=".6" fill="#2E9F5C" stroke="#1B1C20" stroke-width=".6"/><rect x="${n1(w - 8.2)}" y="44.4" width="1.4" height="7.6" fill="#fff" fill-opacity=".3"/>`);
+  // 5.10.10 (pedido do Bruno): na frente dos aparelhos fica só o texto principal de cada um: a curva e a corrente do
+  // disjuntor, "40A" no IDR e "DPS". As marcações menores saíram.
+  const frenteDisj = (w, curva) => folhaImp(w, FAIXA(w) + TXT(2.2, 10.6, curva, 4.2, 800, '#2E3136'));
+  // diferencial: a faixa; o botão de teste redondo, à esquerda; "40A"; a alavanca fica à direita
+  const frenteIdr = w => folhaImp(w, FAIXA(w) + `<circle cx="7.2" cy="11.6" r="3.5" fill="#ECEAE1" stroke="#8D8B82" stroke-width=".5"/><circle cx="6.6" cy="11" r="1.4" fill="#fff" fill-opacity=".7"/>`
+    + TXT(2.4, 20.6, '40A', 3.8, 800, '#2E3136'));
+  // DPS: a etiqueta branca na frente, com "DPS", e a janela de estado embaixo, à direita
+  const frenteDps = w => folhaImp(w, `<rect x="2" y="4" width="${n1(w - 4)}" height="52" rx="1" fill="#F4F2EA" stroke="#8E2420" stroke-width=".4"/>` + TXT(w / 2, 11.5, 'DPS', 4, 800, '#23408E', 'middle')
+    + `<rect x="${n1(w - 8.6)}" y="44" width="4.8" height="8.4" rx=".6" fill="#2E9F5C" stroke="#1B1C20" stroke-width=".6"/><rect x="${n1(w - 8.2)}" y="44.4" width="1.4" height="7.6" fill="#fff" fill-opacity=".3"/>`);
   const FENDA = '<i class="qd-fenda"></i>';   // o rasgo por onde a alavanca corre
   // disjuntor geral, de 1 polo, na primeira posição; arma junto com o IDR
   const geral = () => aparelho(IX0 + IXS[0], CY1, MOD - 1.8, [(MOD - 1.8) / 2], luz(0) + FENDA, [0, 13, 0, 1], { imp: frenteDisj(MOD - 3.8, 'C63') });
   // interruptor diferencial (IDR, 2 polos, dois módulos): fase à esquerda, neutro à direita. A alavanca é estreita, preta, à direita, num rasgo escuro (ABB FH202)
-  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2 - 1.8, [MOD / 2 - .9, MOD * 1.5 - .9], luz(0) + '<i class="qd-fenda qd-fenda-idr"></i>', [0, 10, 11, 0], { imp: frenteIdr(MOD * 2 - 3.8), marcas: [[1, 1, 'N'], [1, 0, 'N']] });
+  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2 - 1.8, [MOD / 2 - .9, MOD * 1.5 - .9], luz(0) + '<i class="qd-fenda qd-fenda-idr"></i>', [0, 10, 11, 0], { imp: frenteIdr(MOD * 2 - 3.8), dupla: 0 });
   // DPS monopolar, vermelho (Clamper Front: 17,5 × 90 × 74 mm), com a etiqueta branca na frente e a janela de estado
-  const dps = ix => aparelho(IX0 + ix, CY1, MOD - 1.8, [(MOD - 1.8) / 2], '', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC, imp: frenteDps(MOD - 3.8), marcas: [[0, 1, 'L'], [0, 0, 'N/PE']] });
+  const dps = ix => aparelho(IX0 + ix, CY1, MOD - 1.8, [(MOD - 1.8) / 2], '', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC, imp: frenteDps(MOD - 3.8), marcas: [] });
   const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD - 1.8, [(MOD - 1.8) / 2], luz(k + 1) + FENDA, [k + 1, 13, 0, 1], { imp: frenteDisj(MOD - 3.8, k < 2 ? 'C16' : 'C20') });
 
   /* ---------- fios, barramentos e eletrodutos ---------- */
@@ -210,8 +212,12 @@ const Quadro = (() => {
        curvas ficam nas peças de frente. Uma curva num plano muito inclinado engrossava o cabo em até 70%. */
     /* a saída do terminal (5.10.8 e 5.10.9, pedidos do Bruno): o cabo sai reto do terminal, no eixo dele, passa do anilho
        com folga, e só então dobra e corre reto para o fundo (ou para a frente) até o plano do seu chicote. Sem descida
-       em diagonal. YS é a altura da dobra junto dos barramentos; YSF, a das fases, abaixo dos disjuntores. */
-    const YS = YBT - 10, YSF = 316, funda = (x, y, za, zb) => [[[x, za], [x, zb]], 0, { y }];
+       em diagonal. YS é a altura da dobra junto dos barramentos; YSF, a das fases, abaixo dos disjuntores; YEC e YEB (5.10.10), as
+       de cima e de baixo dos aparelhos da fileira de cima. Não sobra nenhuma peça em diagonal.
+       Só troca de plano quem precisa cruzar outro cabo (5.10.10): a derivação do DPS corre toda no plano dos bornes e o
+       neutro do IDR desce já no plano do barramento. A volta do geral ao IDR só passa um passo à frente para cruzar a fase do
+       ramal, embaixo; na subida (em YVR) volta ao plano dos bornes e chega reta ao IDR, numa pista própria rente ao teto (YV). */
+    const YS = YBT - 10, YSF = 316, YEC = 26, YEB = 163, YV = 10, YVR = 140, funda = (x, y, za, zb) => [[[x, za], [x, zb]], 0, { y }];
     for (const k of [3, 2, 1, 0]) {
       /* sem escada (5.10.6): em cada chicote os cabos fazem curvas encaixadas, uma dentro da outra. O terminal mais
          afastado da lateral pega a pista de cima e a coluna de dentro; assim nenhum cruza o caminho do vizinho. */
@@ -232,15 +238,15 @@ const Quadro = (() => {
     cabo('pen', AZ, W10, [[[[89.5, 370], [89.5, 327.5], [TB.pen, 327.5], [TB.pen, YBT]], 8, ZBR]]);
     cabo('fase', PRETO, W10, [[[[XEN, 370], [XEN, 360], [XFA, 360], [XFA, YT], [a, YT], [a, 34.6]], 8, C]]);
     // do geral ao IDR: desce avançando, dá a volta pela esquerda à frente da fase do ramal e recua ao descer para o borne de cima
-    cabo('volta', PRETO, W10, [[[[a, 159.5], [a, YG - 7]], 0, [159.5, C, YG - 7, AV]], [[[a, YG - 7], [a, YG], [XVO, YG], [XVO, YT], [b - 3.2, YT], [b - 3.2, YT + 8]], 8, AV], [[[b - 3.2, YT + 8], [b - 3.2, 34.6]], 0, [YT + 8, AV, 34.6, C]]]);
+    cabo('volta', PRETO, W10, [[[[a, 159.5], [a, YEB]], 0, C], funda(a, YEB, C, AV), [[[a, YEB], [a, YG], [XVO, YG], [XVO, YVR]], 8, AV], funda(XVO, YVR, AV, C), [[[XVO, YVR], [XVO, YV], [b - 3.2, YV], [b - 3.2, 34.6]], 8, C]]);
     // derivação para o DPS, depois do geral e antes do IDR: passa à frente do neutro do IDR
-    cabo('deriv', PRETO, W4, [[[[b + 4.2, 34.6], [b + 4.2, YT + 6]], 0, [34.6, C, YT + 6, AV]], [[[b + 4.2, YT + 6], [b + 4.2, YT], [d, YT], [d, YT + 6]], 6, AV], [[[d, YT + 6], [d, 31.4]], 0, [YT + 6, AV, 31.4, C]]]);
+    cabo('deriv', PRETO, W4, [[[[b + 4.2, 34.6], [b + 4.2, YT], [d, YT], [d, 31.4]], 6, C]]);
     // fase: do IDR ao conector do pente (preta); avança ao descer
-    cabo('pente', PRETO, W10, [[[[b, 159.5], [b, 175.2]], 0, [159.5, C, 175.2, ZTR + 49]]]);
+    cabo('pente', PRETO, W10, [[[[b, 159.5], [b, YEB]], 0, C], funda(b, YEB, C, ZTR + 49), [[[b, YEB], [b, 175.2]], 0, ZTR + 49]]);
     // neutro: sai do IDR avançando, vai pela direita à frente dos outros e avança de novo ao descer para o barramento de neutro
-    cabo('nsai', AZ, W10, [[[[c, 159.5], [c, YG - 7]], 0, [159.5, C, YG - 7, AV]], [[[c, YG - 7], [c, YG], [XNI, YG], [XNI, YM], [TN.idr, YM], [TN.idr, YS]], 8, AV], funda(TN.idr, YS, AV, ZBR), [[[TN.idr, YS], [TN.idr, YBT]], 0, ZBR]]);
+    cabo('nsai', AZ, W10, [[[[c, 159.5], [c, YEB]], 0, C], funda(c, YEB, C, ZBR), [[[c, YEB], [c, YG], [XNI, YG], [XNI, YM], [TN.idr, YM], [TN.idr, YBT]], 8, ZBR]]);
     // neutro, já equipotencializado: sai da ponta esquerda do BEP recuando, cruza por trás dos outros, sobe pela direita e avança ao descer para o borne de cima do IDR
-    cabo('nvai', AZ, W10, [[[[TB.n, YBT], [TB.n, YS]], 0, ZBR], funda(TB.n, YS, ZBR, RM), [[[TB.n, YS], [TB.n, YM], [XNE, YM], [XNE, YT], [c, YT], [c, YT + 8]], 8, RM], [[[c, YT + 8], [c, 34.6]], 0, [YT + 8, RM, 34.6, C]]]);
+    cabo('nvai', AZ, W10, [[[[TB.n, YBT], [TB.n, YS]], 0, ZBR], funda(TB.n, YS, ZBR, RM), [[[TB.n, YS], [TB.n, YM], [XNE, YM], [XNE, YT], [c, YT], [c, YEC]], 8, RM], funda(c, YEC, RM, C), [[[c, YEC], [c, 34.6]], 0, C]]);
     // DPS: desce pela direita e avança ao descer para o BEP
     cabo('dps', VD, W4, [[[[d, 162.7], [d, YG], [XDP, YG], [XDP, YD], [TB.dps, YD], [TB.dps, YS]], 6, C], funda(TB.dps, YS, C, ZBR), [[[TB.dps, YS], [TB.dps, YBT]], 0, ZBR]]);
     // pontas nas bocas, terminais (a luva do ilhós) e anilhos
@@ -316,7 +322,7 @@ const Quadro = (() => {
        de cima, a impressão ao longo dele e uma tampa em cada ponta. Os pinos de cobre descem para os bornes. */
     caixa(IX0 + 70, IY0 + 179.75, ZTR + 38, MOD * 4 - 4, 10.5, 12, PENTE),
     ...IXS.map(x => caixa(IX0 + x - 6, IY0 + 173.6, ZTR + 38, 5, 1.8, 12, PENTE)),   // do lado esquerdo de cada pino: do lado direito, o último ressalto encostava na descarga do DPS
-    nitida(MOD * 4 - 4, 10.5, `translate3d(${IX0 + 70 - (MOD * 4 - 4) / 2}px,${IY0 + 174.5}px,${ZTR + 44.25}px)`, `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${MOD * 4 - 4} 10.5"><rect x="0" y="0" width="${MOD * 4 - 4}" height=".5" fill="#fff" fill-opacity=".7"/><rect x="0" y="7.4" width="${MOD * 4 - 4}" height=".35" fill="#7D8188"/>${IXS.map(x => `<path d="M${x - 24 - 2.2} 10.5V8.6H${x - 24 + 2.2}V10.5" fill="none" stroke="#7D8188" stroke-width=".4"/>`).join('')}<text x="${(MOD * 4 - 4) / 2 + 8}" y="5.2" text-anchor="middle" font-size="2.7" font-weight="600" fill="#5A5D63">63 A · 230/400 V~ · 10 mm² · 1P</text></svg>`),
+    nitida(MOD * 4 - 4, 10.5, `translate3d(${IX0 + 70 - (MOD * 4 - 4) / 2}px,${IY0 + 174.5}px,${ZTR + 44.25}px)`, `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${MOD * 4 - 4} 10.5"><rect x="0" y="0" width="${MOD * 4 - 4}" height=".5" fill="#fff" fill-opacity=".7"/><rect x="0" y="7.4" width="${MOD * 4 - 4}" height=".35" fill="#7D8188"/>${IXS.map(x => `<path d="M${x - 24 - 2.2} 10.5V8.6H${x - 24 + 2.2}V10.5" fill="none" stroke="#7D8188" stroke-width=".4"/>`).join('')}</svg>`),
     ...IXS.map(x => caixa(IX0 + x, IY0 + 185.8, ZTR + 38, 5.5, 2.4, 2.4, COBRE)),
     // as tampas das pontas do pente
     ...[IX0 + 70 - (MOD * 4 - 4) / 2 - 1, IX0 + 70 + (MOD * 4 - 4) / 2 + 1].map(x => caixa(x, IY0 + 179.75, ZTR + 38, 2.4, 11.2, 13, TAMPA)),
