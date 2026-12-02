@@ -3,6 +3,18 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.0 · 2026-12-01
+
+Os cabos do quadro do Início, repensados do zero, a pedido do Bruno: a geometria anterior era uma grade de retas e
+cantos e ficava engessada.
+
+- Cada cabo é uma curva contínua, do borne ao destino. Onde ele avança ou recua, faz isso aos poucos, num plano
+  inclinado, sem emenda à vista.
+- Os cabos de um chicote correm lado a lado, como uma fita, e se abrem em leque ao chegar aos barramentos e às bocas.
+- O aterramento e o neutro do ramal saem da boca do piso atrás do BEP, fazem a volta por cima e descem para o terminal.
+- O BEP ganhou 4 de largura e o barramento de neutro andou para a direita, para o leque caber.
+- A conferência automática continua: os 21 cabos, medidos pelo eixo, sem nenhum ocupar o lugar de outro.
+
 ## 5.9.8 · 2026-12-01
 
 - Correção: ao arrastar o quadro, a tela ia e não voltava (defeito da 5.9.6). Ao soltar, o quadro volta ao lugar, como
