@@ -31,9 +31,12 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-svg{overflow:visible}
 .qd-sombra{background:rgba(22,23,26,.18);border-radius:12px;box-shadow:2px 5px 14px 7px rgba(22,23,26,.23)}
 .qd-pa,.qd-boca,.qd-visor,.qd-fecho,.qd-risco,.qd-luz,.qd-tst{position:absolute}
-.qd-pa{width:9px;height:9px;border-radius:50%;transform:translateX(-50%);background:linear-gradient(155deg,#D1D3D5,#A1A6AD 55%,#777D85);box-shadow:0 .6px .7px #26292E,inset 0 .5px .5px #E1E4E7}
-/* parafuso Phillips (5.10.15, pedido do Bruno): a cruz no lugar da fenda */
-.qd-pa::after{content:"";position:absolute;inset:16%;background:linear-gradient(#4C5159,#4C5159) center/100% 17% no-repeat,linear-gradient(#4C5159,#4C5159) center/17% 100% no-repeat;transform:rotate(20deg)}
+.qd-pa{width:9px;height:9px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle at 36% 30%,#F6F7F8 0,#D2D5D9 26%,#A4A9B0 60%,#737981 100%);box-shadow:0 .6px .8px rgba(20,22,26,.75),inset 0 0 0 .4px rgba(70,75,82,.75),inset 0 .7px .5px rgba(255,255,255,.8),inset 0 -.7px .6px rgba(40,44,50,.5)}
+/* parafuso Phillips (5.10.16, refeito a pedido do Bruno): cabeça abaulada, com o brilho em cima à esquerda, e a cruz
+   rebaixada no centro, de braços mais largos no meio e mais finos na ponta. O ::before é a borda clara do rebaixo. */
+.qd-pa::before,.qd-pa::after{content:"";position:absolute;inset:15%;clip-path:polygon(41% 0,59% 0,63% 37%,100% 41%,100% 59%,63% 63%,59% 100%,41% 100%,37% 63%,0 59%,0 41%,37% 37%);transform:rotate(14deg)}
+.qd-pa::before{background:rgba(255,255,255,.7);translate:.28px .32px}
+.qd-pa::after{background:radial-gradient(circle,#0F1114 0,#2A2E34 45%,#4A4F57 100%)}
 .qd-pa-menor{width:5px;height:5px}
 .qd-boca{border-radius:50%;box-shadow:0 .55px .6px rgba(255,255,255,.46)}
 .qd-visor{left:7px;right:7px;top:6px;height:6px;border-radius:1px;background:linear-gradient(#175038,#35975F 48%,#24824D);box-shadow:0 0 0 .65px #442A26,inset 0 .65px .55px rgba(0,0,0,.48)}
