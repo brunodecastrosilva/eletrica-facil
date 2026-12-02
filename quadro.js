@@ -150,8 +150,8 @@ const Quadro = (() => {
      altura; e cada cabo tem caminho próprio em x, y e z, com avanços e recuos, em vez de ficar chapado num plano.
      O revestimento é uma superfície tubular: as curvas têm anéis intermediários, ligados pelas mesmas faces da reta. */
   const YB = 361, YBT = YB - 4.5 - 4.2, YBB = YB + 4.5 + 4.2;   // a altura dos dois barramentos e onde a capa do cabo acaba, acima e abaixo deles
-  const BEP0 = 4, BEPL = 74, NB0 = 98, NBL = 36;               // o BEP, à esquerda; o de neutro, à direita
-  const TB = { n: 8.5, pe: [26, 32, 38, 44], dps: 51.5, pen: 60, terra: 69.5 };   // da esquerda para a direita, todos por cima // terminais do BEP: por cima, as proteções, o DPS e o neutro para o IDR; por baixo, o aterramento e o neutro do ramal
+  const BEP0 = 4, BEPL = 68, NB0 = 98, NBL = 36;               // o BEP, à esquerda; o de neutro, à direita
+  const TB = { n: 8.5, pe: [26, 32, 38, 44], dps: 50.5, pen: 58, terra: 66.5 };   // da esquerda para a direita, todos por cima // terminais do BEP: por cima, as proteções, o DPS e o neutro para o IDR; por baixo, o aterramento e o neutro do ramal
   const TN = { c: [104, 110.5, 117, 123.5], idr: 130.5 };         // terminais do barramento de neutro, todos por cima
   const ZAV = ZB + 10, ZBR = 0, ZRM = -24;                                  // um passo à frente dos bornes, para um cabo passar por cima de outro sem encostar; os barramentos, na frente
   const ZC = k => -33 - 5 * k;                                 // cada circuito tem a sua camada de profundidade no chicote: os três cabos dele nunca dividem espaço com os de outro
@@ -259,6 +259,10 @@ const Quadro = (() => {
       + IXS.map(x => ilhos(x, 307, 180, W25) + anilho(x, 308.4, W25)).join(''));
     poe(pontas, ZBR, some(82, 370, W10) + some(89.5, 370, W10) + ilhos(TB.terra, YBT, 0, W10) + ilhos(TB.pen, YBT, 0, W10)
       + TB.pe.map(x => ilhos(x, YBT, 0, W25) + anilho(x, YBT - 3.6, W25)).join('') + TN.c.map(x => ilhos(x, YBT, 0, W25) + anilho(x, YBT - 3.6, W25)).join('') + ilhos(TN.idr, YBT, 0, W10) + ilhos(TB.n, YBT, 0, W10) + ilhos(TB.dps, YBT, 0, W4));
+    /* os eletrodutos, por fora da caixa (5.10.18): o de entrada, de PEAD, preto, embaixo; os de saída, corrugados comuns,
+       amarelos, em cima, um por circuito. No app ficam dentro da parede, atrás da moldura; no modelo em 3D aparecem. */
+    IXS.forEach((X, k) => cabos.push(peca([[X, 0], [X, -46]], 0, ZC(k), '#E3BE1E', 18, 'duto-saida')));
+    cabos.push(peca([[XEN, 370], [XEN, 416]], 0, ZEN, '#1F2023', 25, 'duto-entrada'));
     return cabos.join('') + [...pontas].map(([z, t]) => plano(370, `translate3d(${IX0}px,${IY0}px,${z + .12}px)`, t)).join('');
   }
   /* barramento parafusado no corpo do quadro, como nos quadros de referência do Bruno: a barra de latão deita no piso
@@ -270,7 +274,11 @@ const Quadro = (() => {
       + caixa(cx, IY0 + (y + 4.5 + 370) / 2, ZBR + 4, larg, 370 - y - 4.5, 24, C)
       + face(larg, 9, `translate3d(${cx - larg / 2}px,${IY0 + y + 4.5 - 4.5}px,${ZBR + 11.5}px) rotateX(90deg)`, '', parafuso(4, 2, true) + parafuso(larg - 4, 2, true));
   }
-  const bocas = (xs, larg, alto, topo = (PROF - alto) / 2) => xs.map(x => `<i class="qd-boca" style="left:${x - larg / 2}px;top:${topo}px;width:${larg}px;height:${alto}px;background:radial-gradient(ellipse at 50% 60%,#111215 52%,#242629 66%,#4B4B47 71%,#252623 80%,#72716A 95%)"></i>`).join('');
+  /* os furos da caixa (5.10.18, pedido do Bruno): redondos, um por eletroduto, com a bucha de acabamento em volta. No piso,
+     um só, do eletroduto de entrada (PEAD), com a fase, o neutro e o aterramento do ramal; no teto, um por circuito, cada
+     um na profundidade do seu chicote, para o eletroduto corrugado de saída. zc é o centro do furo na profundidade. */
+  const ZEN = -6.3;
+  const furo = (x, zc, d, teto) => `<i class="qd-boca" style="left:${n1(x - d / 2)}px;top:${n1(teto ? ZP - zc - d / 2 : zc - d / 2 - ZT)}px;width:${d}px;height:${d}px;background:radial-gradient(circle,#0A0B0D 60%,#2A2C30 64%,#8E9299 68%,#D2D5D9 78%,#9CA1A8 90%,#5B6068 100%)"></i>`;
 
   /* ---------- a folha do menu: a identificação dos circuitos, colada por dentro da porta ----------
      Aqui é só o desenho; quem recebe o toque é a camada de cima (menu()). ligar() tira daqui a posição de cada linha. */
@@ -309,8 +317,8 @@ const Quadro = (() => {
     face(LI, 370, `translate3d(${IX0}px,${IY0}px,${ZT}px)`, 'background:linear-gradient(90deg,#A3A299,transparent 17% 84%,#AAA89F),linear-gradient(#95948B,#CFCDC2 15%,#DAD8CE 68%,#A9A79E)'),
     face(PROF, 370, `translate3d(${IX0 - PROF / 2}px,${IY0}px,${ZB}px) rotateY(90deg)`, 'background:linear-gradient(90deg,#9E9C92,#CFCEC3)'),
     face(PROF, 370, `translate3d(${IX0 + LI - PROF / 2}px,${IY0}px,${ZB}px) rotateY(-90deg)`, 'background:linear-gradient(90deg,#EEECE2,#B4B2A9)'),
-    face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#9D9B92,#E7E5DB 75%,#D0CEC3)', bocas([XEN], 17, 29, 42)),
-    face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:linear-gradient(180deg,#A29F96,#C9C7BC)', bocas(IXS, 22, 30, ZP + 22)),
+    face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#9D9B92,#E7E5DB 75%,#D0CEC3)', furo(XEN, ZEN, 25, 0)),
+    face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:linear-gradient(180deg,#A29F96,#C9C7BC)', IXS.map((x, k) => furo(x, ZC(k), 18, 1)).join('')),
     // trilhos dos aparelhos
     caixa(IX0 + 70, CY1, ZT + 5, 112, 26, 10, TRILHO),
     caixa(IX0 + 70, CY2, ZT + 5, 112, 26, 10, TRILHO),

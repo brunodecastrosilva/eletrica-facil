@@ -3,6 +3,16 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.18 · 2026-12-02
+
+- Parafusos refeitos de novo (pedido do Bruno): um desenho só, vetorial, para todos. Cabeça abaulada, com aro e brilho, e
+  a cruz Phillips reta, centrada e rebaixada.
+- Furos de verdade na caixa (pedido do Bruno): redondos, um por eletroduto, com a bucha em volta. No piso, um só, do
+  eletroduto de entrada, de PEAD, preto; no teto, um por circuito, cada um com o seu eletroduto corrugado comum, amarelo.
+  Os eletrodutos ficam por fora da caixa, dentro da parede: no app não aparecem; no modelo em 3D, sim.
+- Para o furo de entrada caber entre os barramentos, o de terra ficou 6 px mais curto e os três últimos terminais dele
+  chegaram mais perto um do outro.
+
 ## 5.10.17 · 2026-12-02
 
 - As fases dos circuitos sobem na coluna do cabo que vai do disjuntor geral ao IDR (pedido do Bruno); antes subiam atrás
