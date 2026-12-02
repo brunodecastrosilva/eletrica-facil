@@ -3,6 +3,17 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.1 · 2026-12-01
+
+Refinamento dos aparelhos, a pedido do Bruno, com consulta a catálogos (ABB FH200, Siemens 5ST3, Steck e VIOX).
+
+- Disjuntores, diferencial e DPS: a boca de cada borne, em cima e embaixo, por onde o cabo entra; as marcas gravadas
+  junto dos bornes (1 e 2; N no diferencial; L e PE no DPS); no diferencial, o "T" do botão de teste e a corrente
+  residual (IΔn 0,03 A).
+- Pente: pinos de cobre na medida de catálogo (4 mm de largura, um a cada módulo) e tampas nas duas pontas.
+- Conector de alimentação: um borne genérico preso no pente recebe o cabo que vem do diferencial. Antes, o cabo
+  entrava direto no corpo do pente.
+
 ## 5.10.0 · 2026-12-01
 
 Os cabos do quadro do Início, repensados do zero, a pedido do Bruno: a geometria anterior era uma grade de retas e

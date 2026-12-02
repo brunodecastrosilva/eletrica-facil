@@ -60,6 +60,8 @@ const Quadro = (() => {
   const AZUL = { f: '#3F9BDF', t: '#74BCEF', d: '#2A7BBB', e: '#3588C9' };
   const VERDE = { f: '#2E9F5C', t: '#5BBF84', d: '#1F7A44', e: '#278B50' };
   const COBRE = { f: 'linear-gradient(90deg,#9A6532,#E0A66A 35%,#C98A4B 60%,#8E5A2B)', t: '#E2A869', d: '#8E5A2B', e: '#B0763C' };
+  const TAMPA = { f: '#8E9299', t: '#B4B8BE', d: '#6C7078', e: '#7D8188' };
+  const CONEC = { f: 'linear-gradient(#C9CCD1,#9EA3AA)', t: '#DDE0E4', d: '#7D8188', e: '#8E9299' };
   const PENTE = { f: '#4A4D55', t: '#70747C', d: '#2B2D33', e: '#3A3D44' };
   const DOBRA = { f: 'linear-gradient(90deg,#AEADA4,#E0DFD6 27%,#E8E7DE 48%,#BEBDB3 80%,#99988F)', t: '#FBFAF7', d: '#C9C6BE', e: '#D6D3CB' };
   const LATAO = { f: 'linear-gradient(#9C7735,#E9CE85 19%,#C6A254 29%,#B18A43 71%,#8A682F 93%)', t: '#E1C88D', d: '#A8862F', e: '#BF9C42' };
@@ -90,9 +92,13 @@ const Quadro = (() => {
   const luz = i => `<i class="qd-luz qd-l${i}"></i>`;
   /* aparelho: o corpo (encostado no trilho, 44 mm de fundo), com um parafuso de borne em cada ponta de cada polo; o
      nariz (45 mm de altura, até os 69 mm de fundo), com o desenho da frente; e a alavanca. Sem rótulo (pedido do Bruno). */
-  function aparelho(cx, cy, w, polos, frente, alav, { alt = 116, nariz = 34, C = CORPO, N = NARIZ, imp = '' } = {}) {
+  function aparelho(cx, cy, w, polos, frente, alav, { alt = 116, nariz = 34, C = CORPO, N = NARIZ, imp = '', marcas = [] } = {}) {
     const zc = ZTR + 30, zn = ZTR + 60 + nariz / 2;
     let o = caixa(cx, cy, zc, w, alt, 60, C, `<i class="qd-ombro" style="top:27px;background:#C9C6BE"></i><i class="qd-ombro" style="top:${alt - 28}px;background:#C9C6BE"></i>` + polos.map(x => `<i class="qd-bocab" style="left:${x - 7}px;top:3px"></i><i class="qd-bocab" style="left:${x - 7}px;top:${alt - 17}px"></i>` + parafuso(x, 5) + parafuso(x, alt - 15)).join('')) + caixa(cx, cy, zn, w - 2, 62, nariz, N, '<i class="qd-chanfro"></i>' + frente);
+    // a boca de cada borne, em cima e embaixo: a abertura escura por onde o cabo entra (nos catálogos, o borne aceita cabo e pente ao mesmo tempo)
+    o += polos.map(x => [cy - alt / 2 - .3, cy + alt / 2 + .3].map(y => face(10, 9, `translate3d(${n1(cx - w / 2 + x - 5)}px,${n1(y - 4.5)}px,${ZB}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px;box-shadow:0 0 0 .8px #8E9299')).join('')).join('');
+    // as marcas gravadas no corpo, junto dos bornes (1 e 2, N, L, PE)
+    if (marcas.length) o += nitida(w, alt, `translate3d(${n1(cx - w / 2)}px,${cy - alt / 2}px,${ZTR + 60 + .25}px)`, `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(w)} ${alt}">${marcas.map(([i, cima, t]) => `<text x="${n1(polos[i] + 6.4)}" y="${cima ? 21.5 : alt - 18.5}" text-anchor="middle" font-size="3.6" font-weight="700" fill="${C === DPSC ? '#F6DEDB' : '#5A5D63'}">${t}</text>`).join('')}</svg>`);
     if (imp) o += nitida(w - 2, 62, `translate3d(${n1(cx - (w - 2) / 2)}px,${cy - 31}px,${ZTR + 60 + nariz + .25}px)`, imp);
     if (alav) o += `<div class="qd-g" style="transform:translate3d(${cx}px,${cy - 3}px,${ZTR + 60 + nariz}px)"><div class="qd-g qd-alav qd-a${alav[0]}">${caixa(0, 0, 7, alav[1], 11, 14, ALAV, '<i class="qd-risco"></i>', 'ftdeb')}</div></div>`;
     return o;
@@ -102,12 +108,12 @@ const Quadro = (() => {
   const impresso = (w, grande, miudo = ['230/400V~', '6000'], janela = true) => `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(w)} 62"><text x="${n1(w / 2)}" y="10.2" text-anchor="middle" font-size="5.6" font-weight="800" fill="#33363B">${grande}</text>${janela ? `<rect x="${n1(w / 2 - 3.4)}" y="40.2" width="6.8" height="3.6" rx=".7" fill="#C8322B" stroke="#5E1612" stroke-width=".45"/><rect x="${n1(w / 2 - 3)}" y="40.6" width="6" height="1" rx=".4" fill="#fff" fill-opacity=".35"/>` : ''}${miudo.map((t, i) => `<text x="${n1(w / 2)}" y="${50.5 + 4.2 * i}" text-anchor="middle" font-size="2.9" font-weight="600" fill="#6B6E74">${t}</text>`).join('')}<rect x="${n1(w / 2 - 4.6)}" y="52.1" width="9.2" height="3.5" fill="none" stroke="#6B6E74" stroke-width=".35"/></svg>`;
   const FENDA = '<i class="qd-fenda"></i>';   // o rasgo por onde a alavanca corre
   // disjuntor geral, de 1 polo, na primeira posição; arma junto com o IDR
-  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD - 1.8, [(MOD - 1.8) / 2], luz(0) + FENDA, [0, 12], { imp: impresso(MOD - 3.8, 'C63') });
+  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD - 1.8, [(MOD - 1.8) / 2], luz(0) + FENDA, [0, 12], { imp: impresso(MOD - 3.8, 'C63'), marcas: [[0, 1, '1'], [0, 0, '2']] });
   // IDR de 2 polos: dois módulos, alavanca larga e botão de teste
-  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2 - 1.8, [MOD / 2 - .9, MOD * 1.5 - .9], luz(0) + FENDA + '<i class="qd-tst"></i>', [0, 30], { imp: impresso(MOD * 2 - 3.8, '40A', ['30mA', 'AC']) });
+  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2 - 1.8, [MOD / 2 - .9, MOD * 1.5 - .9], luz(0) + FENDA + '<i class="qd-tst"></i>', [0, 30], { imp: impresso(MOD * 2 - 3.8, '40A', ['IΔn 0,03A', 'AC']) + `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(MOD * 2 - 3.8)} 62"><text x="${n1(MOD * 2 - 3.8 - 9)}" y="10.8" text-anchor="middle" font-size="4.6" font-weight="800" fill="#2B2D33">T</text></svg>`, marcas: [[0, 1, '1'], [0, 0, '2'], [1, 1, 'N'], [1, 0, 'N']] });
   // DPS monopolar: vermelho, com a faixa branca da frente e o visor de estado (verde: em serviço)
-  const dps = ix => aparelho(IX0 + ix, CY1, MOD - 1.8, [(MOD - 1.8) / 2], '<i class="qd-faixa"></i><i class="qd-visor"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC, imp: `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(MOD - 3.8)} 62">${['275V~', '20kA', 'Up 1,5kV'].map((t, i) => `<text x="${n1((MOD - 3.8) / 2)}" y="${27 + 6 * i}" text-anchor="middle" font-size="${i < 2 ? 4.2 : 2.9}" font-weight="700" fill="#5A2A27">${t}</text>`).join('')}</svg>` });
-  const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD - 1.8, [(MOD - 1.8) / 2], luz(k + 1) + FENDA, [k + 1, 12], { imp: impresso(MOD - 3.8, k < 2 ? 'C16' : 'C20') });
+  const dps = ix => aparelho(IX0 + ix, CY1, MOD - 1.8, [(MOD - 1.8) / 2], '<i class="qd-faixa"></i><i class="qd-visor"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC, imp: `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(MOD - 3.8)} 62">${['275V~', '20kA', 'Up 1,5kV'].map((t, i) => `<text x="${n1((MOD - 3.8) / 2)}" y="${27 + 6 * i}" text-anchor="middle" font-size="${i < 2 ? 4.2 : 2.9}" font-weight="700" fill="#5A2A27">${t}</text>`).join('')}</svg>`, marcas: [[0, 1, 'L'], [0, 0, 'PE']] });
+  const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD - 1.8, [(MOD - 1.8) / 2], luz(k + 1) + FENDA, [k + 1, 12], { imp: impresso(MOD - 3.8, k < 2 ? 'C16' : 'C20'), marcas: [[0, 1, '1'], [0, 0, '2']] });
 
   /* ---------- fios, barramentos e eletrodutos ---------- */
   /* Os fios ocupam a profundidade da caixa (pedido do Bruno, 01/12/2026): entram e saem pelas bocas dos eletrodutos, que
@@ -203,7 +209,7 @@ const Quadro = (() => {
     cabo('volta', PRETO, W10, [[[[a, 159.5], [a, YG], [a - 8, YG]], 7, [159.5, C, YG, AV]], [[[a - 8, YG], [XVO, YG], [XVO, YT], [b - 11.2, YT]], 9, AV], [[[b - 11.2, YT], [b - 3.2, YT], [b - 3.2, 34.6]], 7, [YT, AV, 34.6, C]]]);
     // derivação para o DPS, depois do geral e antes do IDR: passa à frente do neutro do IDR
     cabo('deriv', PRETO, W4, [[[[b + 4.2, 34.6], [b + 4.2, YT], [b + 12, YT]], 6, [34.6, C, YT, AV]], [[[b + 12, YT], [d - 8, YT]], 0, AV], [[[d - 8, YT], [d, YT], [d, 31.4]], 6, [YT, AV, 31.4, C]]]);
-    cabo('pente', PRETO, W10, [[[[b, 159.5], [b, 176]], 0, C]]);                                // fase: do IDR ao pente (preta)
+    cabo('pente', PRETO, W10, [[[[b, 159.5], [b, 163.2]], 0, C]]);                                // fase: do IDR ao pente (preta)
     // neutro: sai do IDR avançando, vai pela direita à frente dos outros e avança de novo ao descer para o barramento de neutro
     cabo('nsai', AZ, W10, [[[[c, 159.5], [c, YG], [c + 8, YG]], 7, [159.5, C, YG, AV]], [[[c + 8, YG], [XNI, YG], [XNI, YM], [TN.idr + 9, YM]], 9, AV], [[[TN.idr + 9, YM], [TN.idr, YM], [TN.idr, YBT]], 8, [YM, AV, YBT, ZBR]]]);
     // neutro, já equipotencializado: sai do BEP recuando, sobe pela direita e chega ao borne de cima do IDR
@@ -213,7 +219,7 @@ const Quadro = (() => {
     // pontas nas bocas, terminais (a luva do ilhós) e anilhos
     poe(pontas, C, some(XFA, 370, W10)
       + ilhos(a, 34.6, 0, W10) + ilhos(b - 3.2, 34.6, 0, W10) + ilhos(b + 4.2, 34.6, 0, W4) + ilhos(c, 34.6, 0, W10) + ilhos(d, 31.4, 0, W4)
-      + ilhos(a, 159.5, 180, W10) + ilhos(b, 159.5, 180, W10) + ilhos(c, 159.5, 180, W10) + ilhos(d, 162.7, 180, W4) + ilhos(b, 176, 0, W10)
+      + ilhos(a, 159.5, 180, W10) + ilhos(b, 159.5, 180, W10) + ilhos(c, 159.5, 180, W10) + ilhos(d, 162.7, 180, W4) + ilhos(b, 163.2, 0, W10)
       + IXS.map(x => ilhos(x, 307, 180, W25) + anilho(x, 308.4, W25)).join(''));
     poe(pontas, RM, some(16, 370, W10) + some(23, 370, W10));
     poe(pontas, ZBR, ilhos(TB.terra, YBT, 0, W10) + ilhos(TB.pen, YBT, 0, W10)
@@ -281,7 +287,12 @@ const Quadro = (() => {
     // o pente de fase, por cima dos quatro disjuntores
     // o pente: o corpo isolante e um dente de cobre descendo para o borne de cada disjuntor
     caixa(IX0 + 70, IY0 + 179.5, ZTR + 38, MOD * 4 - 4, 6, 12, PENTE),
-    ...IXS.map(x => caixa(IX0 + x, IY0 + 184.8, ZTR + 38, 7, 4.6, 3, COBRE)),
+    ...IXS.map(x => caixa(IX0 + x, IY0 + 184.8, ZTR + 38, 5.5, 4.6, 2.4, COBRE)),
+    // as tampas das pontas do pente
+    ...[IX0 + 70 - (MOD * 4 - 4) / 2 - 1, IX0 + 70 + (MOD * 4 - 4) / 2 + 1].map(x => caixa(x, IY0 + 179.5, ZTR + 38, 2.4, 7, 13, TAMPA)),
+    // o conector de alimentação do pente: um borne genérico, preso no barramento, que recebe o cabo que vem do IDR
+    caixa(IX0 + IXS[1], IY0 + 172, ZTR + 38, 11, 9, 12, CONEC, parafuso(5.5, 2, true)),
+    face(8, 8, `translate3d(${IX0 + IXS[1] - 4}px,${IY0 + 167.5 - .3 - 4}px,${ZTR + 38}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px'),
     // a moldura da caixa, rente à parede
     face(PL, 9, `translate3d(2px,-194px,${ZP}px)`, 'background:linear-gradient(#F8F7F2,#DFDDD5);border-radius:9px 9px 0 0;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #B7B4AB'),
     face(PL, 9, `translate3d(2px,185px,${ZP}px)`, 'background:linear-gradient(#F4F3EE,#D8D6CE);border-radius:0 0 9px 9px;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #AEACA4'),
