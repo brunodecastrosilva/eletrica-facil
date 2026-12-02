@@ -3,6 +3,13 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.9 · 2026-12-01
+
+- Sem descida em diagonal (pedido do Bruno): junto dos barramentos e abaixo dos disjuntores, o cabo sai reto do
+  terminal, passa do anilho com folga, dobra e corre reto para o fundo até o plano do seu chicote.
+- Para dar essa folga, as pistas das fases, das proteções e dos neutros dos circuitos e a da descarga do DPS mudaram
+  de altura em poucos pixels.
+
 ## 5.10.8 · 2026-12-01
 
 - Um só eletroduto de entrada, no piso da caixa: a fase, o neutro e o aterramento do ramal chegam juntos (pedido do
