@@ -3,6 +3,15 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.7 · 2026-12-01
+
+- Correção da 5.10.6, que tinha levantado os barramentos sobre isoladores: eles voltam a ficar deitados no piso da
+  caixa, sobre a base baixa, como na 5.10.5 (pedido do Bruno).
+- O aterramento e o neutro do ramal sobem da boca do piso no vão entre os dois barramentos, à vista do começo ao fim,
+  fazem a volta por cima e descem para os terminais da ponta direita do BEP, em duas voltas encaixadas.
+- O neutro que vai do BEP ao diferencial sai da ponta esquerda do BEP e cruza por trás dos outros cabos.
+- As curvas encaixadas dos chicotes, da 5.10.6, continuam.
+
 ## 5.10.6 · 2026-12-01
 
 Dois pontos do Bruno sobre os cabos.
