@@ -3,6 +3,20 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.9.6 · 2026-12-01
+
+Exame de perto do quadro do Início, a pedido do Bruno.
+
+- Achado por conferência automática: em cada circuito, a proteção cruzava o neutro na lateral direita e o neutro
+  cruzava a fase em cima, no mesmo lugar. Os três foram reordenados (na lateral, a proteção por dentro e o neutro por
+  fora; na boca, fase, proteção e neutro, da esquerda para a direita). Um teste novo mede a distância entre todos os
+  cabos e entre cada cabo e os aparelhos, o pente, os trilhos e os barramentos, e falha se algum ocupar o lugar de outro.
+- Emendas dos cabos limpas: o contorno fica atrás e a cor na frente, com as pontas redondas.
+- As bases dos dois barramentos se sobrepunham no meio; foram separadas. Cada base mostra os dois parafusos que a
+  prendem no piso da caixa.
+- O quadro fica onde o dedo o deixa; antes, voltava sozinho ao soltar. Fechar o quadro o devolve ao lugar.
+- Saiu o balanço sem fim da cena, que não servia a nada e gastava bateria.
+
 ## 5.9.5 · 2026-12-01
 
 Pedidos do Bruno, pela foto do quadro de referência.

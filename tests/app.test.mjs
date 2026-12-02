@@ -1007,8 +1007,29 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   assert.equal(await semRolagemLateral(p), true, 'sem rolagem lateral');
   // movimento reduzido no aparelho: nada se mexe (o quadro fica aberto e parado)
   const noQuadro = () => p.evaluate(() => document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('.qd')).length);
-  assert.ok(await noQuadro() > 0, 'o quadro tem movimento (o balanço da cena)');
+  assert.equal(await p.evaluate(() => document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('.qd') && x.effect.getComputedTiming().iterations === Infinity).length), 0, 'a cena não tem movimento sem fim: só se move com o dedo (5.9.6)');
   assert.equal(await p.evaluate(() => document.querySelectorAll('.qd-pf, .qd-pn').length), 0, 'sem corrente correndo pelos cabos (5.8.1)');
+  // 5.9.6: cada cabo é um objeto; nenhum ocupa o lugar de outro nem atravessa um aparelho, o pente, um trilho ou um barramento
+  assert.deepEqual(await p.evaluate((() => {
+  const cabos = Quadro.cabos();
+  // o cabo como o desenho o faz: com o trecho reto de 4,5 antes de inclinar
+  const eixo = c => { let p = c.pts.map(q => q.slice()); const reto = (a, b) => [a[0], a[1] + Math.sign(b[1] - a[1]) * 4.5, a[2]];
+    if (p[1][2] !== p[0][2]) p = [p[0], reto(p[0], p[1]), ...p.slice(1)]; const u = p.length - 1; if (p[u][2] !== p[u - 1][2]) p = [...p.slice(0, u), reto(p[u], p[u - 1]), p[u]]; return p; };
+  const amostra = c => { const p = eixo(c), o = []; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.ceil(L / 0.5)); for (let k = 0; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, a[2] + (b[2] - a[2]) * k / n]); } return o; };
+  const A = cabos.map(c => ({ ...c, s: amostra(c) })), ruim = [];
+  for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
+    const lim = (A[i].w + A[j].w) / 2; let m = 1e9, onde = null;
+    for (const p of A[i].s) for (const q of A[j].s) { const dx = p[0] - q[0]; if (dx > 12 || dx < -12) continue; const d = Math.hypot(dx, p[1] - q[1], p[2] - q[2]); if (d < m) { m = d; onde = p; } }
+    if (m < lim - 0.01) ruim.push(`${A[i].nome}x${A[j].nome} dist=${m.toFixed(1)} precisa=${lim.toFixed(1)} em ${onde.map(v => v.toFixed(0))}`);
+  }
+  // peças: [nome, x0, x1, y0, y1, z0, z1]
+  const P = [['geral', 22.9, 45.1, 38.7, 155.3, -54, 6], ['idr', 46.9, 93.1, 38.7, 155.3, -54, 6], ['dps', 94.9, 117.1, 35.5, 158.5, -54, 6],
+    ...[34, 58, 82, 106].map((x, k) => ['disj' + k, x - 11.1, x + 11.1, 186.7, 303.3, -54, 6]), ['pente', 24, 116, 176.5, 185.5, -22, -10],
+    ['trilho1', 14, 126, 84, 110, -64, -54], ['trilho2', 14, 126, 232, 258, -64, -54], ['bep', 4, 74, 356.5, 365.5, -6, 6], ['nbar', 82, 124, 356.5, 365.5, -6, 6]];
+  for (const c of A) { const r = c.w / 2, n = c.s.length; c.s.forEach((p, i) => { if (i < 12 || i > n - 13) return; for (const [nome, x0, x1, y0, y1, z0, z1] of P) { const d = Math.hypot(Math.max(x0 - p[0], 0, p[0] - x1), Math.max(y0 - p[1], 0, p[1] - y1), Math.max(z0 - p[2], 0, p[2] - z1)); if (d < r - 0.01) { const t = `${c.nome} dentro de ${nome}`; if (!ruim.includes(t)) ruim.push(t); } }
+    if (p[0] - r < -0.01 || p[0] + r > 140.01 || p[2] - r < -64) { const t = `${c.nome} fora da caixa em ${p.map(v => v.toFixed(0))}`; if (!ruim.some(x => x.startsWith(c.nome + ' fora'))) ruim.push(t); } }); }
+  return [cabos.length, ruim];
+})), [21, []]);
   await p.emulateMedia({ reducedMotion: 'reduce' }); assert.equal(await noQuadro(), 0, 'com movimento reduzido, nada se mexe');
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   // tema escuro do aparelho, no automático: o quadro é redesenhado à meia-luz, e volta
