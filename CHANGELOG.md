@@ -3,6 +3,16 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.6 · 2026-12-01
+
+Dois pontos do Bruno sobre os cabos.
+
+- Sem escada nos chicotes: os cabos de proteção (e os neutros) saíam do barramento em alturas que se cruzavam, um por
+  cima do caminho do outro. Agora fazem curvas encaixadas, uma dentro da outra, do barramento até a boca do circuito.
+- O aterramento e o neutro do ramal pareciam interrompidos: subiam por trás do BEP e só apareciam acima dele. Agora
+  sobem retos da boca do piso e entram no BEP por baixo, à vista do começo ao fim. Para isso os barramentos subiram um
+  pouco e ficam presos pelas pontas em isoladores com o pé aparafusado no piso, com o vão livre por baixo.
+
 ## 5.10.5 · 2026-12-01
 
 Pedidos do Bruno e uma medição pixel a pixel dos condutores.
