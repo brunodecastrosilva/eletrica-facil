@@ -112,17 +112,17 @@ const Quadro = (() => {
   const FAIXA = w => `<rect x="0" y="0" width="${n1(w)}" height="5.2" fill="#E0281E"/><rect x="0" y="5.2" width="${n1(w)}" height=".5" fill="#8E1A12"/>`;
   // minidisjuntor: a faixa, a curva e a corrente em letra pequena logo abaixo dela, e nada mais
   // 5.10.10 (pedido do Bruno): na frente dos aparelhos fica só o texto principal de cada um: a curva e a corrente do
-  // disjuntor, "40A" no IDR e "DPS". As marcações menores saíram.
+  // disjuntor, "63A" e "30mA" no IDR e "DPS". As marcações menores saíram.
   const frenteDisj = (w, curva) => folhaImp(w, FAIXA(w) + TXT(2.2, 10.6, curva, 4.2, 800, '#2E3136'));
-  // diferencial: a faixa; o botão de teste redondo, à esquerda; "40A"; a alavanca fica à direita
+  // diferencial: a faixa; o botão de teste redondo, à esquerda; "63A" e "30mA"; a alavanca fica à direita
   const frenteIdr = w => folhaImp(w, FAIXA(w) + `<circle cx="7.2" cy="11.6" r="3.5" fill="#ECEAE1" stroke="#8D8B82" stroke-width=".5"/><circle cx="6.6" cy="11" r="1.4" fill="#fff" fill-opacity=".7"/>`
-    + TXT(2.4, 20.6, '40A', 3.8, 800, '#2E3136'));
+    + TXT(2.4, 20.6, '63A', 3.8, 800, '#2E3136') + TXT(2.4, 25.4, '30mA', 3, 800, '#2E3136'));
   // DPS: a etiqueta branca na frente, com "DPS", e a janela de estado embaixo, à direita
   const frenteDps = w => folhaImp(w, `<rect x="2" y="4" width="${n1(w - 4)}" height="52" rx="1" fill="#F4F2EA" stroke="#8E2420" stroke-width=".4"/>` + TXT(w / 2, 11.5, 'DPS', 4, 800, '#23408E', 'middle')
     + `<rect x="${n1(w - 8.6)}" y="44" width="4.8" height="8.4" rx=".6" fill="#2E9F5C" stroke="#1B1C20" stroke-width=".6"/><rect x="${n1(w - 8.2)}" y="44.4" width="1.4" height="7.6" fill="#fff" fill-opacity=".3"/>`);
   const FENDA = '<i class="qd-fenda"></i>';   // o rasgo por onde a alavanca corre
   // disjuntor geral, de 1 polo, na primeira posição; arma junto com o IDR
-  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD - 1.8, [(MOD - 1.8) / 2], luz(0) + FENDA, [0, 13, 0, 1], { imp: frenteDisj(MOD - 3.8, 'C63') });
+  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD - 1.8, [(MOD - 1.8) / 2], luz(0) + FENDA, [0, 13, 0, 1], { imp: frenteDisj(MOD - 3.8, 'C50') });
   // interruptor diferencial (IDR, 2 polos, dois módulos): fase à esquerda, neutro à direita. A alavanca é estreita, preta, à direita, num rasgo escuro (ABB FH202)
   const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2 - 1.8, [MOD / 2 - .9, MOD * 1.5 - .9], luz(0) + '<i class="qd-fenda qd-fenda-idr"></i>', [0, 10, 11, 0], { imp: frenteIdr(MOD * 2 - 3.8), dupla: 0 });
   // DPS monopolar, vermelho (Clamper Front: 17,5 × 90 × 74 mm), com a etiqueta branca na frente e a janela de estado
@@ -194,6 +194,7 @@ const Quadro = (() => {
   // a ponta do cabo escurece ao entrar na boca do eletroduto
   const some = (x, y, w) => `<path d="M${x} ${y}L${x} ${y < 100 ? y + 5 : y - 5}" fill="none" stroke="#16171A" stroke-opacity=".5" stroke-width="${n1(w + 1.1)}"/>`;
   let fica = 0;       // quanto o quadro está arrastado para o lado (-1 a 1)
+  let inclina = 0;    // e para cima ou para baixo (-1 a 1)
   const LISTA = [];   // os cabos da última montagem (nome, pontos em x, y e z, bitola), para o teste que confere se algum ocupa o lugar de outro
   function fiacao() {
     const pontas = new Map(), cabos = []; LISTA.length = 0;
@@ -389,7 +390,7 @@ const Quadro = (() => {
       <a class="qd-ov" id="qd-mais" href="#/mais" data-kf-ir="mais">${so('Mais. Ajustes, guia e exemplo')}</a>
     </nav>
     <button type="button" class="qd-ov" id="qd-porta">${so('Abrir o quadro')}</button>`;
-  // o botão de fechar e abrir fica fora da cena: no canto de baixo da tela, do mesmo tamanho em qualquer escala
+  // o botão de fechar e abrir não aparece (5.11.1): fecha-se e abre-se arrastando para os lados. Ele fica para o teclado e o leitor de tela, e só se mostra com o foco do teclado
   const tampa = () => `<button type="button" class="qd-tampa" id="qd-tampa" aria-label="${trancado ? 'Abrir quadro' : 'Fechar quadro'}"><span>${trancado ? 'Abrir' : 'Fechar'}<i> quadro</i></span></button>`;
 
   /* ---------- estado: a entrada toca uma vez, quando o app abre ----------
@@ -487,16 +488,24 @@ const Quadro = (() => {
     raiz.querySelector('#qd-porta').addEventListener('click', () => { trancar(false); tampa.focus({ preventScroll: true }); });
     nav.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b && novo) novo(b.dataset.novoTipo); });
     raiz.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { abrir(false); bt.focus(); } });
-    // o dedo arrasta a cena para o lado, para ver o resto do quadro; ao soltar, ela volta
+    /* o dedo (5.11.1, pedido do Bruno): arrastar para os lados fecha (para a direita, o lado para onde a porta gira) e abre
+       (para a esquerda) o quadro; arrastar para cima e para baixo inclina o quadro. Ao soltar, a cena volta ao lugar: o
+       menu é uma camada parada por cima dela. O gesto começa em qualquer ponto, também em cima do menu; o toque que virou
+       arrasto não conta como clique. */
     const dedo = raiz.querySelector('.qd-dedo'), lim = v => Math.max(-1, Math.min(1, v));
-    let d0 = null;
-    const poeDedo = () => { dedo.style.transform = fica ? `translateX(${(fica * 95).toFixed(1)}px) rotateY(${(fica * 9).toFixed(1)}deg)` : ''; };
+    let d0 = null, gesto = false, comeu = false;
+    const poeDedo = () => { dedo.style.transform = fica || inclina ? `translateX(${(fica * 40).toFixed(1)}px) rotateY(${(fica * 9).toFixed(1)}deg) rotateX(${(-inclina * 16).toFixed(1)}deg)` : ''; };
     poeDedo();
-    // ao soltar, o quadro volta ao lugar (5.9.8): o menu é uma camada parada por cima da cena; com a cena deslocada, os toques do menu ficavam fora do lugar e não havia como trazê-la de volta
-    const solta = () => { if (!d0) return; d0 = null; dedo.classList.remove('qd-seg'); fica = 0; poeDedo(); };
-    raiz.addEventListener('pointerdown', e => { if (e.target.closest('.qd-menu,.qd-ov,.qd-tampa')) return; d0 = { x: e.clientX, f: fica }; dedo.classList.add('qd-seg'); try { raiz.setPointerCapture(e.pointerId); } catch {} });
-    raiz.addEventListener('pointermove', e => { if (!d0) return; const k = +raiz.dataset.k || 1; fica = lim(d0.f + (e.clientX - d0.x) / (150 * k)); poeDedo(); });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => raiz.addEventListener(t, solta));
+    const solta = e => { if (!d0) return; const dx = e.clientX - d0.x, dy = e.clientY - d0.y, era = gesto; d0 = null; gesto = false; dedo.classList.remove('qd-seg'); fica = 0; inclina = 0; poeDedo();
+      if (!era) return; comeu = true; setTimeout(() => { comeu = false; }, 60);
+      if (e.type === 'pointerup' && Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.2 && (dx > 0) !== trancado) trancar(dx > 0); };
+    raiz.addEventListener('pointerdown', e => { if (e.target.closest('.qd-tampa') || (e.pointerType === 'mouse' && e.button)) return; d0 = { x: e.clientX, y: e.clientY }; gesto = false; });
+    raiz.addEventListener('pointermove', e => { if (!d0) return; const k = +raiz.dataset.k || 1, dx = e.clientX - d0.x, dy = e.clientY - d0.y;
+      if (!gesto) { if (Math.hypot(dx, dy) < 10) return; gesto = true; dedo.classList.add('qd-seg'); try { raiz.setPointerCapture(e.pointerId); } catch {} }
+      fica = lim(dx / (150 * k)); inclina = lim(dy / (150 * k)); poeDedo(); });
+    ['pointerup', 'pointercancel'].forEach(t => raiz.addEventListener(t, solta));
+    raiz.addEventListener('click', e => { if (comeu) { e.preventDefault(); e.stopPropagation(); } }, true);
+    raiz.addEventListener('dragstart', e => e.preventDefault());
   }
   if (typeof window !== 'undefined') window.addEventListener('resize', () => { const r = document.querySelector('.qd'); if (r) acertar(r); });
 

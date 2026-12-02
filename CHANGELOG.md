@@ -3,6 +3,14 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.11.1 · 2026-12-02
+
+- Pedidos do Bruno: o disjuntor geral passa a ser C50, e o IDR, de 63 A e 30 mA (na frente dele, "63A" e "30mA").
+- O botão "Fechar quadro" saiu da tela. Fecha-se arrastando o dedo para a direita e abre-se arrastando para a esquerda,
+  de qualquer ponto, também de cima do menu. Tocar na porta fechada continua abrindo. Pelo teclado, o botão ainda existe
+  e aparece quando recebe o foco.
+- Arrastar para cima ou para baixo inclina o quadro; ao soltar, ele volta.
+
 ## 5.11.0 · 2026-12-02
 
 - O miolo do quadro do Início passa a ser desenhado em 3D de verdade (escolha do Bruno): os cabos são tubos redondos, de

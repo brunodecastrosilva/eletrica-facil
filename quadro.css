@@ -173,6 +173,9 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-tampa:active span{background:var(--sup-2)}
 .qd-tampa i{font-style:normal}
 @media (max-width:359px){.qd-tampa i{display:none}}
+/* 5.11.1: sem botão à vista; ele só aparece com o foco do teclado */
+.qd-tampa{opacity:0;pointer-events:none}
+.qd-tampa:focus-visible{opacity:1;pointer-events:auto}
 .qd-tampa:focus-visible{outline:none}
 .qd-tampa:focus-visible span{outline:2.5px solid var(--kf-focus);outline-offset:2px}
 #qd-porta{display:none;z-index:5;left:calc(69px + 1.6 * var(--qd-f0,0px));top:82px;width:252px;height:620px}
@@ -181,4 +184,4 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 
 /* a tela inicial não rola nem estica: o dedo só mexe na cena (quadro.js liga qd-trava quando o menu cabe inteiro) */
 html.qd-trava:has(body[data-tela="inicio"]),html.qd-trava body[data-tela="inicio"]{overflow:hidden;overscroll-behavior:none}
-html.qd-trava body[data-tela="inicio"] .qd,html.qd-trava body[data-tela="inicio"] .barra-app{touch-action:none}
+html.qd-trava body[data-tela="inicio"] .qd,html.qd-trava body[data-tela="inicio"] .qd .qd-ov,html.qd-trava body[data-tela="inicio"] .barra-app{touch-action:none}
