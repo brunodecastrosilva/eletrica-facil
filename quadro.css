@@ -45,7 +45,7 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-fenda{position:absolute;left:19%;right:19%;top:17px;height:19px;border-radius:2px;background:linear-gradient(#5F605A,#A5A49B 60%,#C9C6BB);box-shadow:inset 0 1px 1.4px rgba(22,23,26,.46),0 .5px .65px rgba(255,255,255,.56)}
 .qd-fecho{top:50%;width:9px;height:34px;margin-top:-17px;border-radius:2.5px;background:linear-gradient(90deg,#AAA89D,#D1CFC4 68%,#E8E5DC);box-shadow:inset 0 1px 1.1px rgba(22,23,26,.35),0 .6px 0 rgba(255,255,255,.75)}
 .qd-fecho::after{content:"";position:absolute;top:5px;bottom:5px;right:2px;width:2px;border-radius:1px;background:linear-gradient(#6E6D64,#9F9D91);box-shadow:0 .5px .55px rgba(255,255,255,.48)}
-.qd-risco{left:13%;right:13%;top:4px;height:1px;border-radius:.5px;background:#62656B;box-shadow:0 .65px 0 #1E2024}
+.qd-risco{left:13%;right:13%;top:calc(50% - .5px);height:1px;border-radius:.5px;background:#62656B;box-shadow:0 .65px 0 #1E2024}
 .qd-tst{right:5px;top:5px;width:8px;height:8px;border-radius:1.2px;background:linear-gradient(#B9BEC4,#7C848D);box-shadow:0 1px .85px #61656A,inset 0 .65px 0 #D5D9DF}
 .qd-noite :is(.qd-pa,.qd-bocab,.qd-fenda,.qd-fecho,.qd-risco,.qd-tst,.qd-faixa,.qd-visor){filter:brightness(.63)}
 .qd-imp{position:absolute;left:0;top:0;font-family:var(--kf-font),system-ui,sans-serif;pointer-events:none}

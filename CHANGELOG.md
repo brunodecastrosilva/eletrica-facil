@@ -3,6 +3,14 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.8 · 2026-12-01
+
+- Um só eletroduto de entrada, no piso da caixa: a fase, o neutro e o aterramento do ramal chegam juntos (pedido do
+  Bruno). A fase passa por trás do barramento de terra e sobe pela esquerda até o disjuntor geral.
+- Cada cabo sai reto do terminal, no eixo dele, antes de recuar para o chicote; o anilho fica nesse trecho reto. Antes
+  o cabo já saía inclinado do terminal do barramento.
+- As alavancas ficaram mais finas e nascem dentro do aparelho; antes eram um bloco grosso, solto na frente dele.
+
 ## 5.10.7 · 2026-12-01
 
 - Correção da 5.10.6, que tinha levantado os barramentos sobre isoladores: eles voltam a ficar deitados no piso da
