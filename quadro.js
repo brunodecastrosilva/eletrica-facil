@@ -105,10 +105,10 @@ const Quadro = (() => {
     return o;
   }
   /* a frente de cada aparelho (5.10.2), refeita pelas fotos dos fabricantes que o Bruno abriu (ABB SJ201T e FH202,
-     Clamper Front): sem logotipo. No lugar da faixa da marca, uma faixa no amarelo do app. */
+     Clamper Front): sem logotipo. A faixa de cima é vermelha, como nas fotos (pedido do Bruno). */
   const TXT = (x, y, t, tam, peso = 600, cor = '#55585E', anc = 'start') => `<text x="${x}" y="${y}" text-anchor="${anc}" font-size="${tam}" font-weight="${peso}" fill="${cor}">${t}</text>`;
   const folhaImp = (w, dentro) => `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(w)} 62">${dentro}</svg>`;
-  const FAIXA = w => `<rect x="0" y="0" width="${n1(w)}" height="5.2" fill="#FFD21F"/><rect x="0" y="5.2" width="${n1(w)}" height=".5" fill="#B38F00"/>`;
+  const FAIXA = w => `<rect x="0" y="0" width="${n1(w)}" height="5.2" fill="#E0281E"/><rect x="0" y="5.2" width="${n1(w)}" height=".5" fill="#8E1A12"/>`;
   // minidisjuntor: a faixa, a curva e a corrente em letra pequena logo abaixo dela, e nada mais
   const frenteDisj = (w, curva) => folhaImp(w, FAIXA(w) + TXT(2.2, 10.6, curva, 4.2, 800, '#2E3136') + TXT(2.2, 14.6, '230/400V~', 2.4) + TXT(w / 2, 45, 'I · ON', 2.6, 700, '#6B6E74', 'middle'));
   // diferencial: a faixa; o botão de teste redondo, à esquerda, com "TEST"; os dados em linhas e o esquema; a alavanca fica à direita
@@ -179,12 +179,12 @@ const Quadro = (() => {
      emenda à vista. Os cabos de um chicote correm lado a lado e se abrem em leque ao chegar. */
   const traco = (d, cor, w) => `<path d="${d}" fill="none" stroke="${BORDA[cor]}" stroke-width="${n1(w + 1.1)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="${w}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="${n1(w * .22)}" stroke-linejoin="round" transform="translate(${n1(-w * .2)} ${n1(-w * .2)})"/>`;
   // uma peça: pts é o caminho (x, y); r, o raio das curvas; plano é um z fixo ou [y0, z0, y1, z1] (o z muda aos poucos de y0 a y1)
-  const peca = (pts, r, plano, cor, w) => {
+  const peca = (pts, r, plano, cor, w, nome = '') => {
     const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), m = w / 2 + 1.2, x0 = n1(Math.min(...xs) - m), y0 = n1(Math.min(...ys) - m), W = n1(Math.max(...xs) + m - x0), H = n1(Math.max(...ys) + m - y0);
     let tf;
     if (typeof plano === 'number') tf = `translate3d(${n1(IX0 + x0)}px,${n1(IY0 + y0)}px,${plano}px)`;
     else { const [ya, za, yb, zb] = plano, t = (zb - za) / (yb - ya), fi = Math.atan(t); tf = `translate3d(${n1(IX0 + x0)}px,${n1(IY0 + y0)}px,${n1(za + (y0 - ya) * t)}px) rotateX(${(fi * 180 / Math.PI).toFixed(2)}deg) scaleY(${(1 / Math.cos(fi)).toFixed(4)})`; }
-    return `<svg class="qd-f qd-svg qd-cabo" width="${W}" height="${H}" viewBox="${x0} ${y0} ${W} ${H}" style="overflow:visible;transform-origin:0 0;transform:${tf}">${traco(canto(pts, r), cor, w)}</svg>`;
+    return `<svg class="qd-f qd-svg qd-cabo" data-c="${nome}" width="${W}" height="${H}" viewBox="${x0} ${y0} ${W} ${H}" style="overflow:visible;transform-origin:0 0;transform:${tf}">${traco(canto(pts, r), cor, w)}</svg>`;
   };
   // a ponta do cabo escurece ao entrar na boca do eletroduto
   const some = (x, y, w) => `<path d="M${x} ${y}L${x} ${y < 100 ? y + 5 : y - 5}" fill="none" stroke="#16171A" stroke-opacity=".5" stroke-width="${n1(w + 1.1)}"/>`;
@@ -196,44 +196,47 @@ const Quadro = (() => {
     // um cabo: a lista das suas peças, [pts, raio, plano]
     const cabo = (nome, cor, w, pecas) => {
       const eixo = [];
-      for (const [pts, r, plano] of pecas) { cabos.push(peca(pts, r, plano, cor, w)); for (const [x, y] of pts) eixo.push([x, y, typeof plano === 'number' ? plano : n1(plano[1] + (y - plano[0]) * (plano[3] - plano[1]) / (plano[2] - plano[0]))]); }
+      for (const [pts, r, plano] of pecas) { cabos.push(peca(pts, r, plano, cor, w, nome)); for (const [x, y] of pts) eixo.push([x, y, typeof plano === 'number' ? plano : n1(plano[1] + (y - plano[0]) * (plano[3] - plano[1]) / (plano[2] - plano[0]))]); }
       LISTA.push({ nome, pts: eixo, w });
     };
     const [a, b, c, d] = IXS, C = ZB, AV = ZAV, RM = ZRM;
     /* os circuitos. Cada um tem a sua profundidade (ZC), e os cabos correm lado a lado: de frente, o chicote aparece
        como uma fita de cabos. A proteção e o neutro saem do barramento, recuam aos poucos e sobem pela direita; a
        fase sai do disjuntor, recua e sobe pela esquerda; os três entram juntos na boca do circuito. */
+    /* Regra de desenho (5.10.5, da medição pixel a pixel): nas peças inclinadas o cabo corre reto, na vertical; as
+       curvas ficam nas peças de frente. Uma curva num plano muito inclinado engrossava o cabo em até 70%. */
     for (const k of [3, 2, 1, 0]) {
       const X = IXS[k], z = ZC(k), tp = TB.pe[3 - k], tn = TN.c[3 - k];
       const yp = 324 + 2.4 * k, xp = 119.5 + 3 * k, tpe = 21 + 2 * k;       // a proteção: a altura embaixo, a coluna na lateral, a altura em cima
-      const yn = 336 + 2 * k, xn = 130.6 + 2.4 * k, tnc = 12 + 2 * k, mn = n1((tn + xn) / 2);
-      const yf = 314 + 2.2 * k, xf = 16.8 - 4.6 * k, tf = 3 + 2 * k;
-      cabo('pe' + k, VD, W25, [[[[tp, YBT], [tp, yp], [tp + 12, yp]], 9, [YBT, ZBR, yp, z]], [[[tp + 12, yp], [xp, yp], [xp, tpe], [X, tpe], [X, 0]], 7, z]]);
-      cabo('n' + k, AZ, W25, [[[[tn, YBT], [tn, yn], [mn, yn]], 6, [YBT, ZBR, yn, z]], [[[mn, yn], [xn, yn], [xn, tnc], [X + DX, tnc], [X + DX, 0]], 7, z]]);
-      cabo('f' + k, VERM, W25, [[[[X, 307], [X, yf], [X - 9, yf]], 6, [307, C, yf, z]], [[[X - 9, yf], [xf, yf], [xf, tf], [X - DX, tf], [X - DX, 0]], 7, z]]);
+      const yn = 336 + 2 * k, xn = 130.6 + 2.4 * k, tnc = 12 + 2 * k;
+      const yf = 316 + 2.2 * k, xf = 16.8 - 4.6 * k, tf = 3 + 2 * k;
+      cabo('pe' + k, VD, W25, [[[[tp, YBT], [tp, yp + 8]], 0, [YBT, ZBR, yp + 8, z]], [[[tp, yp + 8], [tp, yp], [xp, yp], [xp, tpe], [X, tpe], [X, 0]], 7, z]]);
+      cabo('n' + k, AZ, W25, [[[[tn, YBT], [tn, yn + 5]], 0, [YBT, ZBR, yn + 5, z]], [[[tn, yn + 5], [tn, yn], [xn, yn], [xn, tnc], [X + DX, tnc], [X + DX, 0]], 7, z]]);
+      cabo('f' + k, VERM, W25, [[[[X, 307], [X, yf - 6]], 0, [307, C, yf - 6, z]], [[[X, yf - 6], [X, yf], [xf, yf], [xf, tf], [X - DX, tf], [X - DX, 0]], 7, z]]);
       poe(pontas, z, some(X, 0, W25) + some(X + DX, 0, W25) + some(X - DX, 0, W25));
     }
-    // o ramal sai da boca do piso, atrás do BEP: o aterramento e o neutro sobem, fazem a volta por cima e descem, avançando, para o terminal; a fase sobe pela esquerda ao geral
-    cabo('terra', VD, W10, [[[[16, 370], [16, 330], [12.5, 330]], 3.5, RM], [[[12.5, 330], [TB.terra, 330], [TB.terra, YBT]], 3.5, [330, RM, YBT, ZBR]]]);
-    cabo('pen', AZ, W10, [[[[23, 370], [23, 330], [26.5, 330]], 3.5, RM], [[[26.5, 330], [TB.pen, 330], [TB.pen, YBT]], 3.5, [330, RM, YBT, ZBR]]]);
+    // o ramal sai da boca do piso, atrás do BEP: o aterramento e o neutro sobem por trás do barramento, passam por cima dele e descem, avançando, para o terminal; a fase sobe pela esquerda ao geral
+    cabo('terra', VD, W10, [[[[TB.terra, 370], [TB.terra, 340]], 0, RM], [[[TB.terra, 340], [TB.terra, YBT]], 0, [340, RM, YBT, ZBR]]]);
+    cabo('pen', AZ, W10, [[[[TB.pen, 370], [TB.pen, 340]], 0, RM], [[[TB.pen, 340], [TB.pen, YBT]], 0, [340, RM, YBT, ZBR]]]);
     cabo('fase', PRETO, W10, [[[[XFA, 370], [XFA, YT], [a, YT], [a, 34.6]], 8, C]]);
     // do geral ao IDR: desce avançando, dá a volta pela esquerda à frente da fase do ramal e recua ao descer para o borne de cima
-    cabo('volta', PRETO, W10, [[[[a, 159.5], [a, YG], [a - 8, YG]], 7, [159.5, C, YG, AV]], [[[a - 8, YG], [XVO, YG], [XVO, YT], [b - 11.2, YT]], 9, AV], [[[b - 11.2, YT], [b - 3.2, YT], [b - 3.2, 34.6]], 7, [YT, AV, 34.6, C]]]);
+    cabo('volta', PRETO, W10, [[[[a, 159.5], [a, YG - 7]], 0, [159.5, C, YG - 7, AV]], [[[a, YG - 7], [a, YG], [XVO, YG], [XVO, YT], [b - 3.2, YT], [b - 3.2, YT + 8]], 8, AV], [[[b - 3.2, YT + 8], [b - 3.2, 34.6]], 0, [YT + 8, AV, 34.6, C]]]);
     // derivação para o DPS, depois do geral e antes do IDR: passa à frente do neutro do IDR
-    cabo('deriv', PRETO, W4, [[[[b + 4.2, 34.6], [b + 4.2, YT], [b + 12, YT]], 6, [34.6, C, YT, AV]], [[[b + 12, YT], [d - 8, YT]], 0, AV], [[[d - 8, YT], [d, YT], [d, 31.4]], 6, [YT, AV, 31.4, C]]]);
-    cabo('pente', PRETO, W10, [[[[b, 159.5], [b, 161.3]], 0, C]]);                                // fase: do IDR ao pente (preta)
+    cabo('deriv', PRETO, W4, [[[[b + 4.2, 34.6], [b + 4.2, YT + 6]], 0, [34.6, C, YT + 6, AV]], [[[b + 4.2, YT + 6], [b + 4.2, YT], [d, YT], [d, YT + 6]], 6, AV], [[[d, YT + 6], [d, 31.4]], 0, [YT + 6, AV, 31.4, C]]]);
+    // fase: do IDR ao conector do pente (preta); avança ao descer
+    cabo('pente', PRETO, W10, [[[[b, 159.5], [b, 175.2]], 0, [159.5, C, 175.2, ZTR + 49]]]);
     // neutro: sai do IDR avançando, vai pela direita à frente dos outros e avança de novo ao descer para o barramento de neutro
-    cabo('nsai', AZ, W10, [[[[c, 159.5], [c, YG], [c + 8, YG]], 7, [159.5, C, YG, AV]], [[[c + 8, YG], [XNI, YG], [XNI, YM], [TN.idr + 9, YM]], 9, AV], [[[TN.idr + 9, YM], [TN.idr, YM], [TN.idr, YBT]], 8, [YM, AV, YBT, ZBR]]]);
+    cabo('nsai', AZ, W10, [[[[c, 159.5], [c, YG - 7]], 0, [159.5, C, YG - 7, AV]], [[[c, YG - 7], [c, YG], [XNI, YG], [XNI, YM], [TN.idr, YM], [TN.idr, YM + 8]], 8, AV], [[[TN.idr, YM + 8], [TN.idr, YBT]], 0, [YM + 8, AV, YBT, ZBR]]]);
     // neutro, já equipotencializado: sai do BEP recuando, sobe pela direita e chega ao borne de cima do IDR
-    cabo('nvai', AZ, W10, [[[[TB.n, YBT], [TB.n, YM], [TB.n + 9, YM]], 8, [YBT, ZBR, YM, C]], [[[TB.n + 9, YM], [XNE, YM], [XNE, YT], [c, YT], [c, 34.6]], 9, C]]);
+    cabo('nvai', AZ, W10, [[[[TB.n, YBT], [TB.n, YM + 8]], 0, [YBT, ZBR, YM + 8, C]], [[[TB.n, YM + 8], [TB.n, YM], [XNE, YM], [XNE, YT], [c, YT], [c, 34.6]], 8, C]]);
     // DPS: desce pela direita e avança ao descer para o BEP
-    cabo('dps', VD, W4, [[[[d, 162.7], [d, YG], [XDP, YG], [XDP, YD], [TB.dps + 8, YD]], 6, C], [[[TB.dps + 8, YD], [TB.dps, YD], [TB.dps, YBT]], 7, [YD, C, YBT, ZBR]]]);
+    cabo('dps', VD, W4, [[[[d, 162.7], [d, YG], [XDP, YG], [XDP, YD], [TB.dps, YD], [TB.dps, YD + 7]], 6, C], [[[TB.dps, YD + 7], [TB.dps, YBT]], 0, [YD + 7, C, YBT, ZBR]]]);
     // pontas nas bocas, terminais (a luva do ilhós) e anilhos
     poe(pontas, C, some(XFA, 370, W10)
       + ilhos(a, 34.6, 0, W10) + ilhos(b - 3.2, 34.6, 0, W10) + ilhos(b + 4.2, 34.6, 0, W4) + ilhos(c, 34.6, 0, W10) + ilhos(d, 31.4, 0, W4)
-      + ilhos(a, 159.5, 180, W10) + ilhos(b, 159.5, 180, W10) + ilhos(c, 159.5, 180, W10) + ilhos(d, 162.7, 180, W4) + ilhos(b, 161.3, 0, W10)
+      + ilhos(a, 159.5, 180, W10) + ilhos(b, 159.5, 180, W10) + ilhos(c, 159.5, 180, W10) + ilhos(d, 162.7, 180, W4)
       + IXS.map(x => ilhos(x, 307, 180, W25) + anilho(x, 308.4, W25)).join(''));
-    poe(pontas, RM, some(16, 370, W10) + some(23, 370, W10));
+    poe(pontas, RM, some(TB.terra, 370, W10) + some(TB.pen, 370, W10));
     poe(pontas, ZBR, ilhos(TB.terra, YBT, 0, W10) + ilhos(TB.pen, YBT, 0, W10)
       + TB.pe.map(x => ilhos(x, YBT, 0, W25) + anilho(x, YBT - 3.6, W25)).join('') + TN.c.map(x => ilhos(x, YBT, 0, W25) + anilho(x, YBT - 3.6, W25)).join('') + ilhos(TN.idr, YBT, 0, W10) + ilhos(TB.n, YBT, 0, W10) + ilhos(TB.dps, YBT, 0, W4));
     return cabos.join('') + [...pontas].map(([z, t]) => plano(370, `translate3d(${IX0}px,${IY0}px,${z + .12}px)`, t)).join('');
@@ -286,7 +289,7 @@ const Quadro = (() => {
     face(LI, 370, `translate3d(${IX0}px,${IY0}px,${ZT}px)`, 'background:linear-gradient(90deg,#A3A299,transparent 17% 84%,#AAA89F),linear-gradient(#95948B,#CFCDC2 15%,#DAD8CE 68%,#A9A79E)'),
     face(PROF, 370, `translate3d(${IX0 - PROF / 2}px,${IY0}px,${ZB}px) rotateY(90deg)`, 'background:linear-gradient(90deg,#9E9C92,#CFCEC3)'),
     face(PROF, 370, `translate3d(${IX0 + LI - PROF / 2}px,${IY0}px,${ZB}px) rotateY(-90deg)`, 'background:linear-gradient(90deg,#EEECE2,#B4B2A9)'),
-    face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#9D9B92,#E7E5DB 75%,#D0CEC3)', bocas([19.5], 24, 24, 32)),
+    face(LI, PROF, `translate3d(${IX0}px,${IY0 + 370 - PROF / 2}px,${ZB}px) rotateX(90deg)`, 'background:linear-gradient(180deg,#9D9B92,#E7E5DB 75%,#D0CEC3)', bocas([19.5], 32, 24, 32)),
     face(LI, PROF, `translate3d(${IX0}px,${IY0 - PROF / 2}px,${ZB}px) rotateX(-90deg)`, 'background:linear-gradient(180deg,#A29F96,#C9C7BC)', bocas(IXS, 22, 30, ZP + 22)),
     // trilhos dos aparelhos
     caixa(IX0 + 70, CY1, ZT + 5, 112, 26, 10, TRILHO),
@@ -306,9 +309,9 @@ const Quadro = (() => {
     ...IXS.map(x => caixa(IX0 + x, IY0 + 185.8, ZTR + 38, 5.5, 2.4, 2.4, COBRE)),
     // as tampas das pontas do pente
     ...[IX0 + 70 - (MOD * 4 - 4) / 2 - 1, IX0 + 70 + (MOD * 4 - 4) / 2 + 1].map(x => caixa(x, IY0 + 179.75, ZTR + 38, 2.4, 11.2, 13, TAMPA)),
-    // o conector de alimentação do pente: um borne genérico, preso no barramento, que recebe o cabo que vem do IDR
-    caixa(IX0 + IXS[1], IY0 + 170, ZTR + 38, 11, 9, 12, CONEC, parafuso(5.5, 2, true)),
-    face(8, 8, `translate3d(${IX0 + IXS[1] - 4}px,${IY0 + 165.5 - .3 - 4}px,${ZTR + 38}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px'),
+    // o conector de alimentação do pente: um borne genérico, preso na FRENTE do barramento, que recebe o cabo que vem do IDR; o cabo entra direto, sem terminal ilhós (pedidos do Bruno, 01/12/2026)
+    caixa(IX0 + IXS[1], IY0 + 179.75, ZTR + 49, 11, 9.5, 9, CONEC, parafuso(5.5, 2.4, true)),
+    face(8, 7, `translate3d(${IX0 + IXS[1] - 4}px,${IY0 + 175 - .3 - 3.5}px,${ZTR + 49}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px'),
     // a moldura da caixa, rente à parede
     face(PL, 9, `translate3d(2px,-194px,${ZP}px)`, 'background:linear-gradient(#F8F7F2,#DFDDD5);border-radius:9px 9px 0 0;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #B7B4AB'),
     face(PL, 9, `translate3d(2px,185px,${ZP}px)`, 'background:linear-gradient(#F4F3EE,#D8D6CE);border-radius:0 0 9px 9px;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #AEACA4'),

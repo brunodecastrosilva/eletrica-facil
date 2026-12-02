@@ -3,6 +3,19 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.5 · 2026-12-01
+
+Pedidos do Bruno e uma medição pixel a pixel dos condutores.
+
+- Faixas vermelhas nos disjuntores e no diferencial, como nas fotos (sem logotipo).
+- O conector de alimentação fica na frente do pente, e o cabo que vem do diferencial entra nele direto, sem ilhós.
+- Medição de cada um dos 21 cabos, sozinho na tela, de frente e com o quadro arrastado: todos são um pedaço só, sem
+  falha. A largura não era uniforme: nas curvas feitas em plano muito inclinado o cabo engrossava (o neutro do circuito
+  4 chegava a 24 px onde devia ter 14), e o aterramento e o neutro do ramal viravam um borrão de 33 px na volta sobre o
+  BEP. Agora os trechos inclinados são retos e as curvas ficam nos planos de frente; o ramal sobe por trás do
+  barramento e desce para o terminal na mesma vertical. Depois da correção: cabos de 2,5 mm² entre 12 e 15 px; de
+  10 mm², entre 17 e 21 px (a diferença que sobra é a perspectiva: cabo mais ao fundo aparece menor).
+
 ## 5.10.4 · 2026-12-01
 
 - Correção da 5.10.3: o último ressalto do pente encostava no cabo de descarga do DPS (pego pela conferência
