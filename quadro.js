@@ -301,7 +301,7 @@ const Quadro = (() => {
        perfil isolante cinza-claro, deitado sobre os bornes de cima dos disjuntores, com um ressalto por módulo na borda
        de cima, a impressão ao longo dele e uma tampa em cada ponta. Os pinos de cobre descem para os bornes. */
     caixa(IX0 + 70, IY0 + 179.75, ZTR + 38, MOD * 4 - 4, 10.5, 12, PENTE),
-    ...IXS.map(x => caixa(IX0 + x + 6, IY0 + 173.6, ZTR + 38, 5, 1.8, 12, PENTE)),
+    ...IXS.map(x => caixa(IX0 + x - 6, IY0 + 173.6, ZTR + 38, 5, 1.8, 12, PENTE)),   // do lado esquerdo de cada pino: do lado direito, o último ressalto encostava na descarga do DPS
     nitida(MOD * 4 - 4, 10.5, `translate3d(${IX0 + 70 - (MOD * 4 - 4) / 2}px,${IY0 + 174.5}px,${ZTR + 44.25}px)`, `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${MOD * 4 - 4} 10.5"><rect x="0" y="0" width="${MOD * 4 - 4}" height=".5" fill="#fff" fill-opacity=".7"/><rect x="0" y="7.4" width="${MOD * 4 - 4}" height=".35" fill="#7D8188"/>${IXS.map(x => `<path d="M${x - 24 - 2.2} 10.5V8.6H${x - 24 + 2.2}V10.5" fill="none" stroke="#7D8188" stroke-width=".4"/>`).join('')}<text x="${(MOD * 4 - 4) / 2 + 8}" y="5.2" text-anchor="middle" font-size="2.7" font-weight="600" fill="#5A5D63">63 A · 230/400 V~ · 10 mm² · 1P</text></svg>`),
     ...IXS.map(x => caixa(IX0 + x, IY0 + 185.8, ZTR + 38, 5.5, 2.4, 2.4, COBRE)),
     // as tampas das pontas do pente

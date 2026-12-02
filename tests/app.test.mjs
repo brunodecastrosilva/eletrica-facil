@@ -1024,7 +1024,7 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   }
   // peças: [nome, x0, x1, y0, y1, z0, z1]
   const P = [['geral', 22.9, 45.1, 38.7, 155.3, -54, 6], ['idr', 46.9, 93.1, 38.7, 155.3, -54, 6], ['dps', 94.9, 117.1, 35.5, 158.5, -54, 6],
-    ...[34, 58, 82, 106].map((x, k) => ['disj' + k, x - 11.1, x + 11.1, 186.7, 303.3, -54, 6]), ['pente', 24, 116, 172.7, 185, -22, -10], ['conector', 52.5, 63.5, 165.5, 174.5, -22, -10],
+    ...[34, 58, 82, 106].map((x, k) => ['disj' + k, x - 11.1, x + 11.1, 186.7, 303.3, -54, 6]), ['pente', 24, 116, 174.5, 185, -22, -10], ['ressalto', 97.5, 102.5, 172.7, 174.5, -22, -10], ['conector', 52.5, 63.5, 165.5, 174.5, -22, -10],
     ['trilho1', 14, 126, 84, 110, -64, -54], ['trilho2', 14, 126, 232, 258, -64, -54], ['bep', 4, 78, 356.5, 365.5, -6, 6], ['nbar', 86, 128, 356.5, 365.5, -6, 6]];
   for (const c of A) { const r = c.w / 2, n = c.s.length; c.s.forEach((p, i) => { if (i < 12 || i > n - 13) return; for (const [nome, x0, x1, y0, y1, z0, z1] of P) { const d = Math.hypot(Math.max(x0 - p[0], 0, p[0] - x1), Math.max(y0 - p[1], 0, p[1] - y1), Math.max(z0 - p[2], 0, p[2] - z1)); if (d < r - 0.01) { const t = `${c.nome} dentro de ${nome}`; if (!ruim.includes(t)) ruim.push(t); } }
     if (p[0] - r < -0.01 || p[0] + r > 140.01 || p[2] - r < -64) { const t = `${c.nome} fora da caixa em ${p.map(v => v.toFixed(0))}`; if (!ruim.some(x => x.startsWith(c.nome + ' fora'))) ruim.push(t); } }); }

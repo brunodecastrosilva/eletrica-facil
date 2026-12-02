@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.4 · 2026-12-01
+
+- Correção da 5.10.3: o último ressalto do pente encostava no cabo de descarga do DPS (pego pela conferência
+  automática, depois do envio). Os ressaltos passaram para o lado esquerdo de cada pino.
+
 ## 5.10.3 · 2026-12-01
 
 - Barramento tipo pente refeito pela foto que o Bruno abriu (pente DIN monofásico): perfil isolante cinza-claro, mais
