@@ -60,6 +60,7 @@ const Quadro = (() => {
   const AZUL = { f: '#3F9BDF', t: '#74BCEF', d: '#2A7BBB', e: '#3588C9' };
   const VERDE = { f: '#2E9F5C', t: '#5BBF84', d: '#1F7A44', e: '#278B50' };
   const COBRE = { f: 'linear-gradient(90deg,#9A6532,#E0A66A 35%,#C98A4B 60%,#8E5A2B)', t: '#E2A869', d: '#8E5A2B', e: '#B0763C' };
+  const ALAVC = { f: 'linear-gradient(#E4E5E7,#C9CBCF 45%,#B4B7BC)', t: '#EEEFF1', d: '#9EA2A8', e: '#AEB2B8', b: '#8E9299' };   // a alavanca cinza-clara do minidisjuntor
   const TAMPA = { f: '#8E9299', t: '#B4B8BE', d: '#6C7078', e: '#7D8188' };
   const CONEC = { f: 'linear-gradient(#C9CCD1,#9EA3AA)', t: '#DDE0E4', d: '#7D8188', e: '#8E9299' };
   const PENTE = { f: '#4A4D55', t: '#70747C', d: '#2B2D33', e: '#3A3D44' };
@@ -100,20 +101,31 @@ const Quadro = (() => {
     // as marcas gravadas no corpo, junto dos bornes (1 e 2, N, L, PE)
     if (marcas.length) o += nitida(w, alt, `translate3d(${n1(cx - w / 2)}px,${cy - alt / 2}px,${ZTR + 60 + .25}px)`, `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(w)} ${alt}">${marcas.map(([i, cima, t]) => `<text x="${n1(polos[i] + 6.4)}" y="${cima ? 21.5 : alt - 18.5}" text-anchor="middle" font-size="3.6" font-weight="700" fill="${C === DPSC ? '#F6DEDB' : '#5A5D63'}">${t}</text>`).join('')}</svg>`);
     if (imp) o += nitida(w - 2, 62, `translate3d(${n1(cx - (w - 2) / 2)}px,${cy - 31}px,${ZTR + 60 + nariz + .25}px)`, imp);
-    if (alav) o += `<div class="qd-g" style="transform:translate3d(${cx}px,${cy - 3}px,${ZTR + 60 + nariz}px)"><div class="qd-g qd-alav qd-a${alav[0]}">${caixa(0, 0, 7, alav[1], 11, 14, ALAV, '<i class="qd-risco"></i>', 'ftdeb')}</div></div>`;
+    if (alav) o += `<div class="qd-g" style="transform:translate3d(${cx + (alav[2] || 0)}px,${cy - 3}px,${ZTR + 60 + nariz}px)"><div class="qd-g qd-alav qd-a${alav[0]}">${caixa(0, 0, 7, alav[1], alav[3] ? 9 : 11, 14, alav[3] ? ALAVC : ALAV, '<i class="qd-risco"></i>', 'ftdeb')}</div></div>`;
     return o;
   }
-  /* a impressão de fábrica na frente do aparelho (5.9.7): a corrente nominal, a janela que mostra os contatos fechados
-     (vermelha) e as linhas miúdas de tensão e capacidade de interrupção. Não é rótulo de circuito: é o que vem impresso. */
-  const impresso = (w, grande, miudo = ['230/400V~', '6000'], janela = true) => `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(w)} 62"><text x="${n1(w / 2)}" y="10.2" text-anchor="middle" font-size="5.6" font-weight="800" fill="#33363B">${grande}</text>${janela ? `<rect x="${n1(w / 2 - 3.4)}" y="40.2" width="6.8" height="3.6" rx=".7" fill="#C8322B" stroke="#5E1612" stroke-width=".45"/><rect x="${n1(w / 2 - 3)}" y="40.6" width="6" height="1" rx=".4" fill="#fff" fill-opacity=".35"/>` : ''}${miudo.map((t, i) => `<text x="${n1(w / 2)}" y="${50.5 + 4.2 * i}" text-anchor="middle" font-size="2.9" font-weight="600" fill="#6B6E74">${t}</text>`).join('')}<rect x="${n1(w / 2 - 4.6)}" y="52.1" width="9.2" height="3.5" fill="none" stroke="#6B6E74" stroke-width=".35"/></svg>`;
+  /* a frente de cada aparelho (5.10.2), refeita pelas fotos dos fabricantes que o Bruno abriu (ABB SJ201T e FH202,
+     Clamper Front): sem logotipo. No lugar da faixa da marca, uma faixa no amarelo do app. */
+  const TXT = (x, y, t, tam, peso = 600, cor = '#55585E', anc = 'start') => `<text x="${x}" y="${y}" text-anchor="${anc}" font-size="${tam}" font-weight="${peso}" fill="${cor}">${t}</text>`;
+  const folhaImp = (w, dentro) => `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(w)} 62">${dentro}</svg>`;
+  const FAIXA = w => `<rect x="0" y="0" width="${n1(w)}" height="5.2" fill="#FFD21F"/><rect x="0" y="5.2" width="${n1(w)}" height=".5" fill="#B38F00"/>`;
+  // minidisjuntor: a faixa, a curva e a corrente em letra pequena logo abaixo dela, e nada mais
+  const frenteDisj = (w, curva) => folhaImp(w, FAIXA(w) + TXT(2.2, 10.6, curva, 4.2, 800, '#2E3136') + TXT(2.2, 14.6, '230/400V~', 2.4) + TXT(w / 2, 45, 'I · ON', 2.6, 700, '#6B6E74', 'middle'));
+  // diferencial: a faixa; o botão de teste redondo, à esquerda, com "TEST"; os dados em linhas e o esquema; a alavanca fica à direita
+  const frenteIdr = w => folhaImp(w, FAIXA(w) + `<circle cx="7.2" cy="11.6" r="3.5" fill="#ECEAE1" stroke="#8D8B82" stroke-width=".5"/><circle cx="6.6" cy="11" r="1.4" fill="#fff" fill-opacity=".7"/>` + TXT(12.6, 12.8, 'TEST', 3, 700, '#3A3D42')
+    + TXT(2.4, 20.6, '40A', 3.8, 800, '#2E3136') + TXT(11.6, 20.6, 'IΔn 0,03A', 2.6) + TXT(2.4, 24.6, 'Un 230V~', 2.6) + `<rect x="2.4" y="26" width="8.4" height="3.2" fill="none" stroke="#6B6E74" stroke-width=".3"/>` + TXT(6.6, 28.6, '6000', 2.3, 600, '#55585E', 'middle')
+    + `<g fill="none" stroke="#6B6E74" stroke-width=".35"><path d="M5 33V37L7.4 40.6M5 42V50M10 33V37L12.4 40.6M10 42V50"/><ellipse cx="7.5" cy="45.8" rx="5" ry="1.6"/><rect x="14.6" y="43.6" width="3.4" height="4.4"/><path d="M12.5 45.8H14.6"/></g>` + TXT(5, 32.2, '1', 2.2, 600, '#6B6E74', 'middle') + TXT(10, 32.2, 'N', 2.2, 600, '#6B6E74', 'middle') + TXT(5, 53, '2', 2.2, 600, '#6B6E74', 'middle') + TXT(10, 53, 'N', 2.2, 600, '#6B6E74', 'middle'));
+  // DPS: a etiqueta branca na frente, com os dados em linhas, e a janela de estado embaixo, à direita
+  const frenteDps = w => folhaImp(w, `<rect x="2" y="4" width="${n1(w - 4)}" height="52" rx="1" fill="#F4F2EA" stroke="#8E2420" stroke-width=".4"/>` + TXT(w / 2, 11.5, 'DPS', 4, 800, '#23408E', 'middle') + TXT(w / 2, 16, 'SPD', 2.6, 600, '#23408E', 'middle') + TXT(w / 2, 24.5, '275 V~', 3.3, 700, '#2E3136', 'middle') + TXT(w / 2, 30, '20 kA', 3.3, 700, '#2E3136', 'middle')
+    + `<rect x="${n1(w / 2 - 4)}" y="33.6" width="8" height="4.4" fill="none" stroke="#23408E" stroke-width=".4"/>` + TXT(w / 2, 37.1, 'T2', 2.8, 700, '#23408E', 'middle') + `<rect x="${n1(w - 8.6)}" y="44" width="4.8" height="8.4" rx=".6" fill="#2E9F5C" stroke="#1B1C20" stroke-width=".6"/><rect x="${n1(w - 8.2)}" y="44.4" width="1.4" height="7.6" fill="#fff" fill-opacity=".3"/>`);
   const FENDA = '<i class="qd-fenda"></i>';   // o rasgo por onde a alavanca corre
   // disjuntor geral, de 1 polo, na primeira posição; arma junto com o IDR
-  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD - 1.8, [(MOD - 1.8) / 2], luz(0) + FENDA, [0, 12], { imp: impresso(MOD - 3.8, 'C63'), marcas: [[0, 1, '1'], [0, 0, '2']] });
-  // IDR de 2 polos: dois módulos, alavanca larga e botão de teste
-  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2 - 1.8, [MOD / 2 - .9, MOD * 1.5 - .9], luz(0) + FENDA + '<i class="qd-tst"></i>', [0, 30], { imp: impresso(MOD * 2 - 3.8, '40A', ['IΔn 0,03A', 'AC']) + `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(MOD * 2 - 3.8)} 62"><text x="${n1(MOD * 2 - 3.8 - 9)}" y="10.8" text-anchor="middle" font-size="4.6" font-weight="800" fill="#2B2D33">T</text></svg>`, marcas: [[0, 1, '1'], [0, 0, '2'], [1, 1, 'N'], [1, 0, 'N']] });
-  // DPS monopolar: vermelho, com a faixa branca da frente e o visor de estado (verde: em serviço)
-  const dps = ix => aparelho(IX0 + ix, CY1, MOD - 1.8, [(MOD - 1.8) / 2], '<i class="qd-faixa"></i><i class="qd-visor"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC, imp: `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(MOD - 3.8)} 62">${['275V~', '20kA', 'Up 1,5kV'].map((t, i) => `<text x="${n1((MOD - 3.8) / 2)}" y="${27 + 6 * i}" text-anchor="middle" font-size="${i < 2 ? 4.2 : 2.9}" font-weight="700" fill="#5A2A27">${t}</text>`).join('')}</svg>`, marcas: [[0, 1, 'L'], [0, 0, 'PE']] });
-  const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD - 1.8, [(MOD - 1.8) / 2], luz(k + 1) + FENDA, [k + 1, 12], { imp: impresso(MOD - 3.8, k < 2 ? 'C16' : 'C20'), marcas: [[0, 1, '1'], [0, 0, '2']] });
+  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD - 1.8, [(MOD - 1.8) / 2], luz(0) + FENDA, [0, 13, 0, 1], { imp: frenteDisj(MOD - 3.8, 'C63') });
+  // interruptor diferencial (IDR, 2 polos, dois módulos): fase à esquerda, neutro à direita. A alavanca é estreita, preta, à direita, num rasgo escuro (ABB FH202)
+  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2 - 1.8, [MOD / 2 - .9, MOD * 1.5 - .9], luz(0) + '<i class="qd-fenda qd-fenda-idr"></i>', [0, 10, 11, 0], { imp: frenteIdr(MOD * 2 - 3.8), marcas: [[1, 1, 'N'], [1, 0, 'N']] });
+  // DPS monopolar, vermelho (Clamper Front: 17,5 × 90 × 74 mm), com a etiqueta branca na frente e a janela de estado
+  const dps = ix => aparelho(IX0 + ix, CY1, MOD - 1.8, [(MOD - 1.8) / 2], '', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC, imp: frenteDps(MOD - 3.8), marcas: [[0, 1, 'L'], [0, 0, 'N/PE']] });
+  const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD - 1.8, [(MOD - 1.8) / 2], luz(k + 1) + FENDA, [k + 1, 13, 0, 1], { imp: frenteDisj(MOD - 3.8, k < 2 ? 'C16' : 'C20') });
 
   /* ---------- fios, barramentos e eletrodutos ---------- */
   /* Os fios ocupam a profundidade da caixa (pedido do Bruno, 01/12/2026): entram e saem pelas bocas dos eletrodutos, que

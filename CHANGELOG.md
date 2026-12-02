@@ -3,6 +3,19 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.2 · 2026-12-01
+
+Os três aparelhos refeitos pelas fotos dos fabricantes que o Bruno abriu (ABB SJ201T e FH202; Clamper Front V), sem
+logotipo: no lugar da faixa da marca, uma faixa no amarelo do app.
+
+- Minidisjuntor: alavanca cinza-clara, larga e baixa; a curva e a corrente em letra pequena logo abaixo da faixa.
+  Saíram a corrente em letra grande, a janela vermelha e as marcas 1 e 2.
+- Diferencial: alavanca estreita, preta, à direita, num rasgo escuro; botão de teste redondo, à esquerda, com "TEST";
+  dados em linhas e o esquema elétrico.
+- DPS: etiqueta branca na frente, com os dados em linhas e a janela de estado embaixo, à direita; "L" em cima e "N/PE"
+  embaixo.
+- Bornes: furo redondo e fundo, com o parafuso lá dentro.
+
 ## 5.10.1 · 2026-12-01
 
 Refinamento dos aparelhos, a pedido do Bruno, com consulta a catálogos (ABB FH200, Siemens 5ST3, Steck e VIOX).
