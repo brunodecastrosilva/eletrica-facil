@@ -3,6 +3,16 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.10.14 · 2026-12-02
+
+- Economia de curvas (pedido do Bruno): nenhum cabo desce ou sobe em duas etapas. Ele sai reto do terminal até a altura
+  da sua pista e, se precisa mudar de plano, faz isso ali, na esquina; depois segue pela pista. Vale para as fases, os
+  neutros e as proteções dos circuitos e para os cabos do geral, do IDR e do DPS.
+- Para caber: no barramento de neutro, o neutro do IDR passou para a ponta direita; nos dois barramentos, o circuito mais
+  fundo pega o terminal mais longe da lateral; a descarga do DPS e as proteções correm numa pista, os neutros noutra; a
+  derivação do DPS corre rente ao teto.
+- O conector do pente ficou mais alto e recebe o cabo do IDR por trás, numa curva só.
+
 ## 5.10.13 · 2026-12-02
 
 - De frente, fase alinhada com fase, neutro com neutro e terra com terra (pedido do Bruno): as fases dos circuitos sobem

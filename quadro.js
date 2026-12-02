@@ -152,7 +152,7 @@ const Quadro = (() => {
   const YB = 361, YBT = YB - 4.5 - 4.2, YBB = YB + 4.5 + 4.2;   // a altura dos dois barramentos e onde a capa do cabo acaba, acima e abaixo deles
   const BEP0 = 4, BEPL = 74, NB0 = 93, NBL = 35;               // o BEP, à esquerda; o de neutro, à direita
   const TB = { n: 8.5, pe: [26, 32, 38, 44], dps: 51.5, pen: 60, terra: 69.5 };   // da esquerda para a direita, todos por cima // terminais do BEP: por cima, as proteções, o DPS e o neutro para o IDR; por baixo, o aterramento e o neutro do ramal
-  const TN = { c: [106, 112.5, 119, 125.5], idr: 98 };         // terminais do barramento de neutro, todos por cima
+  const TN = { c: [99.5, 106, 112.5, 119], idr: 125.5 };         // terminais do barramento de neutro, todos por cima
   const ZAV = ZB + 10, ZBR = 0, ZRM = -24;                                  // um passo à frente dos bornes, para um cabo passar por cima de outro sem encostar; os barramentos, na frente
   const ZC = k => -33 - 5 * k;                                 // cada circuito tem a sua camada de profundidade no chicote: os três cabos dele nunca dividem espaço com os de outro
   /* NENHUM CABO OCUPA O LUGAR DE OUTRO (pedido do Bruno, 01/12/2026): cada cabo é um objeto, com caminho próprio em
@@ -162,7 +162,7 @@ const Quadro = (() => {
   const YG = 171;                                              // no vão entre as fileiras: as saídas do geral, do IDR e do DPS
   const TF = 7, TNC = 12, TPE = 17, DX = 5;                    // em cima, ao fundo: as fases, as proteções e os neutros dos circuitos, a caminho das bocas
   const YF = 318;                                              // embaixo: as fases que saem dos disjuntores
-  const YD = 325, YM = 330.5;                                // embaixo, na frente: a descarga do DPS; os dois neutros do IDR
+  const YD = 338;                                            // embaixo, na frente: a descarga do DPS; os dois neutros do IDR
   const YPE = 331, YNC = 338;                                  // embaixo, ao fundo: as proteções e os neutros dos circuitos
   const XEN = 85.7;                                            // o eletroduto de entrada, um só, no piso: a fase, o neutro e o aterramento do ramal chegam juntos (5.10.8)
   const XFA = 17.6, XVO = 9.5, XDP = 122, XNE = 130.5, XNI = 135.5; // nas laterais: a fase do ramal e a volta ao IDR; a descarga do DPS, o neutro que sobe ao IDR e o que desce dele
@@ -210,14 +210,13 @@ const Quadro = (() => {
        fase sai do disjuntor, recua e sobe pela esquerda; os três entram juntos na boca do circuito. */
     /* Regra de desenho (5.10.5, da medição pixel a pixel): nas peças inclinadas o cabo corre reto, na vertical; as
        curvas ficam nas peças de frente. Uma curva num plano muito inclinado engrossava o cabo em até 70%. */
-    /* a saída do terminal (5.10.8 e 5.10.9, pedidos do Bruno): o cabo sai reto do terminal, no eixo dele, passa do anilho
-       com folga, e só então dobra e corre reto para o fundo (ou para a frente) até o plano do seu chicote. Sem descida
-       em diagonal. YS é a altura da dobra junto dos barramentos; YSF, a das fases, abaixo dos disjuntores; YEC e YEB (5.10.10), as
-       de cima e de baixo dos aparelhos da fileira de cima. Não sobra nenhuma peça em diagonal.
-       Só troca de plano quem precisa cruzar outro cabo (5.10.10): a derivação do DPS corre toda no plano dos bornes e o
-       neutro do IDR desce já no plano do barramento. A volta do geral ao IDR só passa um passo à frente para cruzar a fase do
-       ramal, embaixo; na subida (em YVR) volta ao plano dos bornes e chega reta ao IDR, numa pista própria rente ao teto (YV). */
-    const YS = YBT - 10, YSF = 316, YEC = 26, YEB = 163, YV = 10, YVR = 140, funda = (x, y, za, zb) => [[[x, za], [x, zb]], 0, { y }];
+    /* economia de curvas (5.10.14, pedido do Bruno): nenhum cabo desce (ou sobe) em duas etapas. Ele sai reto do terminal
+       até a altura da sua pista e, se precisa mudar de plano, faz isso ali mesmo, na esquina, correndo reto para o fundo
+       (ou para a frente); depois segue pela pista. Sem peça em diagonal (5.10.9) e sem troca de plano à toa (5.10.10).
+       As pistas: YD, a descarga do DPS e as proteções; YNL, os neutros dos circuitos e a chegada do neutro do IDR ao
+       barramento; YNV, o neutro que sai do BEP; YV, a volta do geral e a derivação do DPS, rente ao teto; YCN, a entrada
+       do conector do pente, por trás. */
+    const YNL = 343.3, YNV = 349, YV = 10, YCN = 169, funda = (x, y, za, zb) => [[[x, za], [x, zb]], 0, { y }];
     for (const k of [3, 2, 1, 0]) {
       /* sem escada (5.10.11, pedido do Bruno): os cabos de mesma função fazem a curva na mesma altura, numa linha só. Cabe
          porque cada circuito corre no seu plano de profundidade: na curva, um cabo fica atrás do outro, sem encostar.
@@ -225,13 +224,13 @@ const Quadro = (() => {
          5.10.12: a coluna na lateral também é uma só para cada função; os quatro cabos sobem um atrás do outro.
          5.10.13: de frente, cada função fica alinhada com o cabo principal da mesma função: as fases dos circuitos sobem
          atrás da fase do ramal; as proteções, atrás do terra do DPS; os neutros, atrás do neutro que vai ao IDR. */
-      const X = IXS[k], z = ZC(k), tp = TB.pe[k], tn = TN.c[k];
+      const X = IXS[k], z = ZC(k), tp = TB.pe[3 - k], tn = TN.c[3 - k];   // o circuito mais fundo pega o terminal mais longe da lateral: ao recuar, não cruza a pista dos outros
       const yp = YD, xp = XDP, tpe = YT + 5;       // a proteção: a altura embaixo, a coluna na lateral, a altura em cima
-      const yn = YM, xn = XNE, tnc = YT;
+      const yn = YNL, xn = XNE, tnc = YT;
       const yf = 320.5, xf = XFA, tf = YT;
-      cabo('pe' + k, VD, W25, [[[[tp, YBT], [tp, YS]], 0, ZBR], funda(tp, YS, ZBR, z), [[[tp, YS], [tp, yp], [xp, yp], [xp, tpe], [X, tpe], [X, 0]], 9, z]]);
-      cabo('n' + k, AZ, W25, [[[[tn, YBT], [tn, YS]], 0, ZBR], funda(tn, YS, ZBR, z), [[[tn, YS], [tn, yn], [xn, yn], [xn, tnc], [X + DX, tnc], [X + DX, 0]], 7, z]]);
-      cabo('f' + k, VERM, W25, [[[[X, 307], [X, YSF]], 0, C], funda(X, YSF, C, z), [[[X, YSF], [X, yf], [xf, yf], [xf, tf], [X - DX, tf], [X - DX, 0]], 7, z]]);
+      cabo('pe' + k, VD, W25, [[[[tp, YBT], [tp, yp]], 0, ZBR], funda(tp, yp, ZBR, z), [[[tp, yp], [xp, yp], [xp, tpe], [X, tpe], [X, 0]], 9, z]]);
+      cabo('n' + k, AZ, W25, [[[[tn, YBT], [tn, yn]], 0, ZBR], funda(tn, yn, ZBR, z), [[[tn, yn], [xn, yn], [xn, tnc], [X + DX, tnc], [X + DX, 0]], 7, z]]);
+      cabo('f' + k, VERM, W25, [[[[X, 307], [X, yf]], 0, C], funda(X, yf, C, z), [[[X, yf], [xf, yf], [xf, tf], [X - DX, tf], [X - DX, 0]], 7, z]]);
       poe(pontas, z, some(X, 0, W25) + some(X + DX, 0, W25) + some(X - DX, 0, W25));
     }
     /* o ramal (5.10.7). O barramento fica deitado no piso da caixa, como na 5.10.5 (pedido do Bruno). O aterramento e
@@ -242,17 +241,17 @@ const Quadro = (() => {
     cabo('pen', AZ, W10, [[[[89.5, 370], [89.5, 327.5], [TB.pen, 327.5], [TB.pen, YBT]], 8, ZBR]]);
     cabo('fase', PRETO, W10, [[[[XEN, 370], [XEN, 360], [XFA, 360], [XFA, YT], [a, YT], [a, 34.6]], 8, C]]);
     // do geral ao IDR: desce avançando, dá a volta pela esquerda à frente da fase do ramal e recua ao descer para o borne de cima
-    cabo('volta', PRETO, W10, [[[[a, 159.5], [a, YEB]], 0, C], funda(a, YEB, C, AV), [[[a, YEB], [a, YG], [XVO, YG], [XVO, YVR]], 8, AV], funda(XVO, YVR, AV, C), [[[XVO, YVR], [XVO, YV], [b - 3.2, YV], [b - 3.2, 34.6]], 8, C]]);
+    cabo('volta', PRETO, W10, [[[[a, 159.5], [a, YG]], 0, C], funda(a, YG, C, AV), [[[a, YG], [XVO, YG], [XVO, YV]], 8, AV], funda(XVO, YV, AV, C), [[[XVO, YV], [b - 3.2, YV], [b - 3.2, 34.6]], 8, C]]);
     // derivação para o DPS, depois do geral e antes do IDR: passa à frente do neutro do IDR
-    cabo('deriv', PRETO, W4, [[[[b + 4.2, 34.6], [b + 4.2, YT], [d, YT], [d, 31.4]], 6, C]]);
+    cabo('deriv', PRETO, W4, [[[[b + 4.2, 34.6], [b + 4.2, YV], [d, YV], [d, 31.4]], 6, C]]);
     // fase: do IDR ao conector do pente (preta); avança ao descer
-    cabo('pente', PRETO, W10, [[[[b, 159.5], [b, YEB]], 0, C], funda(b, YEB, C, ZTR + 49), [[[b, YEB], [b, 175.2]], 0, ZTR + 49]]);
+    cabo('pente', PRETO, W10, [[[[b, 159.5], [b, YCN]], 0, C], funda(b, YCN, C, ZTR + 44.4)]);
     // neutro: sai do IDR avançando, vai pela direita à frente dos outros e avança de novo ao descer para o barramento de neutro
-    cabo('nsai', AZ, W10, [[[[c, 159.5], [c, YEB]], 0, C], funda(c, YEB, C, ZBR), [[[c, YEB], [c, YG], [XNI, YG], [XNI, YM], [TN.idr, YM], [TN.idr, YBT]], 8, ZBR]]);
+    cabo('nsai', AZ, W10, [[[[c, 159.5], [c, YG]], 0, C], funda(c, YG, C, ZBR), [[[c, YG], [XNI, YG], [XNI, YNL], [TN.idr, YNL], [TN.idr, YBT]], 8, ZBR]]);
     // neutro, já equipotencializado: sai da ponta esquerda do BEP recuando, cruza por trás dos outros, sobe pela direita e avança ao descer para o borne de cima do IDR
-    cabo('nvai', AZ, W10, [[[[TB.n, YBT], [TB.n, YS]], 0, ZBR], funda(TB.n, YS, ZBR, RM), [[[TB.n, YS], [TB.n, YM], [XNE, YM], [XNE, YT], [c, YT], [c, YEC]], 8, RM], funda(c, YEC, RM, C), [[[c, YEC], [c, 34.6]], 0, C]]);
+    cabo('nvai', AZ, W10, [[[[TB.n, YBT], [TB.n, YNV]], 0, ZBR], funda(TB.n, YNV, ZBR, RM), [[[TB.n, YNV], [XNE, YNV], [XNE, YT], [c, YT]], 8, RM], funda(c, YT, RM, C), [[[c, YT], [c, 34.6]], 0, C]]);
     // DPS: desce pela direita e avança ao descer para o BEP
-    cabo('dps', VD, W4, [[[[d, 162.7], [d, YG], [XDP, YG], [XDP, YD], [TB.dps, YD], [TB.dps, YS]], 6, C], funda(TB.dps, YS, C, ZBR), [[[TB.dps, YS], [TB.dps, YBT]], 0, ZBR]]);
+    cabo('dps', VD, W4, [[[[d, 162.7], [d, YG], [XDP, YG], [XDP, YD], [TB.dps, YD]], 6, C], funda(TB.dps, YD, C, ZBR), [[[TB.dps, YD], [TB.dps, YBT]], 0, ZBR]]);
     // pontas nas bocas, terminais (a luva do ilhós) e anilhos
     poe(pontas, C, some(XEN, 370, W10)
       + ilhos(a, 34.6, 0, W10) + ilhos(b - 3.2, 34.6, 0, W10) + ilhos(b + 4.2, 34.6, 0, W4) + ilhos(c, 34.6, 0, W10) + ilhos(d, 31.4, 0, W4)
@@ -331,8 +330,7 @@ const Quadro = (() => {
     // as tampas das pontas do pente
     ...[IX0 + 70 - (MOD * 4 - 4) / 2 - 1, IX0 + 70 + (MOD * 4 - 4) / 2 + 1].map(x => caixa(x, IY0 + 179.75, ZTR + 38, 2.4, 11.2, 13, TAMPA)),
     // o conector de alimentação do pente: um borne genérico, preso na FRENTE do barramento, que recebe o cabo que vem do IDR; o cabo entra direto, sem terminal ilhós (pedidos do Bruno, 01/12/2026)
-    caixa(IX0 + IXS[1], IY0 + 179.75, ZTR + 49, 11, 9.5, 9, CONEC, parafuso(5.5, 2.4, true)),
-    face(8, 7, `translate3d(${IX0 + IXS[1] - 4}px,${IY0 + 175 - .3 - 3.5}px,${ZTR + 49}px) rotateX(90deg)`, 'background:radial-gradient(#0E0F12 40%,#3A3D44);border-radius:2px'),
+    caixa(IX0 + IXS[1], IY0 + 174.5, ZTR + 49, 11, 20, 9, CONEC, parafuso(5.5, 12.9, true)),   // 5.10.14: sobe acima do pente e recebe o cabo por trás, numa curva só
     // a moldura da caixa, rente à parede
     face(PL, 9, `translate3d(2px,-194px,${ZP}px)`, 'background:linear-gradient(#F8F7F2,#DFDDD5);border-radius:9px 9px 0 0;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #B7B4AB'),
     face(PL, 9, `translate3d(2px,185px,${ZP}px)`, 'background:linear-gradient(#F4F3EE,#D8D6CE);border-radius:0 0 9px 9px;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #AEACA4'),
