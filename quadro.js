@@ -59,6 +59,7 @@ const Quadro = (() => {
   const TRILHO = { f: 'linear-gradient(#6D7278,#BAC0C7 18%,#D8DADF 30%,#899097 34%,#A9AFB5 72%,#6A7077 78%,#B6BBC1)', t: '#E4E5E9', d: '#9A9DA4', e: '#B0B3B9' };
   const AZUL = { f: '#3F9BDF', t: '#74BCEF', d: '#2A7BBB', e: '#3588C9' };
   const VERDE = { f: '#2E9F5C', t: '#5BBF84', d: '#1F7A44', e: '#278B50' };
+  const COBRE = { f: 'linear-gradient(90deg,#9A6532,#E0A66A 35%,#C98A4B 60%,#8E5A2B)', t: '#E2A869', d: '#8E5A2B', e: '#B0763C' };
   const PENTE = { f: '#4A4D55', t: '#70747C', d: '#2B2D33', e: '#3A3D44' };
   const DOBRA = { f: 'linear-gradient(90deg,#AEADA4,#E0DFD6 27%,#E8E7DE 48%,#BEBDB3 80%,#99988F)', t: '#FBFAF7', d: '#C9C6BE', e: '#D6D3CB' };
   const LATAO = { f: 'linear-gradient(#9C7735,#E9CE85 19%,#C6A254 29%,#B18A43 71%,#8A682F 93%)', t: '#E1C88D', d: '#A8862F', e: '#BF9C42' };
@@ -89,20 +90,24 @@ const Quadro = (() => {
   const luz = i => `<i class="qd-luz qd-l${i}"></i>`;
   /* aparelho: o corpo (encostado no trilho, 44 mm de fundo), com um parafuso de borne em cada ponta de cada polo; o
      nariz (45 mm de altura, até os 69 mm de fundo), com o desenho da frente; e a alavanca. Sem rótulo (pedido do Bruno). */
-  function aparelho(cx, cy, w, polos, frente, alav, { alt = 116, nariz = 34, C = CORPO, N = NARIZ } = {}) {
+  function aparelho(cx, cy, w, polos, frente, alav, { alt = 116, nariz = 34, C = CORPO, N = NARIZ, imp = '' } = {}) {
     const zc = ZTR + 30, zn = ZTR + 60 + nariz / 2;
     let o = caixa(cx, cy, zc, w, alt, 60, C, `<i class="qd-ombro" style="top:27px;background:#C9C6BE"></i><i class="qd-ombro" style="top:${alt - 28}px;background:#C9C6BE"></i>` + polos.map(x => `<i class="qd-bocab" style="left:${x - 7}px;top:3px"></i><i class="qd-bocab" style="left:${x - 7}px;top:${alt - 17}px"></i>` + parafuso(x, 5) + parafuso(x, alt - 15)).join('')) + caixa(cx, cy, zn, w - 2, 62, nariz, N, '<i class="qd-chanfro"></i>' + frente);
+    if (imp) o += nitida(w - 2, 62, `translate3d(${n1(cx - (w - 2) / 2)}px,${cy - 31}px,${ZTR + 60 + nariz + .25}px)`, imp);
     if (alav) o += `<div class="qd-g" style="transform:translate3d(${cx}px,${cy - 3}px,${ZTR + 60 + nariz}px)"><div class="qd-g qd-alav qd-a${alav[0]}">${caixa(0, 0, 7, alav[1], 11, 14, ALAV, '<i class="qd-risco"></i>', 'ftdeb')}</div></div>`;
     return o;
   }
+  /* a impressão de fábrica na frente do aparelho (5.9.7): a corrente nominal, a janela que mostra os contatos fechados
+     (vermelha) e as linhas miúdas de tensão e capacidade de interrupção. Não é rótulo de circuito: é o que vem impresso. */
+  const impresso = (w, grande, miudo = ['230/400V~', '6000'], janela = true) => `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(w)} 62"><text x="${n1(w / 2)}" y="10.2" text-anchor="middle" font-size="5.6" font-weight="800" fill="#33363B">${grande}</text>${janela ? `<rect x="${n1(w / 2 - 3.4)}" y="40.2" width="6.8" height="3.6" rx=".7" fill="#C8322B" stroke="#5E1612" stroke-width=".45"/><rect x="${n1(w / 2 - 3)}" y="40.6" width="6" height="1" rx=".4" fill="#fff" fill-opacity=".35"/>` : ''}${miudo.map((t, i) => `<text x="${n1(w / 2)}" y="${50.5 + 4.2 * i}" text-anchor="middle" font-size="2.9" font-weight="600" fill="#6B6E74">${t}</text>`).join('')}<rect x="${n1(w / 2 - 4.6)}" y="52.1" width="9.2" height="3.5" fill="none" stroke="#6B6E74" stroke-width=".35"/></svg>`;
   const FENDA = '<i class="qd-fenda"></i>';   // o rasgo por onde a alavanca corre
   // disjuntor geral, de 1 polo, na primeira posição; arma junto com o IDR
-  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD - 1.8, [(MOD - 1.8) / 2], luz(0) + FENDA, [0, 12]);
+  const geral = () => aparelho(IX0 + IXS[0], CY1, MOD - 1.8, [(MOD - 1.8) / 2], luz(0) + FENDA, [0, 12], { imp: impresso(MOD - 3.8, 'C63') });
   // IDR de 2 polos: dois módulos, alavanca larga e botão de teste
-  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2 - 1.8, [MOD / 2 - .9, MOD * 1.5 - .9], luz(0) + FENDA + '<i class="qd-tst"></i>', [0, 30]);
+  const idr = () => aparelho(IX0 + (IXS[1] + IXS[2]) / 2, CY1, MOD * 2 - 1.8, [MOD / 2 - .9, MOD * 1.5 - .9], luz(0) + FENDA + '<i class="qd-tst"></i>', [0, 30], { imp: impresso(MOD * 2 - 3.8, '40A', ['30mA', 'AC']) });
   // DPS monopolar: vermelho, com a faixa branca da frente e o visor de estado (verde: em serviço)
-  const dps = ix => aparelho(IX0 + ix, CY1, MOD - 1.8, [(MOD - 1.8) / 2], '<i class="qd-faixa"></i><i class="qd-visor"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC });
-  const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD - 1.8, [(MOD - 1.8) / 2], luz(k + 1) + FENDA, [k + 1, 12]);
+  const dps = ix => aparelho(IX0 + ix, CY1, MOD - 1.8, [(MOD - 1.8) / 2], '<i class="qd-faixa"></i><i class="qd-visor"></i>', null, { alt: 123, nariz: 41, C: DPSC, N: DPSC, imp: `<svg class="qd-imp" width="100%" height="100%" viewBox="0 0 ${n1(MOD - 3.8)} 62">${['275V~', '20kA', 'Up 1,5kV'].map((t, i) => `<text x="${n1((MOD - 3.8) / 2)}" y="${27 + 6 * i}" text-anchor="middle" font-size="${i < 2 ? 4.2 : 2.9}" font-weight="700" fill="#5A2A27">${t}</text>`).join('')}</svg>` });
+  const disjuntor = k => aparelho(IX0 + IXS[k], CY2, MOD - 1.8, [(MOD - 1.8) / 2], luz(k + 1) + FENDA, [k + 1, 12], { imp: impresso(MOD - 3.8, k < 2 ? 'C16' : 'C20') });
 
   /* ---------- fios, barramentos e eletrodutos ---------- */
   /* Os fios ocupam a profundidade da caixa (pedido do Bruno, 01/12/2026): entram e saem pelas bocas dos eletrodutos, que
@@ -112,7 +117,11 @@ const Quadro = (() => {
   /* terminal ilhós (pedido do Bruno, 01/12/2026, pelas fotos de quadros reais): a ponta do cabo leva uma luva de plástico,
      da cor da bitola, e um tubo de metal, que entra no furo do barramento ou no borne do aparelho; o parafuso aperta
      por cima. (x, y) é onde a capa do cabo acaba; "ang" 0 aponta o tubo para baixo, 180 para cima. */
-  const ilhos = (x, y, ang, w) => `<rect transform="translate(${n1(x)} ${n1(y)}) rotate(${ang})" x="${n1(-w / 2 - 0.9)}" y="-0.4" width="${n1(w + 1.8)}" height="4.6" rx="0.9" fill="${LUVA[w]}" stroke="#16171A" stroke-opacity=".4" stroke-width=".4"/>`;
+  // a luva do ilhós, com volume: contorno, cor, um fio de luz de um lado, sombra do outro e o colarinho onde a capa do cabo acaba
+  const ilhos = (x, y, ang, w) => { const L = n1(w + 1.8), t = (d, cor, lg, op = 1) => `<path d="${d}" fill="none" stroke="${cor}" stroke-opacity="${op}" stroke-width="${n1(lg)}"/>`;
+    return `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${ang})">${t('M0 -.6V4.4', '#16171A', L + .9, .6)}${t('M0 -.4V4.2', LUVA[w], L)}${t(`M${n1(-L * .22)} -.4V4.2`, '#fff', L * .2, .4)}${t(`M${n1(L * .3)} -.4V4.2`, '#000', L * .22, .2)}${t(`M${n1(-L / 2)} .1H${n1(L / 2)}`, '#000', .7, .4)}</g>`; };
+  // o anilho de identificação: a argola amarela que marca o condutor de cada circuito, perto do terminal
+  const anilho = (x, y, w) => `<rect x="${n1(x - w / 2 - .7)}" y="${n1(y)}" width="${n1(w + 1.4)}" height="2.3" rx=".5" fill="#F4C92E" stroke="#6E5600" stroke-width=".4"/><rect x="${n1(x - w / 2 - .2)}" y="${n1(y + .3)}" width="${n1(w * .3)}" height="1.7" fill="#fff" fill-opacity=".45"/>`;
   /* ---------- a fiação, em três dimensões ----------
      Decisões do Bruno de 01/12/2026: os principais em cima e os circuitos embaixo; entrada por baixo e saída por cima;
      geral e IDR com a entrada no borne de cima; nenhum cabo por trás dos aparelhos; as fases sobem pela esquerda, os
@@ -149,14 +158,14 @@ const Quadro = (() => {
      são redondas. */
   const borda = (d, cor, w) => `<path d="${d}" fill="none" stroke="${BORDA[cor]}" stroke-width="${n1(w + 1.1)}" stroke-linejoin="round" stroke-linecap="round"/>`;
   const miolo = (d, cor, w) => `<path d="${d}" fill="none" stroke="${cor}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="${n1(w * .22)}" stroke-linejoin="round" transform="translate(${n1(-w * .2)} ${n1(-w * .2)})"/>`;
-  const folhas = (W, H, vb, tf, d, cor, w, tras = -2.5) => [[borda, ` translateZ(${tras}px)`], [miolo, '']].map(([f, z]) => `<svg class="qd-f qd-svg qd-cabo" width="${W}" height="${H}" viewBox="${vb}" style="overflow:visible;transform-origin:0 0;transform:${tf}${z}">${f(d, cor, w)}</svg>`).join('');
-  // cada trecho de cabo num mesmo z é um desenho só dele, do tamanho dele
+  const folhas = (W, H, vb, x, y, z, gira, d, cor, w) => [[borda, z - 2.5], [miolo, z]].map(([f, zz]) => `<svg class="qd-f qd-svg qd-cabo" width="${W}" height="${H}" viewBox="${vb}" style="overflow:visible;transform-origin:0 0;transform:translate3d(${x}px,${y}px,${zz}px)${gira}">${f(d, cor, w)}</svg>`).join('');
+  // cada trecho de cabo num mesmo z é um desenho só dele, do tamanho dele. O raio da curva cresce com a bitola: cabo grosso não dobra fechado
   const trecho = (pts, z, cor, w) => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), m = w / 2 + 1, x0 = n1(Math.min(...xs) - m), y0 = n1(Math.min(...ys) - m), W = n1(Math.max(...xs) + m - x0), H = n1(Math.max(...ys) + m - y0);
-    return folhas(W, H, `${x0} ${y0} ${W} ${H}`, `translate3d(${n1(IX0 + x0)}px,${n1(IY0 + y0)}px,${z}px)`, canto(pts, Math.max(3, w * .9)), cor, w); };
-  /* o cabo que avança ou recua enquanto sobe ou desce: um trecho reto, inclinado, no plano dele. De frente parece um
-     pedaço de cabo como os outros, mais curto (pedido do Bruno, 01/12/2026: sem círculos nas mudanças de profundidade). */
-  const rampa = (P, Q, cor, w) => { const dy = Q[1] - P[1], dz = Q[2] - P[2], L = n1(Math.hypot(dy, dz)), m = n1(w / 2 + 1), ang = +(Math.atan2(dz, dy) * 180 / Math.PI).toFixed(2);
-    return folhas(2 * m, L, `0 0 ${2 * m} ${L}`, `translate3d(${n1(IX0 + P[0] - m)}px,${n1(IY0 + P[1])}px,${P[2]}px) rotateX(${ang}deg)`, `M${m} 0L${m} ${L}`, cor, w, dy < 0 ? 2.5 : -2.5); };
+    return folhas(W, H, `${x0} ${y0} ${W} ${H}`, n1(IX0 + x0), n1(IY0 + y0), z, '', canto(pts, Math.max(4, w * 1.5)), cor, w); };
+  /* o cabo que avança ou recua enquanto sobe ou desce: um trecho inclinado, no plano dele (sem círculos nas mudanças de
+     profundidade). Nos trechos longos dos cabos finos, uma barriga leve para o lado: a folga de um cabo de verdade. */
+  const rampa = (P, Q, cor, w) => { const dy = Q[1] - P[1], dz = Q[2] - P[2], L = n1(Math.hypot(dy, dz)), m = n1(w / 2 + 1), ang = +(Math.atan2(dz, dy) * 180 / Math.PI).toFixed(2), bar = L > 14 && w < 4 ? n1(m + 2.4) : m;
+    return folhas(2 * m, L, `0 0 ${2 * m} ${L}`, n1(IX0 + P[0] - m), n1(IY0 + P[1]), P[2], ` rotateX(${ang}deg)`, `M${m} 0Q${bar} ${n1(L / 2)} ${m} ${L}`, cor, w); };
   // a ponta do cabo escurece ao entrar na boca do eletroduto
   const some = (x, y, w) => `<path d="M${x} ${y}L${x} ${y < 100 ? y + 5 : y - 5}" fill="none" stroke="#16171A" stroke-opacity=".5" stroke-width="${n1(w + 1.1)}"/>`;
   let fica = 0;       // quanto o quadro está arrastado para o lado (-1 a 1)
@@ -212,10 +221,10 @@ const Quadro = (() => {
     poe(pontas, ZB, some(XFA, 370, W10)
       + ilhos(a, 34.6, 0, W10) + ilhos(b - 3.2, 34.6, 0, W10) + ilhos(b + 4.2, 34.6, 0, W4) + ilhos(c, 34.6, 0, W10) + ilhos(d, 31.4, 0, W4)
       + ilhos(a, 159.5, 180, W10) + ilhos(b, 159.5, 180, W10) + ilhos(c, 159.5, 180, W10) + ilhos(d, 162.7, 180, W4) + ilhos(b, 176, 0, W10)
-      + IXS.map(x => ilhos(x, 307, 180, W25)).join(''));
+      + IXS.map(x => ilhos(x, 307, 180, W25) + anilho(x, 308.4, W25)).join(''));
     poe(pontas, ZRM, some(TB.terra, 370, W10) + some(TB.pen, 370, W10));
     poe(pontas, ZBR, ilhos(TB.terra, YBT, 0, W10) + ilhos(TB.pen, YBT, 0, W10)
-      + TB.pe.map(x => ilhos(x, YBT, 0, W25)).join('') + TN.c.map(x => ilhos(x, YBT, 0, W25)).join('') + ilhos(TN.idr, YBT, 0, W10) + ilhos(TB.n, YBT, 0, W10) + ilhos(TB.dps, YBT, 0, W4));
+      + TB.pe.map(x => ilhos(x, YBT, 0, W25) + anilho(x, YBT - 3.6, W25)).join('') + TN.c.map(x => ilhos(x, YBT, 0, W25) + anilho(x, YBT - 3.6, W25)).join('') + ilhos(TN.idr, YBT, 0, W10) + ilhos(TB.n, YBT, 0, W10) + ilhos(TB.dps, YBT, 0, W4));
     return cabos.join('') + [...pontas].map(([z, t]) => plano(370, `translate3d(${IX0}px,${IY0}px,${z + .12}px)`, t)).join('');
   }
   /* barramento parafusado no corpo do quadro, como nos quadros de referência do Bruno (01/12/2026): a barra de latão
@@ -277,7 +286,9 @@ const Quadro = (() => {
     cabosDoModelo ??= fiacao(),
     geral(), idr(), dps(IXS[3]), ...[0, 1, 2, 3].map(disjuntor),
     // o pente de fase, por cima dos quatro disjuntores
-    caixa(IX0 + 70, IY0 + 181, ZTR + 38, MOD * 4 - 4, 9, 12, PENTE),
+    // o pente: o corpo isolante e um dente de cobre descendo para o borne de cada disjuntor
+    caixa(IX0 + 70, IY0 + 179.5, ZTR + 38, MOD * 4 - 4, 6, 12, PENTE),
+    ...IXS.map(x => caixa(IX0 + x, IY0 + 184.8, ZTR + 38, 7, 4.6, 3, COBRE)),
     // a moldura da caixa, rente à parede
     face(PL, 9, `translate3d(2px,-194px,${ZP}px)`, 'background:linear-gradient(#F8F7F2,#DFDDD5);border-radius:9px 9px 0 0;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #B7B4AB'),
     face(PL, 9, `translate3d(2px,185px,${ZP}px)`, 'background:linear-gradient(#F4F3EE,#D8D6CE);border-radius:0 0 9px 9px;box-shadow:inset 0 1px 0 #FDFCF8,inset 0 -1px 0 #AEACA4'),
@@ -343,6 +354,7 @@ const Quadro = (() => {
     const larguraDeReferencia = larga ? 568 : 390; // quadro aberto inteiro, com margem nas telas largas
     const k = Math.max(K_MIN, Math.min(W / larguraDeReferencia, alturaComMargem / CAIXA_H, K_MAX)), h = Math.max(livre, CAIXA_H * k);
     const folga = Math.max(0, Math.min(FOLGA_LARGA, (W / k - 390) / 2)), meio = 195 + folga;
+    raiz.style.setProperty('--qd-topo', `${topo}px`); // o botão de fechar fica logo abaixo da barra do app
     raiz.style.setProperty('--qd-f0', `${(folga / 1.6).toFixed(2)}px`); // com o quadro fechado, na entrada, ele fica no meio da tela
     raiz.style.height = `${Math.round(topo + h + pe)}px`;
     raiz.style.marginTop = `${-topo}px`;

@@ -966,7 +966,7 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   assert.equal(await tx('.qd-perigo'), 'PERIGORisco de choque elétrico Eletricista responsável · Carlos Pereira');
   // 5.6.1: a tampa interna só tem o menu; os aparelhos e os barramentos não têm rótulo; os eletrodutos não aparecem
   assert.match(await tx('.qd-lista'), /^Novo\s?Orçamento ou relatório/);
-  assert.equal(await p.evaluate(() => [...document.querySelectorAll('.qd-palco .qd-f:not(.qd-folha):not(.qd-perigo)')].map(e => e.textContent.trim()).join('')), '', 'nenhum rótulo nos aparelhos nem nos barramentos');
+  assert.equal(await p.evaluate(() => [...document.querySelectorAll('.qd-palco .qd-f:not(.qd-folha):not(.qd-perigo)')].map(e => e.textContent.trim()).join('')), 'C63230/400V~600040A30mAAC275V~20kAUp 1,5kVC16230/400V~6000C16230/400V~6000C20230/400V~6000C20230/400V~6000', 'nenhum rótulo de circuito nos aparelhos nem nos barramentos: só a impressão de fábrica (5.9.7)');
   assert.equal(await p.evaluate(() => document.querySelectorAll('.qd-parede svg, .qd-rasgo').length), 0, 'sem eletrodutos na parede');
   // 5.6.1: o Início não rola; o botão fecha e abre o quadro; fechado, o menu sai do alcance e a porta também abre
   assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('qd-trava'), getComputedStyle(document.body).overflowY, getComputedStyle(document.querySelector('.qd')).touchAction]), [true, 'hidden', 'none']);

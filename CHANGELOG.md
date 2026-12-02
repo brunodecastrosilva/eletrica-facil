@@ -3,6 +3,20 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.9.7 · 2026-12-01
+
+Sete pontos da avaliação do quadro, a pedido do Bruno.
+
+- Aparelhos: a impressão de fábrica na frente (corrente nominal, tensão e capacidade de interrupção; no diferencial,
+  40 A e 30 mA; no DPS, 275 V e 20 kA) e a janela vermelha dos contatos fechados. Não é rótulo de circuito.
+- Pente: corpo isolante com um dente de cobre descendo para o borne de cada disjuntor.
+- Terminais com volume: contorno, luz, sombra e o colarinho onde a capa do cabo acaba.
+- Emenda dos cabos inclinados: o contorno fica atrás no eixo da tela, e a linha fina que sobrava saiu.
+- Curvas mais abertas: o raio cresce com a bitola.
+- Anilhos amarelos de identificação nos condutores dos circuitos, junto dos terminais; nos trechos inclinados dos cabos
+  finos, uma barriga leve de folga.
+- O botão "Fechar quadro" saiu do canto do polegar: ficou menor, em cima, à direita, logo abaixo da barra do app.
+
 ## 5.9.6 · 2026-12-01
 
 Exame de perto do quadro do Início, a pedido do Bruno.
