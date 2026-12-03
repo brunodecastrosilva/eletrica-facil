@@ -153,6 +153,10 @@ pelo app em `aplicar`.
 
 ## Mudanças do kit
 
+- **0.9.2 · 02/12/2026** (fila do Kit, 12; feita no Conta Fácil 1.14.10, copiar para o Elétrica e o Estudo): a cópia
+  da janela que fecha mantém os estados que o desenho usa (`aria-pressed`, `aria-checked`, `aria-selected`,
+  `aria-expanded`, `aria-current`, `aria-invalid` e `aria-disabled`); antes ela mudava de cara no primeiro quadro da
+  saída (caixas marcadas vazias, segmento sem realce).
 - **0.9.1 · 27/11/2026** (Código 0.14.0): o Estudo Fácil, app pessoal do Bruno, tem `fechado: true` em `FAMILIA` e não
   aparece na lista da família dos outros apps (continua na lista pelos prefixos e pela chave da sincronização). O teste
   comum de acessibilidade abre os Ajustes pela tela Mais da navegação do Kit 0.7.0. A regra do Firestore e o teste das

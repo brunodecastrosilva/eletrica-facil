@@ -22,7 +22,7 @@ const GUIA = [
       await m.apontar('#qd-rel', 900); await m.apontar('#qd-orc', 900);
       await m.tocar('#qd-orc', { depois: 900 });
     } },
-  { t: 'Primeiro, o cliente', d: 'Nome, telefone e endereço do serviço. Saem no documento e deixam o orçamento valendo como manda a lei.',
+  { t: 'Primeiro, o cliente', d: 'Nome, telefone e endereço do serviço. Saem no documento e identificam o cliente.',
     acao: async m => {
       if (!$('#cl-nome')) { fecharJanela(true); ir('/', true); await m.espera(300); novoDocumento('orc'); await m.espera(900); }
       await m.digitar('#cl-nome', 'Mariana Souza'); await m.digitar('#cl-fone', '11988887777'); await m.digitar('#cl-end', 'Rua das Acácias, 120');

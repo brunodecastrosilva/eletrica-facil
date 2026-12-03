@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.11.2';
+const VERSAO = '5.12.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -56,6 +56,17 @@ const UNIDADES = [['un', 'Unidade'], ['ponto', 'Ponto'], ['m', 'Metro'], ['m²',
 const unTxt = (q, u) => ({ un: 'un.', ponto: q === 1 ? 'ponto' : 'pontos', m: 'm', 'm²': 'm²', h: 'h', ida: q === 1 ? 'ida' : 'idas', dia: q === 1 ? 'diária' : 'diárias', vb: q === 1 ? 'verba' : 'verbas', rolo: q === 1 ? 'rolo' : 'rolos', kit: q === 1 ? 'kit' : 'kits' }[u] || 'un.');
 const unNome = u => (UNIDADES.find(x => x[0] === u) || UNIDADES[0])[1].toLowerCase();
 const ACOES = [['instalacao', 'Instalação'], ['troca', 'Troca'], ['ponto', 'Ponto novo'], ['remocao', 'Remoção'], ['manutencao', 'Manutenção'], ['reparo', 'Reparo'], ['medicao', 'Medição'], ['inspecao', 'Inspeção'], ['montagem', 'Montagem'], ['passagem', 'Passagem']];
+// as ações que fazem sentido em cada categoria do banco; categoria criada por você mostra todas
+const ACOES_CAT = {
+  'c-tomadas': ['instalacao', 'troca', 'ponto', 'remocao', 'reparo'],
+  'c-iluminacao': ['instalacao', 'troca', 'ponto', 'remocao', 'reparo', 'manutencao'],
+  'c-quadro': ['instalacao', 'troca', 'montagem', 'remocao', 'manutencao', 'reparo', 'inspecao'],
+  'c-aparelhos': ['instalacao', 'troca', 'ponto', 'remocao', 'manutencao', 'reparo'],
+  'c-fiacao': ['passagem', 'instalacao', 'troca', 'remocao', 'reparo', 'inspecao'],
+  'c-portao': ['instalacao', 'troca', 'remocao', 'manutencao', 'reparo'],
+  'c-laudos': ['inspecao', 'medicao', 'manutencao', 'reparo'],
+};
+const acoesDe = (cat, atual = '') => ACOES.filter(([k]) => !ACOES_CAT[cat] || ACOES_CAT[cat].includes(k) || k === atual);
 const acaoNome = a => (ACOES.find(x => x[0] === a) || [, ''])[1];
 const maiuscula = s => s ? s[0].toLocaleUpperCase('pt-BR') + s.slice(1) : '';
 // "Troca" + "disjuntor geral" = "Troca de disjuntor geral"; sem ação, o nome é o objeto
@@ -208,7 +219,7 @@ function acertaDoc(d) {
     feito: num(d.feito) || null, obs: txt(d.obs),
     comodos: (Array.isArray(d.comodos) ? d.comodos : []).map(c => txt(c).slice(0, 40)).filter((c, i, a) => c && a.indexOf(c) === i).slice(0, 40),
     mats: (Array.isArray(d.mats) ? d.mats : []).filter(m => m && typeof m === 'object').map(acertaMat).slice(0, 500), quem: d.quem === 'cli' ? 'cli' : 'eu',
-    pagos: (Array.isArray(d.pagos) ? d.pagos : []).filter(p => p && num(p.v) > 0).map(p => ({ id: idOk(p.id) || uid(), v: Math.round(num(p.v)), em: num(p.em) || Date.now(), meio: MEIOS.includes(p.meio) ? p.meio : 'Pix' })),
+    pagos: (Array.isArray(d.pagos) ? d.pagos : []).filter(p => p && num(p.v) > 0).map(p => ({ id: idOk(p.id) || uid(), v: Math.round(num(p.v)), em: num(p.em) || Date.now(), meio: MEIOS.includes(p.meio) ? p.meio : 'Pix', ...(num(p.tot) > 0 ? { tot: Math.round(num(p.tot)) } : {}), ...(p.ent ? { ent: true } : {}) })),
     criado: num(d.criado) || Date.now(), mudou: num(d.mudou) || Date.now(), enviadoEm: num(d.enviadoEm) || null, aprovadoEm: num(d.aprovadoEm) || null, ...(d.exemplo ? { exemplo: true } : {}) };
 }
 // preço guardado antes da versão 5 não tem tempo: o de fábrica ganha o tempo típico de fábrica; o que a pessoa criou vira preço fixo
@@ -283,7 +294,12 @@ if (ajustes.tab < 7) {
 docs = (Array.isArray(docs) ? docs : []).map(acertaDoc);
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.10.2', itens: [
+const NOVIDADES = [{ versao: '5.12.0', itens: [
+  'Documento aprovado ou pago não muda mais sem aviso: o app pergunta antes, e o pago pede para reabrir.',
+  'Se o cliente pagou mais do que o novo total, o documento mostra quanto foi a mais.',
+  'Cada recibo tem o seu número (0001-1, 0001-2) e diz quanto falta ou que o valor está quitado.',
+  'Em Novo serviço, cada categoria mostra só as ações que fazem sentido para ela.',
+] }, { versao: '5.10.2', itens: [
   'Disjuntores, diferencial e DPS do quadro redesenhados pelas fotos dos fabricantes.',
 ] }, { versao: '5.10.1', itens: [
   'Aparelhos do quadro mais fiéis: bocas e marcas dos bornes, botão de teste, pente com tampas e um conector de alimentação.',
@@ -537,7 +553,8 @@ function conta(d) {
   const desc = d.descPct > 0 ? Math.round((sub - mat) * d.descPct / 100) : Math.min(Math.max(0, d.desc || 0), sub), total = sub - desc;
   const entrada = d.pag === 'entrada' ? Math.round(total * d.entradaPct / 100) : 0;
   const pago = soma((d.pagos || []).map(p => p.v));
-  return { mao, minimo, desl, mat, idas, sub, desc, total, entrada, resto: total - entrada, pago, falta: Math.max(0, total - pago) };
+  // amais: o que o cliente pagou além do total, quando o documento mudou depois do pagamento
+  return { mao, minimo, desl, mat, idas, sub, desc, total, entrada, resto: total - entrada, pago, falta: Math.max(0, total - pago), amais: Math.max(0, pago - total) };
 }
 const descTxt = d => d.descPct > 0 ? `${d.descNome || 'Desconto'} (${d.descPct}%)` : 'Desconto';
 // As linhas como o cliente vê: preço fechado por serviço, sem horas; o tempo só aparece no diagnóstico.
@@ -576,6 +593,14 @@ function mensagemLista(d) {
   return [`Olá${nome ? ', ' + nome : ''}!`, 'Segue a lista do material para comprar:', ...L.map(m => `• ${m.q} ${unTxt(m.q, m.un)} · ${m.nome}${m.comp ? ' (' + m.comp + ')' : ''}`), ...(assinatura().length ? ['', assinatura().join(' · ')] : [])].join('\n');
 }
 const getDoc = id => docs.find(d => d.id === id);
+// recibo: um número por pagamento (0001-1, 0001-2) e o que falta depois dele
+const reciboNum = (d, p) => d.exemplo ? numTxt(d) : `${numTxt(d)}-${Math.max(0, d.pagos.indexOf(p)) + 1}`;
+// o recibo fala do total de quando o pagamento entrou (p.tot), para não mudar se o documento mudar depois
+function reciboSituacao(d, p) {
+  const k = Math.max(0, d.pagos.indexOf(p)), ate = soma(d.pagos.slice(0, k + 1).map(x => x.v)), total = p.tot || conta(d).total, falta = Math.max(0, total - ate);
+  if (falta > 0) return `${p.ent ? 'Entrada' : `Pagamento ${k + 1}`} de ${BRL(total)}. Falta receber ${BRL(falta)}.`;
+  return k === 0 ? `Pagamento do valor total, ${BRL(total)}.` : `Pagamento ${k + 1}. Com ele, o valor de ${BRL(total)} está quitado.`;
+}
 const numTxt = d => d.exemplo ? 'Exemplo' : 'Nº ' + String(d.num || 0).padStart(4, '0');
 const nomeDoc = d => `${TIPO[d.tipo].nome} ${numTxt(d)}`;
 const tocarDoc = d => { d.mudou = Date.now(); salvarDocs(); };
@@ -600,11 +625,17 @@ function proximo(d) {
   const cortesia = d.linhas.length && conta(d).total === 0;
   if (cortesia && d.etapa === 'recebido') return { id: 'pdf', rotulo: 'Ver o PDF', frase: 'Cortesia concluída. Nada a receber.' };
   if (cortesia && ((d.tipo === 'orc' && d.etapa === 'aprovado') || (d.tipo === 'rel' && d.etapa === 'enviado'))) return { id: 'concluir', rotulo: 'Concluir', frase: 'Cortesia: nada a receber. Concluir fecha o documento quando o serviço estiver feito.' };
+  const c = conta(d);
+  if (d.etapa === 'recebido' && c.amais) return { id: 'recibo', rotulo: 'Enviar recibo', frase: `O cliente pagou ${BRL(c.amais)} a mais do que o total. O acerto fica entre vocês.` };
   if (d.etapa === 'recebido') return { id: 'recibo', rotulo: 'Enviar recibo', frase: 'Pago. O recibo está pronto para o cliente.' };
   if (!d.linhas.length) return { id: 'somar', rotulo: 'Somar serviço', frase: d.tipo === 'rel' ? 'Ainda sem o que foi feito.' : 'Ainda sem serviços.' };
   if (d.etapa === 'rascunho') return { id: 'enviar', rotulo: 'Enviar', frase: d.tipo === 'rel' ? 'A cobrança está pronta para o cliente.' : 'Pronto para o cliente.' };
   if (d.etapa === 'enviado' && d.tipo === 'orc') return { id: 'aprovou', rotulo: 'Aprovou', frase: 'Esperando a resposta do cliente.' };
-  return { id: 'receber', rotulo: 'Receber', frase: d.tipo === 'rel' ? 'Cobrança enviada. O pagamento entra em Receber.' : 'Aprovado. Depois do serviço, o pagamento entra em Receber.' };
+  if (d.tipo === 'rel') return { id: 'receber', rotulo: 'Receber', frase: 'Cobrança enviada. O pagamento entra em Receber.' };
+  // com entrada, ela é paga na aprovação: a frase não manda esperar o fim do serviço
+  if (d.pag === 'entrada' && c.pago < c.entrada) return { id: 'receber', rotulo: 'Receber', frase: `Aprovado. A entrada, de ${BRL(c.entrada - c.pago)}, já pode entrar em Receber.` };
+  if (d.pag === 'entrada') return { id: 'receber', rotulo: 'Receber', frase: 'Entrada recebida. Depois do serviço, o restante entra em Receber.' };
+  return { id: 'receber', rotulo: 'Receber', frase: 'Aprovado. Depois do serviço, o pagamento entra em Receber.' };
 }
 const paraReceber = d => (d.tipo === 'orc' && d.etapa === 'aprovado') || (d.tipo === 'rel' && d.etapa === 'enviado');
 function painel() {
@@ -616,7 +647,8 @@ function painel() {
     recebidoMes: soma(L.flatMap(d => d.pagos.filter(p => p.em >= ini.getTime()).map(p => p.v))) };
 }
 function novoDocumento(tipo, cliente) {
-  // o cliente é pedido ao criar o documento, sem Pular: a lei exige o cliente identificado (Código, Art. 64-D, § 2º).
+  // o cliente é pedido ao criar o documento, sem Pular (Regras do app, Art. 10, III): nome e endereço do serviço
+  // identificam o cliente no documento, e o telefone é por onde ele vai (WhatsApp). É escolha do app, não exigência da lei.
   // Os seus dados e a sua hora vêm depois, antes de somar o primeiro serviço (Art. 64-D, § 1º; janelaSomar)
   if (!clienteOk(cliente)) return janelaNovoCliente(tipo, c => novoDocumento(tipo, c));
   const d = acertaDoc({ id: uid(), tipo, num: 0, cliente, minIda: ajustes.minIda, validade: ajustes.validade, garAd: ajustes.garAd, pag: tipo === 'orc' ? ajustes.pag : (ajustes.pag === 'combinar' ? 'combinar' : 'vista'), entradaPct: ajustes.entradaPct, obs: ajustes.obs, feito: tipo === 'rel' ? Date.now() : null, criado: Date.now(), mudou: Date.now() });

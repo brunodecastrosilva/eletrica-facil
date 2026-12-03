@@ -597,10 +597,13 @@ test('Preços: começa vazia; Novo serviço pelo objeto e pela ação, pelo temp
   await p.click('.kf-dlg [data-salvar]'); await p.locator('.kf-dlg').waitFor({ state: 'detached' });
   const idDj = await p.evaluate(() => precos[0].id);
   assert.match(await p.locator(`#conteudo [data-preco="${idDj}"]`).innerText(), /Troca de disjuntor geral\s+30 min · por unidade\s+R\$\s60,00/);
-  // trocar a ação tira o nome montado e põe o novo; tocar de novo na ação a tira
+  // trocar a ação tira o nome montado e põe o novo; tocar de novo na ação a mantém; "Sem ação" a tira (5.12.0)
   await p.click('#conteudo [data-novo-preco]'); await p.click('.kf-dlg [data-it-cat="c-quadro"]'); await p.click('.kf-dlg [data-it-obj="DR"]');
   assert.equal(await p.inputValue('#it-n'), 'Instalação de DR'); await p.click('.kf-dlg [data-it-acao="troca"]'); assert.equal(await p.inputValue('#it-n'), 'Troca de DR');
-  await p.click('.kf-dlg [data-it-acao="troca"]'); assert.equal(await p.inputValue('#it-n'), 'DR'); await p.click('.kf-dlg [data-it-acao="instalacao"]');
+  await p.click('.kf-dlg [data-it-acao="troca"]'); assert.equal(await p.inputValue('#it-n'), 'Troca de DR');
+  await p.click('.kf-dlg [data-it-acao=""]'); assert.equal(await p.inputValue('#it-n'), 'DR');
+  assert.equal(await p.locator('.kf-dlg [data-it-acao="passagem"]').count(), 0); // ação que não cabe na categoria não aparece
+  await p.click('.kf-dlg [data-it-acao="instalacao"]');
   await rodas(p, 'it-t', 1, 15); assert.equal(await p.getAttribute('#it-t', 'aria-label'), 'Quanto tempo leva: 1h15');
   assert.match(await p.locator('#it-corpo [role="status"]').innerText(), /1h15 × R\$\s120,00 a hora = R\$\s150,00/);
   await p.click('.kf-dlg [data-salvar]'); await p.locator('.kf-dlg').waitFor({ state: 'detached' });

@@ -109,6 +109,21 @@ function acertaEtapa(d) {
   else if (d.etapa === cobra && c.total > 0 && c.falta === 0 && c.pago > 0) d.etapa = 'recebido';
 }
 const mudouDoc = d => { acertaEtapa(d); tocarDoc(d); };
+// Aprovado, o orçamento só muda por nova negociação (CDC, art. 40, § 2º); a cobrança enviada e o documento pago também
+// já estão com o cliente. Mexer neles pede um "sim" uma vez por etapa; o documento em rascunho, o enviado que o cliente
+// ainda não aprovou e o exemplo mudam direto.
+const liberados = new Set();
+function mexer(d, seguir) {
+  const chave = d.id + ':' + d.etapa, c = conta(d);
+  const comCliente = d.etapa === 'recebido' || (d.tipo === 'orc' && d.etapa === 'aprovado') || (d.tipo === 'rel' && d.etapa === 'enviado');
+  if (d.exemplo || !comCliente || liberados.has(chave)) return seguir();
+  const [titulo, texto] = d.etapa === 'recebido'
+    ? ['Documento pago', `O cliente já pagou ${BRL(c.pago)} e tem recibo. Mudar agora muda o valor do que ele pagou; se o total ficar menor, o app mostra quanto foi a mais.`]
+    : d.tipo === 'orc'
+      ? ['Orçamento aprovado', `O cliente aprovou ${BRL(c.total)}. Aprovado, o orçamento só muda com o que for combinado de novo com ele (CDC, art. 40, § 2º), e ele recebe o documento atualizado.`]
+      : ['Cobrança enviada', `O cliente já recebeu a cobrança de ${BRL(c.total)}. Mudar o valor pede um novo envio para ele.`];
+  confirmar(titulo, texto, 'Mudar mesmo assim', () => { liberados.add(chave); seguir(); }, { perigo: false });
+}
 // o eletricista vê o tempo e a condição em cada linha; o cliente, não (linhasCliente, em motor.js)
 const subLinha = l => l.tipo === 'diag' ? `${tempoTxt(l.min)} × ${BRL(l.pu)} a hora` : l.tipo === 'desl' ? `${l.q} ${unTxt(l.q, 'ida')} × ${BRL(l.pu)}${l.km ? ` · ${l.km} km` : ''}` : `${l.q} ${unTxt(l.q, l.un)} × ${BRL(l.pu)}${l.cond ? ` · ${NOME_COND[l.cond].toLowerCase()}` : ''}${l.comp ? ` · ${l.comp}` : ''}`;
 // Com cômodos, as linhas aparecem agrupadas: cada cômodo com o seu subtotal, depois Geral e Material.
@@ -187,13 +202,13 @@ const noCom = g => `n${artigo(g)} ${g}`;
 const condLinha = (d, c) => { const rel = d.tipo === 'rel';
   return [pagCurto(d), rel ? (d.feito ? `feito em ${dataCurta(d.feito)}` : 'falta o dia do serviço') : `válido até ${dataCurta(validoAte(d))}`,
     rel ? '' : d.inicio && d.dias ? `início ${dataCurta(d.inicio)}, ${plural(d.dias, 'dia', 'dias')}` : 'falta o prazo',
-    `garantia de ${garCurta(d)}`, c.desc ? `desconto de ${BRL(c.desc)}` : ''].filter(Boolean).join(' · '); };
+    `garantia de ${garCurta(d)}`].filter(Boolean).join(' · '); };
 const DISJUNTOR = '<svg class="dj" viewBox="0 0 34 48" aria-hidden="true" focusable="false"><rect class="dj-cx" x="2" y="2" width="30" height="44" rx="5"/><rect class="dj-al" x="11" y="23" width="12" height="18" rx="3"/></svg>';
 function painelDoc(d, c, px) {
   const E = ETAPAS[d.tipo], i = E.indexOf(d.etapa), falta = c.pago && c.falta, enviado = d.etapa !== 'rascunho';
   const partes = [['mao', 'Mão de obra', c.mao], ['desl', 'Deslocamento', c.desl], ['mat', 'Material', c.mat]];
   const leg = partes.filter(([k, , v]) => k !== 'desl' || v).map(([k, n, v]) => `<div class="m-${k}"><dt>${n}</dt><dd class="num">${k === 'mat' && !v ? 'não incluído' : BRL(v)}</dd></div>`).join('');
-  const extra = [c.desc ? `${esc(descTxt(d))}: − ${BRL(c.desc)}` : '', d.pag === 'entrada' && !c.pago ? `Entrada de ${d.entradaPct}%: ${BRL(c.entrada)} · na conclusão: ${BRL(c.resto)}` : '', c.pago ? `Já recebido: ${BRL(c.pago)}` : ''].filter(Boolean);
+  const extra = [c.desc ? `${esc(descTxt(d))}: − ${BRL(c.desc)}` : '', d.pag === 'entrada' && !c.pago ? `Entrada: ${BRL(c.entrada)} · na conclusão: ${BRL(c.resto)}` : '', c.pago ? `Já recebido: ${BRL(c.pago)}` : '', c.amais ? `<b>Pago a mais: ${BRL(c.amais)}</b>` : ''].filter(Boolean);
   const trilha = !enviado ? '' : d.etapa === 'recusado' ? `<p class="tr-recusa">${IC.recusa}<b>Recusado pelo cliente</b></p>`
     : `<ol class="tr-passos pnl-trilha" aria-label="Etapas do documento">${E.map((e, k) => `<li class="${k < i ? 'feito' : k === i ? 'atual' : ''}"${k === i ? ' aria-current="step"' : ''}><span>${NOME_ETAPA[e]}</span></li>`).join('')}</ol>`;
   return `<section class="pnl" id="pnl" aria-label="Resumo d${artigo(TIPO[d.tipo].nome)} ${TIPO[d.tipo].nome.toLowerCase()}">
@@ -260,15 +275,15 @@ TELAS.doc = {
       const t = e.target;
       if (t.closest('[data-voltar]')) return sairDoc();
       let b;
-      if ((b = t.closest('[data-somar-com]'))) return janelaSomar(d, b.dataset.somarCom);
-      if (t.closest('[data-somar]')) return janelaSomar(d);
-      if (t.closest('[data-levantar]')) return janelaComodo(d, nome => janelaSomar(d, nome));
+      if ((b = t.closest('[data-somar-com]'))) return mexer(d, () => janelaSomar(d, b.dataset.somarCom));
+      if (t.closest('[data-somar]')) return mexer(d, () => janelaSomar(d));
+      if (t.closest('[data-levantar]')) return mexer(d, () => janelaComodo(d, nome => janelaSomar(d, nome)));
       if (t.closest('[data-vista]')) { vistaLista = !vistaLista; return redesenhar(); }
-      if (t.closest('[data-cond]')) return janelaCondicoes(d);
+      if (t.closest('[data-cond]')) return mexer(d, () => janelaCondicoes(d));
       if (t.closest('[data-mats-com]')) return janelaMats(d);
-      if ((b = t.closest('[data-cmd]'))) return janelaCmd(d, b.dataset.cmd);
-      if ((b = t.closest('[data-linha]'))) return janelaLinha(d, d.linhas.find(l => l.id === b.dataset.linha));
-      if ((b = t.closest('[data-j]'))) return b.dataset.j === 'cliente' ? janelaCliente(d) : b.dataset.j === 'tempo' ? janelaTempo(d) : b.dataset.j === 'mats' ? janelaMats(d) : janelaCond(d, b.dataset.j);
+      if ((b = t.closest('[data-cmd]'))) return mexer(d, () => janelaCmd(d, b.dataset.cmd));
+      if ((b = t.closest('[data-linha]'))) return mexer(d, () => janelaLinha(d, d.linhas.find(l => l.id === b.dataset.linha)));
+      if ((b = t.closest('[data-j]'))) return b.dataset.j === 'tempo' ? janelaTempo(d) : b.dataset.j === 'mats' ? janelaMats(d) : mexer(d, () => b.dataset.j === 'cliente' ? janelaCliente(d) : janelaCond(d, b.dataset.j));
       if ((b = t.closest('[data-recibo]'))) return janelaRecibo(d, b.dataset.recibo);
       if (t.closest('[data-menu]')) return janelaMenu(d);
       if ((b = t.closest('[data-prox]'))) return avancar(d, b.dataset.prox);
@@ -399,7 +414,13 @@ function janelaCond(d, qual) {
   janela({ titulo: T[qual], corpo: `<div id="cd-corpo" class="pilha">${corpo()}</div>`, pe: comSalvar ? '<button type="button" class="kf-btn kf-pri" data-salvar>Salvar</button>' : '',
     aoFechar: () => redesenhar(),
     aoMontar: j => {
-      const refaz = () => { const cx = $('#cd-corpo', j); cx.innerHTML = corpo(); prepararCampos(cx); };
+      // redesenha o corpo e devolve o foco ao mesmo controle: sem isso ele caía no body e o Esc deixava de fechar a janela
+      const refaz = alvo => {
+        const a = alvo || document.activeElement; let sel = '';
+        if (a && j.contains(a)) { if (a.id) sel = '#' + CSS.escape(a.id); else { const at = [...a.attributes].find(x => x.name.startsWith('data-')); if (at) sel = `[${at.name}="${CSS.escape(at.value)}"]`; } }
+        const cx = $('#cd-corpo', j); cx.innerHTML = corpo(); prepararCampos(cx);
+        const f = sel && $(sel, cx); if (f) f.focus({ preventScroll: true }); else (j.closest('.kf-dlg') || j).focus?.({ preventScroll: true });
+      };
       j.addEventListener('click', e => {
         const t = e.target; let b;
         if ((b = t.closest('[data-pag]'))) d.pag = b.dataset.pag;
@@ -414,10 +435,10 @@ function janelaCond(d, qual) {
           else { const v = $('#cd-dp', j).value.trim(), n = v ? parseInt(v, 10) : 0; if (v && !(n >= 0 && n <= 100)) { KitFacil.apontar($('#cd-dp', j)); return aviso('A porcentagem vai de 0 a 100.'); } d.descNome = $('#cd-dn', j).value.trim(); d.descPct = n || 0; d.desc = 0; }
           mudouDoc(d); return fecharJanela();
         } else return;
-        mudouDoc(d); refaz();
+        mudouDoc(d); refaz(b);
       });
       j.addEventListener('change', e => { if (e.target.id === 'cd-f') { const v = deISO(e.target.value); if (v) { d.feito = v; tocarDoc(d); } } if (e.target.id === 'cd-i') { const v = deISO(e.target.value); if (v) { d.inicio = v; tocarDoc(d); refaz(); } } });
-      j.addEventListener('input', e => { if (e.target.id === 'cd-pzn') { d.dias = Math.max(0, Math.min(365, parseInt(e.target.value, 10) || 0)); tocarDoc(d); const st = $('[role="status"]', j); if (st) st.textContent = d.inicio && d.dias ? prazoTxt(d) : 'Escolha o início e quantos dias leva.'; } });
+      j.addEventListener('input', e => { if (e.target.id === 'cd-pzn') { d.dias = Math.max(0, Math.min(365, parseInt(e.target.value, 10) || 0)); tocarDoc(d); const st = $('[role="status"]', j); if (st) st.textContent = d.inicio && d.dias ? prazoTxt(d) : 'Faltam o início e quantos dias o serviço leva.'; } });
     } });
 }
 function janelaLinha(d, l, tipoNovo = '', com = '', depois = null) {
@@ -521,7 +542,7 @@ function janelaSomar(d, com0, aba0) {
   // para o cômodo vazio: repetir o último cômodo que já tem alguma coisa
   const fonte = () => com && vazio(com) ? [...d.comodos].reverse().find(c => c !== com && !vazio(c)) : '';
   // o que não se cobra por serviço fica junto: o diagnóstico, pelo tempo; o deslocamento, por ida; a diária, por dia
-  const maisMenos = (dado, n, rot, valor, sub) => `<div class="cx"><div class="so-lin${n ? ' tem' : ''}"><span class="so-tx"><b>${rot}</b><small>${sub}</small></span>
+  const maisMenos = (dado, n, rot, valor, sub) => `<div class="cx"><div class="so-lin so-ic${n ? ' tem' : ''}"><span class="lin-ic">${dado === 'ida' ? IC.visita : IC.dia}</span><span class="so-tx"><b>${rot}</b><small>${sub}</small></span>
         ${n ? `<button type="button" class="so-bt" data-${dado}="-1" aria-label="Tirar uma: ${rot}">${IC.menos}</button><b class="so-n num" aria-label="${n}">${n}</b>` : ''}
         <button type="button" class="so-bt mais" data-${dado}="1" aria-label="Somar uma: ${rot}">${IC.soma}</button></div></div>`;
   const porTempo = () => { const g = diag(), i = desl(), y = dia(); return `<h3 class="sec">Por tempo, por ida e por dia</h3>
@@ -530,7 +551,7 @@ function janelaSomar(d, com0, aba0) {
       ${maisMenos('ida', i ? i.q : 0, 'Deslocamento', 0, i ? `${i.q} ${unTxt(i.q, 'ida')} · ${BRL(totalLinha(i))}` : ajustes.deslModo === 'km' ? (ajustes.deslKm ? `${BRL(ajustes.deslKm)} por km` : 'Por km, valor a definir') : ajustes.deslIda ? `${BRL(ajustes.deslIda)} por ida` : 'Por ida, valor a definir')}
       ${maisMenos('dia', y ? y.q : 0, 'Diária', 0, y ? `${plural(y.q, 'diária', 'diárias')} · ${BRL(totalLinha(y))}` : ajustes.diaria ? `${BRL(ajustes.diaria)} por dia` : 'Por dia, valor a definir')}`; };
   const conta2 = () => { if (aba === 'mat') { const n = soma(d.mats.map(m => m.q)); return n ? `${plural(n, 'peça contada', 'peças contadas')}. A lista fica no documento.` : 'O material se conta como o serviço: um toque no + por peça.'; }
-    const c = conta(d), n = soma(d.linhas.map(l => l.q)); return d.linhas.length ? `${plural(n, 'item', 'itens')} no documento · <b class="num">${BRL(c.sub)}</b>` : servicos().length ? 'Toque no + para somar.' : 'Crie o seu primeiro serviço.'; };
+    const c = conta(d), n = soma(d.linhas.map(l => l.q)); return d.linhas.length ? `${plural(n, 'item', 'itens')} no documento · <b class="num">${BRL(c.sub)}</b>` : servicos().length ? 'Cada toque no + soma um.' : 'O seu primeiro serviço nasce em Novo serviço.'; };
   const topo = () => `${d.comodos.length ? `<div class="chips" role="group" aria-label="Cômodo">${d.comodos.map(c => `<button type="button" class="chip" data-com="${esc(c)}" aria-pressed="${c === com}">${esc(c)}</button>`).join('')}<button type="button" class="chip" data-com-novo>+ Cômodo</button></div>` : ''}
     ${segmento('Somar', 'aba', [['serv', 'Serviços'], ['mat', 'Materiais']], aba)}
     ${fonte() ? `<button type="button" class="kf-btn kf-sec" data-repetir>Repetir ${artigo(fonte())} ${esc(fonte())}</button>` : ''}`;
@@ -554,7 +575,7 @@ function janelaSomar(d, com0, aba0) {
   const sugestoes = q => {
     const P = q.split(/\s+/).filter(Boolean), meus = new Set(servicos().map(p => dobra(p.nome))), S = [];
     BANCO.filter(b => 'c-' + b[0] !== CAT_MATERIAL).forEach(b => objetosDe('c-' + b[0]).forEach(o => {
-      [o.acao, ...ACOES.map(a => a[0]).filter(a => a !== o.acao)].forEach((a, k) => { const n = nomeMontado(a, o.nome), dn = dobra(n); if (!meus.has(dn) && P.every(w => dn.includes(w))) S.push({ cat: 'c-' + b[0], acao: a, obj: o.nome, nome: n, k }); });
+      [o.acao, ...acoesDe('c-' + b[0]).map(a => a[0]).filter(a => a !== o.acao)].forEach((a, k) => { const n = nomeMontado(a, o.nome), dn = dobra(n); if (!meus.has(dn) && P.every(w => dn.includes(w))) S.push({ cat: 'c-' + b[0], acao: a, obj: o.nome, nome: n, k }); });
     }));
     return S.sort((x, y) => x.k - y.k).slice(0, 5);
   };
@@ -615,7 +636,7 @@ function janelaSomar(d, com0, aba0) {
         }
         if ((b = t.closest('[data-mt]'))) { const m = d.mats.find(x => x.id === b.dataset.mt); if (!m) return; const c0 = com; sai(); return janelaMat(d, m, () => janelaSomar(d, c0, 'mat')); }
         if (t.closest('[data-mnovo]')) { const nome = busca.trim(), c0 = com, q0 = quemC; sai(); return janelaMatNovo(nome, M => { d.mats.push(acertaMat({ pid: M.p ? M.p.id : '', nome: M.nome, un: M.un, q: 1, pu: M.p ? M.p.preco : 0, quem: q0, com: d.comodos.length ? c0 : '' })); if (M.p) usar(M.p.id); mudouDoc(d); janelaSomar(d, c0, 'mat'); }); }
-        if (t.closest('[data-novo-serv]')) return criar({ nome: busca.trim() });
+        if (t.closest('[data-novo-serv]')) return criar({ nome: busca.trim(), soServico: aba === 'serv' });
         if ((b = t.closest('[data-sug]'))) { const [cat, acao, obj] = b.dataset.sug.split('|'); return criar({ cat, acao, obj }); }
         if (t.closest('[data-avulsa]')) { const c0 = com; sai(); return janelaLinha(d, null, '', d.comodos.length ? c0 : ''); }
         // o diagnóstico entra com o último tempo usado (ou 30 min); o tempo muda nas rodas, ao lado
@@ -663,7 +684,7 @@ function janelaDiaria(depois) {
 // Os seus dados que saem na proposta. Pedidos na abertura (com Pular) e, para quem pulou, antes do primeiro serviço.
 const CAMPOS_ELE = [['nome', 'Seu nome', 'Ex.: Carlos Pereira', 'autocapitalize="words" autocomplete="name"'], ['fone', 'WhatsApp', '(11) 90000-0000', 'inputmode="tel" autocomplete="tel"'],
   ['empresa', 'Nome da empresa', 'Ex.: Pereira Elétrica', 'autocapitalize="words"'], ['cidade', 'Cidade', 'Ex.: São Paulo', 'autocapitalize="words"'], ['doc', 'CPF ou CNPJ', 'Sai no recibo', 'inputmode="numeric"'],
-  ['registro', 'Registro profissional', 'CREA, CFT ou NR-10', ''], ['email', 'E-mail', 'Ex.: voce@email.com', 'autocapitalize="off" inputmode="email" autocomplete="email"']];
+  ['registro', 'Registro profissional', 'Ex.: CREA ou CFT', ''], ['email', 'E-mail', 'Ex.: voce@email.com', 'autocapitalize="off" inputmode="email" autocomplete="email"']];
 const camposEletricista = (o, pre = 'el') => CAMPOS_ELE.map(([k, rot, dica, attrs], i) => `${i === 2 ? '<p class="kf-ajuda el-mais">Também saem na proposta e no recibo:</p>' : ''}${campo(`${pre}-${k}`, rot, `<input id="${pre}-${k}" class="kf-entrada" data-el="${k}" type="text" value="${esc(k === 'fone' ? fone(o[k]) : k === 'doc' ? cpfCnpj(o[k]) : o[k] || '')}" placeholder="${esc(dica)}" maxlength="80" ${attrs}>`)}`).join('');
 // lê os campos; devolve o que falta do obrigatório (nome e WhatsApp)
 function lerEletricista(raiz, o) {
@@ -772,7 +793,7 @@ function janelaMats(d) {
         if ((b = t.closest('[data-pc]'))) { porCom = b.dataset.pc === '1'; return refaz(`[data-pc="${b.dataset.pc}"]`); }
         if ((b = t.closest('[data-ok]'))) { const ids = b.dataset.ok.split(' '), M = d.mats.filter(m => ids.includes(m.id)), v = !M.every(m => m.ok); M.forEach(m => { m.ok = v; }); tocarDoc(d); return refaz(`[data-ok="${CSS.escape(b.dataset.ok)}"]`); }
         if (t.closest('[data-por]')) {
-          const pronto = () => { porNoOrcamento(d); mudouDoc(d); redesenhar(); aviso('Material no orçamento.'); };
+          const pronto = () => mexer(d, () => { porNoOrcamento(d); mudouDoc(d); redesenhar(); aviso('Material no orçamento.'); });
           const faltam = listaMats(d).filter(m => m.quem === 'eu' && !precoMat(m)).filter((m, i, a) => a.findIndex(y => dobra(y.nome) === dobra(m.nome)) === i);
           if (faltam.length) { fecharJanela(true); return janelaPrecoMats(d, faltam, pronto); }
           fecharJanela(); return pronto();
@@ -835,7 +856,7 @@ function janelaReceber(d) {
         const v = valor(), falta = conta(d).falta;
         if (!v) { KitFacil.apontar($('#rc-v', j)); return aviso('Escreva o valor recebido.'); }
         if (v > falta) { KitFacil.apontar($('#rc-v', j)); return aviso(`O valor passa do que falta receber, ${BRL(falta)}.`); }
-        const p = { id: uid(), v, em: Date.now(), meio }, antes = d.etapa;
+        const c1 = conta(d), p = { id: uid(), v, em: Date.now(), meio, tot: c1.total, ...(cobrarAgora(d, c1).que === 'a entrada' && v === c1.entrada - c1.pago ? { ent: true } : {}) }, antes = d.etapa;
         d.pagos.push(p); mudouDoc(d); fecharJanela(true); redesenhar(); vibrar();
         aviso(d.etapa === 'recebido' ? `Recebido: ${BRL(v)}. Documento quitado.` : `Recebido: ${BRL(v)}. Falta ${BRL(conta(d).falta)}.`, { label: 'Desfazer', run: () => { d.pagos = d.pagos.filter(x => x !== p); d.etapa = antes; mudouDoc(d); redesenhar(); } });
       });
@@ -854,7 +875,7 @@ function janelaRecibo(d, id) {
     aoMontar: j => j.addEventListener('click', async e => {
       const t = e.target; let b;
       if ((b = t.closest('[data-pg]'))) { p = d.pagos.find(x => x.id === b.dataset.pg) || p; $('#rb-corpo', j).innerHTML = corpo(); $(`[data-pg="${p.id}"]`, j)?.focus({ preventScroll: true }); }
-      else if ((b = t.closest('[data-pdf]'))) { if (await gerarPDF(b, () => montarRecibo(d, p), nomeArquivo('Recibo', d))) fecharJanela(); }
+      else if ((b = t.closest('[data-pdf]'))) { if (await gerarPDF(b, () => montarRecibo(d, p), nomeArquivo('Recibo', d, d.exemplo ? '' : '-' + (d.pagos.indexOf(p) + 1)))) fecharJanela(); }
       else if (t.closest('[data-whats]')) { window.open(linkWhats(d.cliente.fone, mensagemRecibo(d, p)), '_blank', 'noopener'); fecharJanela(); }
     }) });
 }
@@ -956,7 +977,7 @@ const OBJ_VISTOS = 8;
    Criado dentro do orçamento, o item fica salvo nos seus Preços e já entra no documento (o.aoSalvar). */
 function janelaItem(p, o = {}) {
   if (!ajustes.hora && !semSalvar) return janelaHora(() => janelaItem(p, o), 'Antes do primeiro preço');
-  const novo = !p, C0 = catsEscolha();
+  const novo = !p, C0 = catsEscolha().filter(c => !(o.soServico && c.id === CAT_MATERIAL));
   const x = p ? { ...p, modo: p.fixo ? 'reais' : 'tempo' } : { cat: C0.some(c => c.id === o.cat) ? o.cat : C0[0].id, acao: o.acao ?? '', obj: o.obj || '', nome: '', un: 'un', min: 0, fixo: false, preco: 0, reais: [], modo: 'tempo' };
   const mat = () => x.cat === CAT_MATERIAL;
   // escolhido pela busca ou pelo banco: categoria, objeto e ação já vêm prontos e ficam numa linha, com Mudar;
@@ -976,7 +997,7 @@ function janelaItem(p, o = {}) {
   const corpo = () => `${resumo ? `<div class="it-resumo lin"><span class="lin-tx"><b>${esc(x.nome || maiuscula(x.obj))}</b><small>${esc((C0.find(c => c.id === x.cat) || {}).nome || '')}</small></span><button type="button" class="kf-btn kf-sec kf-p" data-it-mudar>Mudar</button></div>` : `<div class="kf-campo"><span class="kf-rotulo" id="it-cl">Categoria</span><div class="chips" role="group" aria-labelledby="it-cl">${C0.map(c => `<button type="button" class="chip" data-it-cat="${esc(c.id)}" aria-pressed="${c.id === x.cat}">${esc(c.nome)}</button>`).join('')}</div></div>
       <div class="kf-campo"><span class="kf-rotulo" id="it-ol">${mat() ? 'Material' : 'Objeto'}</span><div class="escolhas" role="group" aria-labelledby="it-ol">${objsVistos().map(b => KitFacil.ui.escolha({ rotulo: b.nome, on: !outro && b.nome === x.obj, attrs: `data-it-obj="${esc(b.nome)}"` })).join('')}${objs().length > OBJ_VISTOS && !todos ? KitFacil.ui.escolha({ rotulo: `Ver todos (${objs().length})`, on: false, attrs: 'data-it-todos' }) : ''}${KitFacil.ui.escolha({ rotulo: mat() ? 'Outro material' : 'Outro objeto', on: outro, attrs: 'data-it-outro' })}</div></div>
       ${outro ? campo('it-on', mat() ? 'Nome do material' : 'Nome do objeto', entrada('it-on', x.obj, `placeholder="${mat() ? 'Ex.: Cabo flexível 16 mm²' : 'Ex.: tomada de sobrepor dupla'}" maxlength="60"`)) : ''}
-      ${mat() ? '' : `<div class="kf-campo"><span class="kf-rotulo" id="it-al">Ação</span><div class="escolhas" role="group" aria-labelledby="it-al">${ACOES.map(([k, n]) => KitFacil.ui.escolha({ rotulo: n, on: k === x.acao, attrs: `data-it-acao="${k}"` })).join('')}</div></div>`}
+      ${mat() ? '' : `<div class="kf-campo"><span class="kf-rotulo" id="it-al">Ação</span><div class="escolhas" role="group" aria-labelledby="it-al">${[...acoesDe(x.cat, x.acao), ['', 'Sem ação']].map(([k, n]) => KitFacil.ui.escolha({ rotulo: n, on: k === x.acao, attrs: `data-it-acao="${k}"` })).join('')}</div></div>`}
       ${campo('it-n', mat() ? 'Nome do material' : 'Nome do serviço', entrada('it-n', x.nome, 'placeholder="Ex.: Troca de tomada 10 A" maxlength="80"'), mat() ? '' : 'Se monta com o objeto e a ação. Pode mudar.')}`}
       ${resumo ? `<input id="it-n" type="hidden" value="${esc(x.nome)}">` : ''}
       ${campo('it-u', mat() ? 'Vendido por' : 'Cobrado por', `<select id="it-u" class="kf-entrada">${UNIDADES.filter(u => !['ida', 'h'].includes(u[0])).map(([k, n]) => `<option value="${k}"${k === x.un ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}
@@ -1004,7 +1025,7 @@ function janelaItem(p, o = {}) {
       requestAnimationFrame(mostraCat);
       j.addEventListener('click', e => {
         const t = e.target; let b;
-        if ((b = t.closest('[data-it-cat]'))) { guarda(); if (b.dataset.itCat === x.cat) return; x.cat = b.dataset.itCat; x.obj = ''; outro = false; todos = false; if (!mexeuNome) x.nome = ''; if (mat()) x.modo = 'reais'; if (!mexeuAcao) x.acao = ''; return refaz(`[data-it-cat="${CSS.escape(x.cat)}"]`); }
+        if ((b = t.closest('[data-it-cat]'))) { guarda(); if (b.dataset.itCat === x.cat) return; x.cat = b.dataset.itCat; x.obj = ''; outro = false; todos = false; if (!mexeuNome) x.nome = ''; if (mat()) x.modo = 'reais'; if (!mexeuAcao || !acoesDe(x.cat).some(a => a[0] === x.acao)) x.acao = ''; return refaz(`[data-it-cat="${CSS.escape(x.cat)}"]`); }
         if ((b = t.closest('[data-it-obj]'))) {
           guarda(); outro = false; x.obj = b.dataset.itObj; const ob = objs().find(y => y.nome === x.obj);
           if (ob) { if (!mexeuAcao && !mat()) x.acao = ob.acao; x.un = !mat() && x.acao === 'ponto' && ob.un !== 'm' ? 'ponto' : ob.un; }
@@ -1012,7 +1033,7 @@ function janelaItem(p, o = {}) {
         }
         if (t.closest('[data-it-mudar]')) { guarda(); resumo = false; return refaz('[data-it-cat][aria-pressed="true"]'); }
         if (t.closest('[data-it-outro]')) { guarda(); outro = true; x.obj = ''; montar(); refaz(); return $('#it-on', j)?.focus(); }
-        if ((b = t.closest('[data-it-acao]'))) { guarda(); const a = b.dataset.itAcao; x.acao = x.acao === a ? '' : a; mexeuAcao = true; if (x.acao === 'ponto' && x.un === 'un') x.un = 'ponto'; else if (x.acao !== 'ponto' && x.un === 'ponto') x.un = 'un'; montar(); return refaz(`[data-it-acao="${a}"]`); }
+        if ((b = t.closest('[data-it-acao]'))) { guarda(); const a = b.dataset.itAcao; x.acao = a; mexeuAcao = true; if (x.acao === 'ponto' && x.un === 'un') x.un = 'ponto'; else if (x.acao !== 'ponto' && x.un === 'ponto') x.un = 'un'; montar(); return refaz(`[data-it-acao="${a}"]`); }
         if ((b = t.closest('[data-it-modo]'))) { guarda(); const v = precoDe(x); x.modo = b.dataset.itModo; if (x.modo === 'reais' && !x.preco && x.min) x.preco = v; if (x.modo === 'tempo' && !mexeuTempo && x.preco) x.min = arred(x.preco); return refaz(`[data-it-modo="${x.modo}"]`); }
         if (t.closest('[data-it-todos]')) { guarda(); todos = true; return refaz(`[data-it-obj="${CSS.escape(objs()[OBJ_VISTOS].nome)}"]`); }
         if (t.closest('[data-usar]')) { guarda(); x.min = media; mexeuTempo = true; return refaz('#it-t'); }

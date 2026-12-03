@@ -3,6 +3,30 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.12.0 · 2026-12-03
+
+Correções do review de 03/12/2026 (pedido do Bruno).
+
+- **Documento com o cliente não muda sem aviso.** Mexer num orçamento aprovado, numa cobrança enviada ou num documento
+  pago pede um "sim" antes, uma vez por etapa, com o motivo: aprovado, o orçamento só muda com o que for combinado de
+  novo com o cliente (CDC, art. 40, § 2º). Antes dava para tirar serviços de um documento pago sem nenhum aviso.
+- **Pago a mais.** Se o total fica menor do que o que o cliente já pagou, o resumo mostra "Pago a mais" e a frase do
+  documento diz quanto. Antes continuava "Pago" com o valor recebido acima do total.
+- **A frase da entrada.** Com entrada na aprovação, o orçamento aprovado diz que a entrada já pode entrar em Receber;
+  antes dizia "depois do serviço". Paga a entrada, a frase fala do restante.
+- **Recibos.** Cada pagamento tem o seu número (Recibo Nº 0001-1, 0001-2) e o seu arquivo, e o recibo diz se é a
+  entrada, quanto falta ou que o valor está quitado; a mensagem de WhatsApp também.
+- **Foco nas janelas de condição.** Depois de tocar num botão (pagamento, validade, prazo, garantia, desconto), o foco
+  volta ao mesmo botão. Antes ele ia para o fim da página e o Esc parava de fechar a janela.
+- **Novo serviço.** Cada categoria mostra só as ações que fazem sentido para ela (nada de "Passagem de tomada"); a busca
+  sugere do mesmo jeito. Tocar de novo na ação marcada não a desmarca mais: "Sem ação" é um botão próprio. Aberto em
+  Somar serviço, o Novo serviço não oferece mais a categoria Materiais, que tem a sua aba.
+- **Resumo do documento** sem repetir o desconto e a entrada na linha das condições.
+- Deslocamento e Diária ganharam ícone em Somar serviço, como o Diagnóstico.
+- Textos: "Registro profissional" sugere CREA ou CFT (NR-10 é curso, não registro); textos que davam ordem foram
+  reescritos; o guia não promete mais "dois minutos"; o passo do cliente não diz mais que a lei exige o telefone.
+- Kit Fácil 0.9.2 (do Conta Fácil): a cópia da janela que fecha mantém o segmento e as caixas marcadas.
+
 ## 5.11.2 · 2026-12-03
 
 - O arrasto para os lados foi refeito (o Bruno gravou a tela: o movimento estava estranho e não dava para ver o quadro

@@ -217,7 +217,7 @@ async function montarPDF(d) {
 async function montarRecibo(d, p) {
   const JsPDF = await carregarPDF();
   const K = pdfKit(JsPDF), { doc, M, CW, txt, quebra, rotulo } = K, s = ajustes;
-  let y = pdfCabecalho(K, 'RECIBO', numTxt(d), [dataBR(p.em)]);
+  let y = pdfCabecalho(K, 'RECIBO', reciboNum(d, p), [dataBR(p.em)]);
   doc.setFillColor(...PC.volt); doc.roundedRect(M + CW - 70, y, 70, 17, 1.8, 1.8, 'F');
   rotulo('Valor', M + CW - 66, y + 5.5);
   txt(BRL(p.v), M + CW - 4, y + 13, { tam: 16, forte: true, lado: 'right' });
@@ -225,21 +225,22 @@ async function montarRecibo(d, p) {
   const corpo = `Recebi de ${d.cliente.nome || 'cliente'}${d.cliente.doc ? ', ' + cpfCnpj(d.cliente.doc) + ',' : ''} a importância de ${BRL(p.v)}, ${extenso(p.v)}, referente a ${(d.titulo || 'serviços elétricos').trim()} (${nomeDoc(d).toLowerCase()}).`;
   quebra(corpo, CW, 12).forEach(t => { txt(t, M, y, { tam: 12 }); y += 6.6; });
   y += 3;
-  txt(`Forma de pagamento: ${p.meio}.`, M, y, { tam: 12 }); y += 14;
+  txt(`Forma de pagamento: ${p.meio}.`, M, y, { tam: 12 }); y += 6.6;
+  quebra(reciboSituacao(d, p), CW, 12).forEach(t => { txt(t, M, y, { tam: 12 }); y += 6.6; }); y += 7.4;
   txt(`${s.cidade ? s.cidade + ', ' : ''}${dataLonga(p.em)}.`, M, y, { tam: 12 }); y += 32;
   const cx = M + CW / 2;
   doc.setDrawColor(...PC.tinta); doc.setLineWidth(0.3); doc.line(cx - 48, y, cx + 48, y);
   txt(s.nome || s.empresa || 'Assinatura', cx, y + 5.5, { tam: 10.5, forte: true, lado: 'center' });
   const sub = [s.empresa && s.nome ? s.empresa : '', s.doc ? cpfCnpj(s.doc) : ''].filter(Boolean).join(' · ');
   if (sub) txt(sub, cx, y + 10.5, { tam: 9, cor: PC.apoio, lado: 'center' });
-  pdfRodape(K, `Recibo ${numTxt(d)}${d.cliente.nome ? ' · ' + d.cliente.nome : ''}`);
+  pdfRodape(K, `Recibo ${reciboNum(d, p)}${d.cliente.nome ? ' · ' + d.cliente.nome : ''}`);
   return doc.output('blob');
 }
 
 /* ================= salvar e compartilhar arquivos ================= */
 let arquivoPendente = null;
 const slug = s => dobra(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const nomeArquivo = (tipo, d) => `${tipo}-${d.exemplo ? 'exemplo' : String(d.num || 0).padStart(4, '0')}${d.cliente.nome ? '-' + slug(d.cliente.nome) : ''}.pdf`;
+const nomeArquivo = (tipo, d, suf = '') => `${tipo}-${d.exemplo ? 'exemplo' : String(d.num || 0).padStart(4, '0')}${suf}${d.cliente.nome ? '-' + slug(d.cliente.nome) : ''}.pdf`;
 async function entregarArquivo(nome, blob) {
   const arquivo = new File([blob], nome, { type: blob.type || 'application/octet-stream' });
   if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
@@ -291,7 +292,7 @@ function mensagem(d) {
 }
 function mensagemRecibo(d, p) {
   const nome = primeiroNome(d.cliente.nome), a = assinatura();
-  return [`Olá${nome ? ', ' + nome : ''}!`, `Recebi ${BRL(p.v)} (${p.meio.toLowerCase()}) em ${dataBR(p.em)}, referente a ${(d.titulo || 'serviços elétricos').trim()}. Obrigado!`, ...(a.length ? ['', a.join(' · ')] : [])].join('\n');
+  return [`Olá${nome ? ', ' + nome : ''}!`, `Recebi ${BRL(p.v)} (${p.meio.toLowerCase()}) em ${dataBR(p.em)}, referente a ${(d.titulo || 'serviços elétricos').trim()}. Obrigado!`, reciboSituacao(d, p), `Recibo ${reciboNum(d, p)}.`, ...(a.length ? ['', a.join(' · ')] : [])].join('\n');
 }
 
 /* ================= cópia de segurança no formato comum da família ================= */

@@ -17,7 +17,7 @@
    - componentes comuns de tela (Kit 2.10): guias, faixa de aviso, cartão e as medidas de botão, cartão e segmento */
 (function (global) {
   'use strict';
-  const VERSAO = '0.9.1';
+  const VERSAO = '0.9.2';
 
   /* ================= família de apps (mesmo endereço no GitHub Pages) ================= */
   const FAMILIA = [
@@ -2063,10 +2063,15 @@
      data-kf-hora e data-kf-nativa). Sem elas, a lista de escolha, a data e a hora tomavam o campo da cópia por um campo
      novo e montavam outra lista; a cópia ganhava uma linha e a janela pulava para cima ao fechar. */
   const MARCAS_FANTASMA = new Set(['data-kf-esc', 'data-kf-data', 'data-kf-hora', 'data-kf-nativa']);
+  /* Kit 0.9.2 (fila do Kit, 12; auditoria CF-1 do Conta Fácil): ficam também os estados que o desenho usa (marcado,
+     escolhido, aberto, atual, inválido). Sem eles, a cópia mudava de cara no primeiro quadro da saída: no Conta, ao
+     lançar um item, as caixas marcadas ficavam vazias e o segmento escolhido perdia o realce. A cópia está dentro de
+     #kf-saidas (aria-hidden) e inert: os estados não chegam ao leitor de tela. */
+  const ESTADOS_FANTASMA = new Set(['aria-pressed', 'aria-checked', 'aria-selected', 'aria-expanded', 'aria-current', 'aria-invalid', 'aria-disabled']);
   function fantasma(el, trocaClasse = {}) {
     const f = el.cloneNode(true);
     [f, ...f.querySelectorAll('*')].forEach(n => {
-      [...n.attributes].forEach(a => { if (MARCAS_FANTASMA.has(a.name)) return; if (a.name === 'id' || a.name === 'for' || a.name === 'role' || a.name === 'name' || a.name.startsWith('data-') || a.name.startsWith('aria-')) n.removeAttribute(a.name); });
+      [...n.attributes].forEach(a => { if (MARCAS_FANTASMA.has(a.name) || ESTADOS_FANTASMA.has(a.name)) return; if (a.name === 'id' || a.name === 'for' || a.name === 'role' || a.name === 'name' || a.name.startsWith('data-') || a.name.startsWith('aria-')) n.removeAttribute(a.name); });
       Object.entries(trocaClasse).forEach(([de, para]) => { if (n.classList.contains(de)) { n.classList.remove(de); n.classList.add(para); } });
     });
     f.setAttribute('inert', ''); f.style.pointerEvents = 'none';

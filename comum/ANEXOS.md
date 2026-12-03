@@ -1,6 +1,6 @@
 # Anexos do Código do Projeto Fácil
 
-Versão **0.15.1 (rascunho)** · 01/12/2026 · Kit Fácil **0.9.1** (com as peças do Conta Fácil)
+Versão **0.15.1 (rascunho)** · 01/12/2026 · Kit Fácil **0.9.2** (com as peças do Conta Fácil)
 
 Detalhes técnicos do Código do Projeto Fácil (arquivo à parte). Os anexos mudam sem alterar os artigos, desde que não
 os contrariem (Código, Art. 2º, II); se contrariarem, vale o artigo.

@@ -2,7 +2,7 @@
 
 Orçamento de serviços de elétrica, do pedido ao recibo, direto no celular, no tablet ou no computador.
 
-Versão **5.11.2** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
+Versão **5.12.0** · Kit Fácil 0.9.2 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
 [Código do Projeto Fácil](comum/CODIGO.md). Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só,
@@ -15,7 +15,7 @@ os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
   serviço: para cobrar o que já foi feito.
 - **Um caminho só, com o próximo passo no pé da tela.** Orçamento: Rascunho → Enviado → Aprovado → Recebido (a trilha aparece no painel depois de enviar).
   Relatório: Rascunho → Enviado → Recebido. O botão do pé muda sozinho: Somar serviço, Enviar, Aprovou, Receber e
-  Enviar recibo. Os três pontinhos guardam o resto: ver o PDF, duplicar, voltar uma etapa, o cliente recusou e excluir.
+  Enviar recibo. Depois de aprovado, enviado (relatório) ou pago, mexer no documento pede um "sim" antes (5.12.0). Os três pontinhos guardam o resto: ver o PDF, duplicar, voltar uma etapa, o cliente recusou e excluir.
 - **Somar serviço.** Os seus serviços, agrupados por categoria, com o filtro pela ação e a busca. Cada toque no + soma
   um; o − tira um. Os mais usados sobem para o alto. O que você ainda não tem nasce em **Novo serviço** (objeto, ação e
   preço) e fica salvo nos seus Preços; a busca também sugere do banco do app. O que é só daquele documento entra como
@@ -54,8 +54,8 @@ deslocamento, adicionais, impostos, cartão com taxa, ambientes, composição de
 Desenho escolhido pelo Bruno no concurso da tela inicial (30/11/2026; a prancha fica no Integrador). A tela inicial é um
 menu de entrada, como o menu principal de um jogo: não é painel, não tem contas nem lista.
 
-- **A cena.** Um quadro de distribuição embutido na parede, em 3D feito só com CSS (`quadro.js` e `quadro.css`, sem
-  imagem de fundo nem biblioteca): disjuntor geral, interruptor diferencial (IDR), um DPS e quatro disjuntores, em duas
+- **A cena.** Um quadro de distribuição embutido na parede, em 3D (desde a 5.11.0, o miolo é desenhado em WebGL com three.js, a partir de `quadro.js`; a parede, a moldura, a porta e o menu continuam em CSS; sem WebGL, tudo sai em CSS, como na 5.10.18; o desenho é o mesmo nos dois):
+  disjuntor geral, interruptor diferencial (IDR), um DPS e quatro disjuntores, em duas
   fileiras de quatro módulos, nas medidas dos fabricantes (5.6.3; escala de 24 px por módulo de 17,5 mm: minidisjuntor
   17,5 × 85 × 69 mm e IDR 35 × 85 × 69 mm, pelas fichas da ABB; DPS 17,5 × 90 × 74 mm, pela ficha do Clamper Front;
   nariz de 45 mm). A ligação (5.8.0): geral, IDR e DPS na fileira de cima, nessa ordem; os quatro
@@ -79,13 +79,13 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
   raio, "Perigo, risco de choque elétrico" e o eletricista responsável, que é o nome dos seus dados; sem nome, só o aviso (5.8.1)
   do app) e a identificação dos circuitos por dentro da tampa, que é o menu, só com as linhas (5.6.1: sem o nome, a
   marca e o cabeçalho).
-- **Fechar e abrir (5.6.1).** O botão "Fechar" fica no canto de baixo da tela, à direita (fora da cena, do mesmo tamanho em qualquer escala): a porta gira de volta e a câmera volta
-  para ela. Fechado, o botão vira "Abrir", a porta inteira também abre e o menu sai do alcance do toque e do
-  leitor de tela. O quadro fechado continua fechado ao voltar para o Início; ao abrir o app, ele abre sozinho.
+- **Fechar e abrir (5.11.1 e 5.11.2).** Não há botão na tela: arrastar o dedo para os lados passa por três posições em
+  fila, o menu, o quadro inteiro e o quadro fechado; tocar na porta fechada abre. Pelo teclado, o botão "Fechar quadro"
+  existe e aparece ao receber o foco. Fechado, o menu sai do alcance do toque e do leitor de tela. O quadro fechado continua fechado ao voltar para o Início; ao abrir o app, ele abre sozinho.
 - **O toque não espera a cena.** A cena inteira é enfeite (`aria-hidden`). Por cima dela há uma camada parada, com um
   botão no lugar final de cada linha do menu: responde desde o primeiro instante, com a porta ainda fechada, e nunca se
   mexe. O primeiro toque, ou o foco do teclado, pula a entrada. **Novo** mostra Orçamento e Relatório na própria linha
-  (Esc recolhe). Arrastar a cena para o lado mostra o resto do quadro; ao soltar, ela volta.
+  (Esc recolhe). Arrastar para cima ou para baixo inclina o quadro; ao soltar, ele volta.
 - **Sem a barra de baixo e sem o trilho** (Anexo IX, Art. 59, parágrafo único): o menu tem os mesmos destinos. Nas
   outras telas a navegação continua, com o item Início.
 - **Tamanho da tela.** A cena é desenhada para 390 px de largura e muda de escala; a porta, com o menu, cabe sempre na
@@ -98,8 +98,8 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
   parado.
 - **Conferido** (01/12/2026, Chrome): contraste de todos os textos medido na tela, no claro e no escuro, com o Novo
   recolhido e aberto (o mais apertado dá 5,05:1; o limite é 4,5:1); alvos de toque de 44 px ou mais de 320 × 568 a
-  1440 × 900; o menu responde com a porta fechada. Falta conferir num iPhone e num celular simples: a cena tem cerca de
-  150 camadas.
+  1440 × 900; o menu responde com a porta fechada. Falta conferir num iPhone e num celular simples: com o WebGL, a cena guarda o three.js (552 KB) e um atlas de 1 MB,
+  e cerca de 800 elementos em CSS continuam na tela por baixo.
 - **Por que as faces não escondem o verso.** Com `backface-visibility: hidden`, o Chrome deixava de desenhar a porta por
   alguns quadros quando a câmera cruzava o plano de uma face lateral. Sem ele, quem decide o que fica na frente é a
   profundidade, e o defeito some. As letras da cena são escritas 3 vezes maiores e encolhidas, para ficarem nítidas com
@@ -383,6 +383,9 @@ As cores e a fonte dos títulos do Elétrica Fácil (fundo `#F4F3EF` e `#141518`
   janela do navegador; dentro de uma janela do app, a lista pode ficar atrás do rodapé. O app completa: depois de
   abrir, rola o que falta para o último item aparecer (correção em `casca.js`, sem mexer no `comum/`). A levar ao
   Integrador como correção do Kit, para os quatro apps.
+- **three.js no repositório (5.11.0), e não por CDN** (Código, Art. 10): o miolo do quadro em WebGL precisa dele para
+  abrir sem internet desde a primeira visita, e a versão em `vendor/` leva só as partes usadas (`ferramentas/three-entrada.js`).
+  Licença MIT em `vendor/three.LICENSE`. A confirmar pelo Bruno (Art. 3º) e a levar ao Painel.
 - **Quantidade só em número inteiro:** o passo a passo de quantidade do Kit (Art. 65, XIII) não aceita vírgula. Metro
   quebrado entra arredondado, ou como duas linhas.
 

@@ -204,7 +204,7 @@ TELAS.ajustes = {
             ${f('fone', 'WhatsApp', '(11) 90000-0000', 'inputmode="tel"')}
             ${f('email', 'E-mail', 'Ex.: voce@email.com', 'autocapitalize="off" inputmode="email"')}
             ${f('doc', 'CPF ou CNPJ', 'Sai no recibo', 'inputmode="numeric"')}
-            ${f('registro', 'Registro profissional', 'CREA, CFT ou NR-10')}
+            ${f('registro', 'Registro profissional', 'Ex.: CREA ou CFT')}
             ${f('cidade', 'Cidade', 'Ex.: São Paulo', 'autocapitalize="words"')}`),
         },
         produto: [
@@ -315,10 +315,10 @@ function aberturaAbrir({ rever = false } = {}) {
   const BOAS = { arte: () => proposta, falada: true, titulo: 'Orçamento profissional, direto no WhatsApp', texto: 'Monte no celular em poucos minutos. O cliente recebe a proposta em PDF, aprova e pode pagar por Pix.' };
   const guiaArte = `<div class="ab-cena ab-guia" aria-hidden="true">
       <span class="ab-g-mais ab-g-novo"><b>Novo</b><i class="ab-g-anel"></i></span>
-      <div class="ab-g-doca"><b>Comece pelo Novo</b><small>O Novo cria o orçamento. Depois, cada passo acontece na tela.</small>
+      <div class="ab-g-doca"><b>Tudo começa no Novo</b><small>O Novo cria o orçamento. Depois, cada passo acontece na tela.</small>
         <span class="ab-g-ctl"><small class="num">1 de 18</small><i class="ab-g-barra"><i></i></i><span class="ab-g-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></span></div>
     </div>`;
-  const GUIA_T = { arte: () => guiaArte, titulo: 'Vamos fazer um orçamento juntos?', texto: 'O guia monta um orçamento de exemplo na tela, passo a passo, até o recibo. Leva uns dois minutos e nada fica gravado.' };
+  const GUIA_T = { arte: () => guiaArte, titulo: 'Vamos fazer um orçamento juntos?', texto: 'O guia monta um orçamento de exemplo na tela, passo a passo, até o recibo. Leva poucos minutos e nada fica gravado.' };
   const telas = rever ? [BOAS, GUIA_T] : [BOAS,
     { arte: () => ic(IC.docs), titulo: 'Seus dados na proposta', texto: 'O cliente vê o seu nome e o seu WhatsApp no orçamento.',
       get extra() { return `<div class="ab-cad pilha" id="ab-dados">${camposEletricista(el0, 'ab')}<p class="kf-ajuda">O logotipo e a chave Pix ficam em Ajustes.</p></div>`; } },
