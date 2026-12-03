@@ -110,7 +110,7 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 /* ---------- a entrada: quadro fechado, a porta abre, os aparelhos armam e a câmera chega perto do menu ---------- */
 .qd-cam{left:195px;top:392px;transform:scale(1.62) translateX(46.6px);animation:qd-cam 2.65s linear var(--qd-ja,0s) backwards}
 @keyframes qd-cam{0%{transform:scale(1.6) translateX(calc(-81px + var(--qd-f0,0px)))}64.2%{transform:scale(1.6) translateX(calc(-81px + var(--qd-f0,0px)));animation-timing-function:cubic-bezier(.45,0,.2,1)}100%{transform:scale(1.62) translateX(46.6px)}}
-.qd-dedo{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.qd-dedo{transition:transform .9s cubic-bezier(.45,0,.2,1)}
 .qd-dedo.qd-seg{transition:none}
 /* a cena fica parada (5.9.6): o balanço sem fim não servia a nada e gastava bateria; ela só se move com o dedo */
 .qd-gira{transform:rotateX(-2deg) rotateY(4deg)}
@@ -140,6 +140,10 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-ja .qd-sombra{transition:opacity .3s linear}
 .qd-tr .qd-cam{transform:scale(1.6) translateX(calc(-81px + var(--qd-f0,0px)))}
 .qd-tr .qd-abre{transform:rotateY(180deg)}
+/* 5.11.2: a câmera no quadro inteiro, com a porta aberta; o menu sai do alcance até a câmera voltar */
+.qd-vq .qd-cam{transform:scale(1.6) translateX(calc(-81px + var(--qd-f0,0px)))}
+.qd-vq .qd-menu{display:none}
+.qd-arr .qd-ov{background:transparent!important}
 .qd-lista{animation:qd-mostra-lista 1.2s step-end var(--qd-ja,0s) backwards}
 @keyframes qd-mostra-lista{from{visibility:hidden}to{visibility:visible}}
 .qd-ja .qd-lista{animation:none;transition:visibility 0s .45s}

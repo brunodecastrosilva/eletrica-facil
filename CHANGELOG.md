@@ -3,6 +3,13 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.11.2 · 2026-12-03
+
+- O arrasto para os lados foi refeito (o Bruno gravou a tela: o movimento estava estranho e não dava para ver o quadro
+  inteiro). Agora são três posições em fila: o menu, o quadro inteiro e o quadro fechado. Arrastar para a esquerda
+  avança; para a direita, volta. A cena acompanha o dedo e para na posição seguinte, em vez de voltar sempre.
+- Durante o arrasto, a linha do menu debaixo do dedo não fica mais marcada.
+
 ## 5.11.1 · 2026-12-02
 
 - Pedidos do Bruno: o disjuntor geral passa a ser C50, e o IDR, de 63 A e 30 mA (na frente dele, "63A" e "30mA").

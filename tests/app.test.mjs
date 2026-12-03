@@ -986,8 +986,11 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   // 5.11.1: fecha-se e abre-se arrastando para os lados, de qualquer ponto, também de cima do menu; arrastar para cima inclina e volta
   const arrasta = async (x0, y0, x1, y1) => { await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move((x0 + x1) / 2, (y0 + y1) / 2, { steps: 4 }); await p.mouse.move(x1, y1, { steps: 4 }); const meio = await p.evaluate(() => document.querySelector('.qd-dedo').style.transform); await p.mouse.up(); return meio; };
   const hash0 = await p.evaluate(() => location.hash);
-  await arrasta(120, 500, 300, 505); assert.equal((await tampa())[2], true, 'arrastar para a direita fecha');
-  await arrasta(300, 500, 120, 505); assert.equal((await tampa())[2], false, 'arrastar para a esquerda abre');
+  const vq = () => p.evaluate(() => { const q = document.querySelector('.qd'); return [q.classList.contains('qd-vq'), q.classList.contains('qd-tr'), getComputedStyle(document.querySelector('.qd-menu')).display]; });
+  await arrasta(300, 500, 120, 505); assert.deepEqual(await vq(), [true, false, 'none'], 'do menu, arrastar para a esquerda leva a câmera ao quadro inteiro');
+  await arrasta(120, 500, 300, 505); assert.deepEqual(await vq(), [false, false, 'block'], 'e para a direita volta ao menu');
+  await arrasta(300, 500, 120, 505); await arrasta(300, 500, 120, 505); assert.deepEqual(await vq(), [false, true, 'none'], 'do quadro inteiro, mais um arrasto para a esquerda fecha');
+  await arrasta(120, 500, 300, 505); assert.deepEqual(await vq(), [false, false, 'block'], 'fechado, arrastar para a direita abre no menu');
   assert.match(await arrasta(200, 600, 204, 480), /rotateX\(1[0-9.]+deg\)/, 'arrastar para cima inclina o quadro');
   assert.deepEqual(await p.evaluate(() => [document.querySelector('.qd-dedo').style.transform, document.querySelector('.qd').classList.contains('qd-tr')]), ['', false], 'ao soltar, a cena volta e o quadro continua aberto');
   assert.equal(await p.evaluate(() => location.hash), hash0, 'o arrasto em cima do menu não abre nenhuma tela');

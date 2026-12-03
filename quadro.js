@@ -193,7 +193,7 @@ const Quadro = (() => {
   };
   // a ponta do cabo escurece ao entrar na boca do eletroduto
   const some = (x, y, w) => `<path d="M${x} ${y}L${x} ${y < 100 ? y + 5 : y - 5}" fill="none" stroke="#16171A" stroke-opacity=".5" stroke-width="${n1(w + 1.1)}"/>`;
-  let fica = 0;       // quanto o quadro está arrastado para o lado (-1 a 1)
+  let fica = 0;       // quanto o dedo arrastou a cena para o lado, em px da cena
   let inclina = 0;    // e para cima ou para baixo (-1 a 1)
   const LISTA = [];   // os cabos da última montagem (nome, pontos em x, y e z, bitola), para o teste que confere se algum ocupa o lugar de outro
   function fiacao() {
@@ -397,13 +397,13 @@ const Quadro = (() => {
      t0 é o instante em que a entrada começou. Cada desenho da tela leva o tempo já passado (--qd-ja), para a cena
      continuar do ponto em que estava se a tela for redesenhada no meio. Depois da entrada, ou do primeiro toque, a tela
      nasce pronta. Enquanto a apresentação do primeiro uso cobre a tela, a entrada espera (segurar). */
-  let t0 = 0, pulou = false, segura = false, aberto = false, trancado = false; // trancado: a pessoa fechou o quadro
+  let t0 = 0, pulou = false, segura = false, aberto = false, trancado = false, vista = false; // trancado: a pessoa fechou o quadro; vista: a câmera está no quadro, não no menu
   function html({ nome = '', escuro = false, animar = true, guia = false } = {}) {
     const agora = Date.now();
     if (!t0 && !segura) t0 = agora;
     if (guia) trancado = false;
     const dt = t0 ? agora - t0 : 0, pronta = pulou || guia || trancado || dt > T_ENTRADA, m = modelo(String(nome || '').trim());
-    const cls = ['qd', escuro && 'qd-noite', !animar && 'qd-off', aberto && !trancado && 'qd-nb', trancado && 'qd-tr', pronta && 'qd-ja', segura && 'qd-espera'].filter(Boolean).join(' ');
+    const cls = ['qd', escuro && 'qd-noite', !animar && 'qd-off', aberto && !trancado && 'qd-nb', trancado && 'qd-tr', vista && !trancado && 'qd-vq', pronta && 'qd-ja', segura && 'qd-espera'].filter(Boolean).join(' ');
     return `<div class="${cls}" style="--qd-ja:${(-dt / 1000).toFixed(2)}s"><div class="qd-cena">
       <div class="qd-palco" aria-hidden="true"><div class="qd-g qd-cam"><div class="qd-g qd-dedo"><div class="qd-g qd-gira">${escuro ? noite(m) : m}</div></div></div></div>
       ${menu()}
@@ -483,26 +483,30 @@ const Quadro = (() => {
     bt.addEventListener('click', () => { pular(); abrir(!aberto); });
     // fechar e abrir o quadro: a porta gira e a câmera volta para ela; fechado, o menu sai do alcance e a porta inteira abre
     const tampa = raiz.querySelector('#qd-tampa');
-    const trancar = sim => { pular(); if (sim) { fica = 0; poeDedo(); } if (sim) abrir(false); trancado = !!sim; raiz.classList.toggle('qd-tr', trancado); tampa.firstElementChild.firstChild.textContent = trancado ? 'Abrir' : 'Fechar'; tampa.setAttribute('aria-label', trancado ? 'Abrir quadro' : 'Fechar quadro'); };
+    const ver = sim => { pular(); vista = !!sim; if (vista) abrir(false); raiz.classList.toggle('qd-vq', vista); };
+    const trancar = sim => { pular(); ver(false); if (sim) { fica = 0; poeDedo(); } if (sim) abrir(false); trancado = !!sim; raiz.classList.toggle('qd-tr', trancado); tampa.firstElementChild.firstChild.textContent = trancado ? 'Abrir' : 'Fechar'; tampa.setAttribute('aria-label', trancado ? 'Abrir quadro' : 'Fechar quadro'); };
     tampa.addEventListener('click', () => trancar(!trancado));
     raiz.querySelector('#qd-porta').addEventListener('click', () => { trancar(false); tampa.focus({ preventScroll: true }); });
     nav.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b && novo) novo(b.dataset.novoTipo); });
     raiz.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { abrir(false); bt.focus(); } });
-    /* o dedo (5.11.1, pedido do Bruno): arrastar para os lados fecha (para a direita, o lado para onde a porta gira) e abre
-       (para a esquerda) o quadro; arrastar para cima e para baixo inclina o quadro. Ao soltar, a cena volta ao lugar: o
-       menu é uma camada parada por cima dela. O gesto começa em qualquer ponto, também em cima do menu; o toque que virou
-       arrasto não conta como clique. */
+    /* o dedo (5.11.2). Há três posições, em fila: o menu (a porta aberta, de frente), o quadro inteiro e o quadro
+       fechado. Arrastar para a esquerda avança (menu, quadro, fechado); para a direita, volta (do fechado direto ao menu).
+       A cena acompanha o dedo e, ao soltar, vai para a posição seguinte ou volta. Arrastar para cima e para baixo inclina
+       o quadro, que volta ao soltar. O gesto começa em qualquer ponto, também em cima do menu; o toque que virou arrasto
+       não conta como clique. */
     const dedo = raiz.querySelector('.qd-dedo'), lim = v => Math.max(-1, Math.min(1, v));
     let d0 = null, gesto = false, comeu = false;
-    const poeDedo = () => { dedo.style.transform = fica || inclina ? `translateX(${(fica * 40).toFixed(1)}px) rotateY(${(fica * 9).toFixed(1)}deg) rotateX(${(-inclina * 16).toFixed(1)}deg)` : ''; };
+    const poeDedo = () => { dedo.style.transform = fica || inclina ? `translateX(${fica.toFixed(1)}px) rotateX(${(-inclina * 16).toFixed(1)}deg)` : ''; };
     poeDedo();
-    const solta = e => { if (!d0) return; const dx = e.clientX - d0.x, dy = e.clientY - d0.y, era = gesto; d0 = null; gesto = false; dedo.classList.remove('qd-seg'); fica = 0; inclina = 0; poeDedo();
+    const solta = e => { if (!d0) return; const dx = e.clientX - d0.x, dy = e.clientY - d0.y, era = gesto; d0 = null; gesto = false; dedo.classList.remove('qd-seg'); raiz.classList.remove('qd-arr'); fica = 0; inclina = 0; poeDedo();
       if (!era) return; comeu = true; setTimeout(() => { comeu = false; }, 60);
-      if (e.type === 'pointerup' && Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.2 && (dx > 0) !== trancado) trancar(dx > 0); };
+      if (e.type !== 'pointerup' || Math.abs(dx) < 56 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+      if (dx < 0) { if (!trancado) { if (vista) trancar(true); else ver(true); } } else if (trancado) trancar(false); else if (vista) ver(false); };
     raiz.addEventListener('pointerdown', e => { if (e.target.closest('.qd-tampa') || (e.pointerType === 'mouse' && e.button)) return; d0 = { x: e.clientX, y: e.clientY }; gesto = false; });
     raiz.addEventListener('pointermove', e => { if (!d0) return; const k = +raiz.dataset.k || 1, dx = e.clientX - d0.x, dy = e.clientY - d0.y;
-      if (!gesto) { if (Math.hypot(dx, dy) < 10) return; gesto = true; dedo.classList.add('qd-seg'); try { raiz.setPointerCapture(e.pointerId); } catch {} }
-      fica = lim(dx / (150 * k)); inclina = lim(dy / (150 * k)); poeDedo(); });
+      if (!gesto) { if (Math.hypot(dx, dy) < 10) return; gesto = true; dedo.classList.add('qd-seg'); raiz.classList.add('qd-arr'); try { raiz.setPointerCapture(e.pointerId); } catch {} }
+      const vale = dx < 0 ? !trancado : trancado || vista;   // há posição para esse lado? se não, a cena resiste
+      fica = Math.max(-150, Math.min(150, dx / (1.62 * k) * (vale ? 1 : .2))); inclina = lim(dy / (150 * k)); poeDedo(); });
     ['pointerup', 'pointercancel'].forEach(t => raiz.addEventListener(t, solta));
     raiz.addEventListener('click', e => { if (comeu) { e.preventDefault(); e.stopPropagation(); } }, true);
     raiz.addEventListener('dragstart', e => e.preventDefault());
