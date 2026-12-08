@@ -23,8 +23,8 @@
    Sem marca nem texto nos aparelhos.
 
    Como é feito: caixas e fios são retângulos planos postos no espaço com CSS (perspective e preserve-3d), sem imagem de
-   fundo nem biblioteca. Medidas em px do modelo: x para a direita, y para baixo, z para a frente; a dobradiça fica em
-   x = 0, a caixa vai para a direita e a porta, aberta, para a esquerda. A cena inteira é enfeite (aria-hidden). Quem
+   fundo nem biblioteca. Medidas em px do modelo: x para a direita, y para baixo, z para a frente; a caixa vai de
+   x = 2 a x = 160; a dobradiça fica à direita dela, em x = 162, e a porta, aberta, vai para a direita (5.15.0). A cena inteira é enfeite (aria-hidden). Quem
    recebe o toque é uma camada parada, por cima, com um botão no lugar final de cada linha do menu: responde desde o
    primeiro instante, com a porta ainda fechada, e nunca se mexe. As regras, os tempos e o tema escuro ficam em quadro.css.
 
@@ -35,6 +35,7 @@ const Quadro = (() => {
   const IX0 = 11, IY0 = -185;        // canto de cima, à esquerda, do interior da caixa (140 × 370)
   const LI = 140, PL = 158;          // largura do interior (quatro módulos de 30 e duas laterais de 10); largura da caixa por fora, e da porta
   const ZP = 34, ZD = 56;            // plano da parede; plano da porta
+  const DOB = PL + 4;                // a dobradiça, à direita da caixa (5.15.0; antes, em x = 0, à esquerda)
   const CY1 = -88, CY2 = 60;         // centro das duas fileiras de aparelhos
   const MOD = 24;                    // um módulo DIN (17,5 mm): a escala dos aparelhos é 24 px por 17,5 mm
   const IXS = [34, 58, 82, 106];     // os quatro módulos de cada fileira, em x do interior
@@ -193,7 +194,6 @@ const Quadro = (() => {
   };
   // a ponta do cabo escurece ao entrar na boca do eletroduto
   const some = (x, y, w) => `<path d="M${x} ${y}L${x} ${y < 100 ? y + 5 : y - 5}" fill="none" stroke="#16171A" stroke-opacity=".5" stroke-width="${n1(w + 1.1)}"/>`;
-  let fica = 0;       // quanto o dedo arrastou a cena para o lado, em px da cena
   let inclina = 0;    // e para cima ou para baixo (-1 a 1)
   const LISTA = [];   // os cabos da última montagem (nome, pontos em x, y e z, bitola), para o teste que confere se algum ocupa o lugar de outro
   function fiacao() {
@@ -313,10 +313,10 @@ const Quadro = (() => {
   const GR = (n, h) => `<div class="qd-g" data-g="${n}">${h}</div>`;
   const modelo = nome => [
     // a parede, com o vão do quadro: quatro panos em volta
-    face(550, 300, `translate3d(-275px,-494px,${ZP - 1}px)`, '', '', 'qd-parede'),
-    face(550, 340, `translate3d(-275px,194px,${ZP - 1}px)`, '', '', 'qd-parede'),
+    face(712, 300, `translate3d(-275px,-494px,${ZP - 1}px)`, '', '', 'qd-parede'),
+    face(712, 340, `translate3d(-275px,194px,${ZP - 1}px)`, '', '', 'qd-parede'),
     face(277, 388, `translate3d(-275px,-194px,${ZP - 1}px)`, '', '', 'qd-parede'),
-    face(275 - PL - 2, 388, `translate3d(${PL + 2}px,-194px,${ZP - 1}px)`, '', '', 'qd-parede'),
+    face(437 - PL - 2, 388, `translate3d(${PL + 2}px,-194px,${ZP - 1}px)`, '', '', 'qd-parede'),
     // a caixa embutida: fundo e paredes de dentro, com as bocas dos eletrodutos
     GR('Caixa: fundo e paredes', [
     face(LI, 370, `translate3d(${IX0}px,${IY0}px,${ZT}px)`, 'background:linear-gradient(90deg,#A3A299,transparent 17% 84%,#AAA89F),linear-gradient(#95948B,#CFCDC2 15%,#DAD8CE 68%,#A9A79E)'),
@@ -366,12 +366,12 @@ const Quadro = (() => {
     face(9, 370, `translate3d(${PL - 7}px,-185px,${ZP}px)`, 'background:linear-gradient(90deg,#C4C2B8,#F0EEE5 60%,#D1CFC5)')
     ].flat().join('')),
     // dobradiças
-    caixa(0, -128, (ZP + ZD) / 2, 9, 34, ZD - ZP, DOBRA),
-    caixa(0, 128, (ZP + ZD) / 2, 9, 34, ZD - ZP, DOBRA),
+    caixa(DOB, -128, (ZP + ZD) / 2, 9, 34, ZD - ZP, DOBRA),
+    caixa(DOB, 128, (ZP + ZD) / 2, 9, 34, ZD - ZP, DOBRA),
     // a sombra da porta aberta, na parede
-    face(PL - 16, 372, `translate3d(${-PL + 8}px,-182px,${ZP}px)`, '', '', 'qd-sombra'),
+    face(PL - 16, 372, `translate3d(${DOB + 8}px,-182px,${ZP}px)`, '', '', 'qd-sombra'),
     // a porta: gira na dobradiça. Fechada, mostra a etiqueta de perigo; aberta, encosta na parede com a folha do menu
-    `<div class="qd-g" style="transform:translate3d(-1px,0,${ZD + 1.5}px)"><div class="qd-g qd-abre">${face(2, 370, `translate3d(${-PL - 2}px,-185px,-.5px) rotateY(90deg)`, 'background:#B9B7AE')}${face(PL, 388, `translate3d(${-PL - 1}px,-194px,0)`, PORTA_DENTRO, FECHO('left:8px'))}${nitida(PL - 20, 368, `translate3d(${-PL + 9}px,-184px,1.6px)`, folha(), 'qd-folha qd-lista')}${face(PL, 388, `translate3d(${-PL - 1}px,-194px,-1px) rotateY(180deg)`, PORTA_FORA, FECHO('right:10px'))}${nitida(PG_L, PG_A, `translate3d(${-(PL - PG_L) / 2 - 1}px,${PG_Y}px,-2.6px) rotateY(180deg)`, perigo(nome), 'qd-perigo')}</div></div>`,
+    `<div class="qd-g" style="transform:translate3d(${DOB + 1}px,0,${ZD + 1.5}px)"><div class="qd-g qd-abre">${face(2, 370, `translate3d(${PL}px,-185px,-.5px) rotateY(90deg)`, 'background:#B9B7AE')}${face(PL, 388, `translate3d(1px,-194px,0)`, PORTA_DENTRO, FECHO('right:8px'))}${nitida(PL - 20, 368, `translate3d(11px,-184px,1.6px)`, folha(), 'qd-folha qd-lista')}${face(PL, 388, `translate3d(1px,-194px,-1px) rotateY(180deg)`, PORTA_FORA, FECHO('left:10px'))}${nitida(PG_L, PG_A, `translate3d(${(PL + PG_L) / 2 + 1}px,${PG_Y}px,-2.6px) rotateY(180deg)`, perigo(nome), 'qd-perigo')}</div></div>`,
   ].join('');
 
   /* ---------- tema escuro: as peças ficam à meia-luz ----------
@@ -397,6 +397,12 @@ const Quadro = (() => {
      t0 é o instante em que a entrada começou. Cada desenho da tela leva o tempo já passado (--qd-ja), para a cena
      continuar do ponto em que estava se a tela for redesenhada no meio. Depois da entrada, ou do primeiro toque, a tela
      nasce pronta. Enquanto a apresentação do primeiro uso cobre a tela, a entrada espera (segurar). */
+  /* as três posições, em fila (5.15.0): 0 é o menu, 1 é o quadro inteiro e 2 é o quadro fechado. "pos" anda entre elas,
+     levada pelo dedo ou por uma mola, e cada quadro da animação tira dela a câmera, o ângulo da porta e a sombra.
+     VISTAS guarda a câmera de cada posição: a escala e o desvio para o lado, em px da cena (acertar faz a conta). */
+  let pos = 0, vel = 0, VISTAS = null, repor = null;
+  const MOLA = 95, FREIO = 17.5;     // a mola que assenta a cena: chega em cerca de 0,6 s, quase sem passar do ponto
+  const PUXA = 70;                   // quanto a cena cede, em px, quando o dedo puxa para um lado que não tem posição
   let t0 = 0, pulou = false, segura = false, aberto = false, trancado = false, vista = false; // trancado: a pessoa fechou o quadro; vista: a câmera está no quadro, não no menu
   function html({ nome = '', escuro = false, animar = true, guia = false } = {}) {
     const agora = Date.now();
@@ -424,9 +430,18 @@ const Quadro = (() => {
     const alturaComMargem = livre - (larga ? 64 : 8);
     const larguraDeReferencia = larga ? 568 : 390; // quadro aberto inteiro, com margem nas telas largas
     const k = Math.max(K_MIN, Math.min(W / larguraDeReferencia, alturaComMargem / CAIXA_H, K_MAX)), h = Math.max(livre, CAIXA_H * k);
-    const folga = Math.max(0, Math.min(FOLGA_LARGA, (W / k - 390) / 2)), meio = 195 + folga;
+    const folga = Math.max(0, Math.min(FOLGA_LARGA, (W / k - 390) / 2)), meio = 195 - folga;   // a porta fica à direita: em tela larga, a cena vai para a direita e a caixa aparece inteira
     raiz.style.setProperty('--qd-topo', `${topo}px`); // o botão de fechar fica logo abaixo da barra do app
     raiz.style.setProperty('--qd-f0', `${(folga / 1.6).toFixed(2)}px`); // com o quadro fechado, na entrada, ele fica no meio da tela
+    /* a câmera de cada posição. O meio da tela fica "folga" px à esquerda da câmera. No quadro inteiro, a caixa (de x = 2,
+       no plano da parede) e a porta aberta (até x = DOB + PL + 2, no plano da porta) cabem na largura, com 14 px de cada
+       lado, e ficam no meio: a perspectiva aumenta mais o que está mais perto, e a conta leva isso em conta. */
+    { const c = -folga, m1 = 1100 / (1100 - ZP), m2 = 1100 / (1100 - ZD - 1.5), xa = 2, xb = DOB + PL + 2;
+      let sv = 1.2, tv = 0;
+      for (let i = 0; i < 3; i++) { tv = (2 * c / sv - xa * m1 - xb * m2) / (m1 + m2); sv = Math.min(1.5, (W / k - 28) / ((xb + tv) * m2 - (xa + tv) * m1)); }
+      tv = (2 * c / sv - xa * m1 - xb * m2) / (m1 + m2);
+      VISTAS = [{ s: 1.62, o: 1.62 * -208.6 }, { s: sv, o: sv * tv }, { s: 1.6, o: 1.6 * -81 + c }];
+      raiz.style.setProperty('--qd-vs', sv.toFixed(4)); raiz.style.setProperty('--qd-vt', `${tv.toFixed(2)}px`); }
     raiz.style.height = `${Math.round(topo + h + pe)}px`;
     raiz.style.marginTop = `${-topo}px`;
     cena.style.transform = `translate(${(W / 2 - meio * k).toFixed(2)}px,${(topo + h / 2 - 392 * k).toFixed(2)}px) scale(${k.toFixed(4)})`;
@@ -438,8 +453,8 @@ const Quadro = (() => {
   }
   // a posição final de cada linha do menu, medida na folha da porta aberta, com a cena parada no lugar final
   function medir(raiz) {
-    const cena = raiz.querySelector('.qd-cena'), k = +raiz.dataset.k || 1, tinha = raiz.classList.contains('qd-nb'), tinhaTr = raiz.classList.contains('qd-tr');
-    raiz.classList.add('qd-medindo'); raiz.classList.remove('qd-tr');
+    const cena = raiz.querySelector('.qd-cena'), k = +raiz.dataset.k || 1, tinha = raiz.classList.contains('qd-nb'), tinhaTr = raiz.classList.contains('qd-tr'), tinhaVq = raiz.classList.contains('qd-vq');
+    raiz.classList.add('qd-medindo'); raiz.classList.remove('qd-tr', 'qd-vq');
     const base = cena.getBoundingClientRect();
     const caixaDe = nome => { const r = raiz.querySelector(`.qd-lista [data-alvo="${nome}"]`).getBoundingClientRect(); return { x: (r.left - base.left) / k, y: (r.top - base.top) / k, w: r.width / k, h: r.height / k }; };
     raiz.classList.remove('qd-nb');
@@ -451,7 +466,7 @@ const Quadro = (() => {
     A.orc = caixaDe('orc'); A.rel = caixaDe('rel'); A.qdr = caixaDe('qdr');
     // a linha do Novo cresce quando abre, e as outras três descem: cada estado tem a sua medida
     A.aberto = { docs: caixaDe('docs'), precos: caixaDe('precos'), mais: caixaDe('mais') };
-    raiz.classList.toggle('qd-nb', tinha); raiz.classList.toggle('qd-tr', tinhaTr);
+    raiz.classList.toggle('qd-nb', tinha); raiz.classList.toggle('qd-tr', tinhaTr); raiz.classList.toggle('qd-vq', tinhaVq);
     raiz.classList.remove('qd-medindo');
     return A;
   }
@@ -481,37 +496,72 @@ const Quadro = (() => {
     raiz.addEventListener('pointerdown', pular, { passive: true });
     nav.addEventListener('focusin', pular);
     bt.addEventListener('click', () => { pular(); abrir(!aberto); });
-    // fechar e abrir o quadro: a porta gira e a câmera volta para ela; fechado, o menu sai do alcance e a porta inteira abre
+    /* o movimento (5.15.0). A câmera, a porta e a sombra saem de "pos": o dedo leva "pos" enquanto arrasta, e uma mola
+       a assenta na posição de chegada ao soltar, partindo da velocidade do dedo. Nada é trocado de uma vez: a porta gira
+       junto com o dedo, e a câmera vai do menu ao quadro inteiro e dele à porta fechada num caminho só. */
+    const cam = raiz.querySelector('.qd-cam'), porta = raiz.querySelector('.qd-abre'), sombra = raiz.querySelector('.qd-sombra'), lista = raiz.querySelector('.qd-lista');
+    const entre = (v, a, b) => Math.max(a, Math.min(b, v)), mis = (a, b, u) => a + (b - a) * u;
+    const chegada = () => trancado ? 2 : vista ? 1 : 0;
+    const poe = () => { if (!VISTAS) return; const u = entre(pos, 0, 2), a = VISTAS[u <= 1 ? 0 : 1], b = VISTAS[u <= 1 ? 1 : 2], f = u <= 1 ? u : u - 1;
+      const sc = mis(a.s, b.s, f), o = mis(a.o, b.o, f) - (pos - u) * PUXA, g = entre(pos - 1, 0, 1);   // g: quanto a porta já fechou (0 a 1)
+      cam.style.transform = `scale(${sc.toFixed(4)}) translateX(${(o / sc).toFixed(2)}px)`;
+      porta.style.transform = `rotateY(${(-180 * g).toFixed(2)}deg)`;
+      sombra.style.opacity = entre(1 - g * 7, 0, 1).toFixed(2);     // a sombra na parede só existe com a porta quase encostada nela
+      lista.style.visibility = g > .5 ? 'hidden' : 'visible'; };    // passada a metade do giro, o que se vê é o lado de fora da porta
+    const calmo = () => raiz.classList.contains('qd-off') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let quadroAnim = 0, antes = 0;
+    const anda = agora => { quadroAnim = 0; if (!raiz.isConnected) return; const alvo = chegada();
+      for (let dt = Math.min(.05, Math.max(0, (agora - antes) / 1000)); dt > 0; dt -= .008) { const h = Math.min(.008, dt); vel += (-MOLA * (pos - alvo) - FREIO * vel) * h; pos += vel * h; }
+      antes = agora;
+      if (Math.abs(pos - alvo) < .0015 && Math.abs(vel) < .02) { pos = alvo; vel = 0; poe(); return; }
+      poe(); quadroAnim = requestAnimationFrame(anda); };
+    const para = () => { if (quadroAnim) cancelAnimationFrame(quadroAnim); quadroAnim = 0; };
+    const vai = () => { if (calmo()) { para(); pos = chegada(); vel = 0; poe(); return; } if (!quadroAnim) { antes = performance.now(); quadroAnim = requestAnimationFrame(anda); } };
+    if (!raiz.classList.contains('qd-ja')) { pos = 0; vel = 0; }   // durante a entrada, quem manda é a animação do CSS, que termina no menu
+    poe(); vai();
+    repor = () => { if (raiz.isConnected) poe(); };
+    /* a altura da tela é conferida de novo logo depois de a tela nascer: no iPhone, o app instalado às vezes informa a
+       altura errada no primeiro instante e não avisa quando ela muda, e o quadro ficava fora do meio */
+    [300, 1200].forEach(ms => setTimeout(() => { if (raiz.isConnected) { acertar(raiz); poe(); } }, ms));
+    // fechar e abrir o quadro: fechado, o menu sai do alcance e a porta inteira abre
     const tampa = raiz.querySelector('#qd-tampa');
-    const ver = sim => { pular(); vista = !!sim; if (vista) abrir(false); raiz.classList.toggle('qd-vq', vista); };
-    const trancar = sim => { pular(); ver(false); if (sim) { fica = 0; poeDedo(); } if (sim) abrir(false); trancado = !!sim; raiz.classList.toggle('qd-tr', trancado); tampa.firstElementChild.firstChild.textContent = trancado ? 'Abrir' : 'Fechar'; tampa.setAttribute('aria-label', trancado ? 'Abrir quadro' : 'Fechar quadro'); };
+    const ver = sim => { pular(); vista = !!sim; if (vista) abrir(false); raiz.classList.toggle('qd-vq', vista); vai(); };
+    const trancar = sim => { pular(); ver(false); if (sim) abrir(false); trancado = !!sim; raiz.classList.toggle('qd-tr', trancado); tampa.firstElementChild.firstChild.textContent = trancado ? 'Abrir' : 'Fechar'; tampa.setAttribute('aria-label', trancado ? 'Abrir quadro' : 'Fechar quadro'); vai(); };
     tampa.addEventListener('click', () => trancar(!trancado));
     raiz.querySelector('#qd-porta').addEventListener('click', () => { trancar(false); tampa.focus({ preventScroll: true }); });
     nav.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b && novo) novo(b.dataset.novoTipo); });
     raiz.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { abrir(false); bt.focus(); } });
-    /* o dedo (5.11.2). Há três posições, em fila: o menu (a porta aberta, de frente), o quadro inteiro e o quadro
-       fechado. Arrastar para a esquerda avança (menu, quadro, fechado); para a direita, volta (do fechado direto ao menu).
-       A cena acompanha o dedo e, ao soltar, vai para a posição seguinte ou volta. Arrastar para cima e para baixo inclina
-       o quadro, que volta ao soltar. O gesto começa em qualquer ponto, também em cima do menu; o toque que virou arrasto
-       não conta como clique. */
+    /* o dedo. Arrastar para a esquerda avança (menu, quadro inteiro, fechado); para a direita, volta (do fechado direto
+       ao menu). A cena anda com o dedo desde o primeiro instante: do menu ao quadro inteiro a câmera se afasta; dali em
+       diante a porta vem fechando, da direita para a esquerda, junto com o dedo. Ao soltar, a mola leva a cena à posição
+       seguinte, se o dedo passou de um terço do caminho ou soltou com impulso, ou a devolve. Para um lado sem posição, a
+       cena cede um pouco e volta. Arrastar para cima e para baixo inclina o quadro, que volta ao soltar. O gesto começa
+       em qualquer ponto, também em cima do menu; o toque que virou arrasto não conta como clique. */
     const dedo = raiz.querySelector('.qd-dedo'), lim = v => Math.max(-1, Math.min(1, v));
-    let d0 = null, gesto = false, comeu = false;
-    const poeDedo = () => { dedo.style.transform = fica || inclina ? `translateX(${fica.toFixed(1)}px) rotateX(${(-inclina * 16).toFixed(1)}deg)` : ''; };
+    let d0 = null, gesto = false, comeu = false, p0 = 0, x0 = 0, ult = null, impulso = 0;
+    const passo = () => Math.max(190, raiz.clientWidth * .58);   // px de dedo entre uma posição e a seguinte
+    const poeDedo = () => { dedo.style.transform = inclina ? `rotateX(${(-inclina * 16).toFixed(1)}deg)` : ''; };
     poeDedo();
-    const solta = e => { if (!d0) return; const dx = e.clientX - d0.x, dy = e.clientY - d0.y, era = gesto; d0 = null; gesto = false; dedo.classList.remove('qd-seg'); raiz.classList.remove('qd-arr'); fica = 0; inclina = 0; poeDedo();
+    const solta = e => { if (!d0) return; const dx = e.clientX - d0.x, dy = e.clientY - d0.y, era = gesto; d0 = null; gesto = false; dedo.classList.remove('qd-seg'); raiz.classList.remove('qd-arr'); inclina = 0; poeDedo();
       if (!era) return; comeu = true; setTimeout(() => { comeu = false; }, 60);
-      if (e.type !== 'pointerup' || Math.abs(dx) < 56 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
-      if (dx < 0) { if (!trancado) { if (vista) trancar(true); else ver(true); } } else if (trancado) trancar(false); else if (vista) ver(false); };
+      const de = chegada(), v = e.type === 'pointerup' && ult && performance.now() - ult.t < 90 ? entre(impulso, -7, 7) : 0, andou = pos - de + v * .14;
+      let para_ = de;
+      if (e.type === 'pointerup' && Math.abs(dx) > Math.abs(dy) * 1.2) { if (andou > .3 && de < 2) para_ = de + 1; else if (andou < -.3 && de > 0) para_ = de === 2 ? 0 : de - 1; }
+      vel = v;
+      if (para_ === de) vai(); else if (para_ === 2) trancar(true); else if (de === 2) trancar(false); else ver(para_ === 1); };
     raiz.addEventListener('pointerdown', e => { if (e.target.closest('.qd-tampa') || (e.pointerType === 'mouse' && e.button)) return; d0 = { x: e.clientX, y: e.clientY }; gesto = false; });
-    raiz.addEventListener('pointermove', e => { if (!d0) return; const k = +raiz.dataset.k || 1, dx = e.clientX - d0.x, dy = e.clientY - d0.y;
-      if (!gesto) { if (Math.hypot(dx, dy) < 10) return; gesto = true; dedo.classList.add('qd-seg'); raiz.classList.add('qd-arr'); try { raiz.setPointerCapture(e.pointerId); } catch {} }
-      const vale = dx < 0 ? !trancado : trancado || vista;   // há posição para esse lado? se não, a cena resiste
-      fica = Math.max(-150, Math.min(150, dx / (1.62 * k) * (vale ? 1 : .2))); inclina = lim(dy / (150 * k)); poeDedo(); });
+    raiz.addEventListener('pointermove', e => { if (!d0) return; const k = +raiz.dataset.k || 1, dx = e.clientX - d0.x, dy = e.clientY - d0.y, agora = performance.now();
+      if (!gesto) { if (Math.hypot(dx, dy) < 10) return; gesto = true; pular(); para(); p0 = pos; x0 = e.clientX; vel = 0; impulso = 0; ult = { x: e.clientX, t: agora }; dedo.classList.add('qd-seg'); raiz.classList.add('qd-arr'); try { raiz.setPointerCapture(e.pointerId); } catch {} }
+      let q = p0 - (e.clientX - x0) / passo();
+      if (q < 0) q *= .3; else if (q > 2) q = 2 + (q - 2) * .3;   // sem posição para esse lado: a cena resiste
+      if (agora - ult.t > 4) { const vq = -(e.clientX - ult.x) / passo() / ((agora - ult.t) / 1000); impulso = impulso * .5 + vq * .5; ult = { x: e.clientX, t: agora }; }
+      pos = q; inclina = lim(dy / (150 * k)); poe(); poeDedo(); });
     ['pointerup', 'pointercancel'].forEach(t => raiz.addEventListener(t, solta));
     raiz.addEventListener('click', e => { if (comeu) { e.preventDefault(); e.stopPropagation(); } }, true);
     raiz.addEventListener('dragstart', e => e.preventDefault());
   }
-  if (typeof window !== 'undefined') window.addEventListener('resize', () => { const r = document.querySelector('.qd'); if (r) acertar(r); });
+  if (typeof window !== 'undefined' && window.visualViewport) window.visualViewport.addEventListener('resize', () => { const r = document.querySelector('.qd'); if (r) { acertar(r); if (repor) repor(); } });
+  if (typeof window !== 'undefined') window.addEventListener('resize', () => { const r = document.querySelector('.qd'); if (r) { acertar(r); if (repor) repor(); } });
 
   return { html, ligar, segurar, fecharNovo, acertar, cabos: () => LISTA };
 })();

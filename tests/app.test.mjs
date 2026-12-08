@@ -991,6 +991,19 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   const hash0 = await p.evaluate(() => location.hash);
   const vq = () => p.evaluate(() => { const q = document.querySelector('.qd'); return [q.classList.contains('qd-vq'), q.classList.contains('qd-tr'), getComputedStyle(document.querySelector('.qd-menu')).display]; });
   await arrasta(300, 500, 120, 505); assert.deepEqual(await vq(), [true, false, 'none'], 'do menu, arrastar para a esquerda leva a câmera ao quadro inteiro');
+  // 5.15.0: no quadro inteiro, a caixa e a porta aberta cabem na tela, no meio dela; a porta fica à direita da caixa
+  const lados = () => p.evaluate(() => { const u = sel => { let l = 1e9, r = -1e9; document.querySelectorAll(sel).forEach(e => { const b = e.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }); return [l, r]; }; return { caixa: u('[data-g="Moldura da caixa"] .qd-f'), porta: u('.qd-abre > .qd-f'), tela: innerWidth }; });
+  { const { caixa, porta, tela } = await lados();
+    assert.ok(caixa[0] >= 4 && porta[1] <= tela - 4, `o quadro inteiro cabe na tela: ${caixa[0]} a ${porta[1]} de ${tela}`);
+    assert.ok(Math.abs(caixa[0] - (tela - porta[1])) <= 10, `e fica no meio: sobram ${caixa[0]} à esquerda e ${tela - porta[1]} à direita`);
+    assert.ok(porta[0] >= caixa[1] - 6, 'a porta aberta fica à direita da caixa'); }
+  // 5.15.0: a porta gira junto com o dedo, da direita para a esquerda, antes de soltar
+  { await p.mouse.move(300, 500); await p.mouse.down(); await p.mouse.move(250, 500, { steps: 3 }); await p.mouse.move(200, 501, { steps: 3 });
+    const giro = await p.evaluate(() => +(/rotateY\((-?[0-9.]+)deg\)/.exec(document.querySelector('.qd-abre').style.transform) || [])[1]);
+    assert.ok(giro < -20 && giro > -160, `no meio do arrasto, a porta está a caminho: ${giro} graus`);
+    const { caixa, porta } = await lados(); assert.ok(porta[1] > caixa[1] - 2, 'a porta vem do lado direito da caixa');
+    await p.mouse.move(296, 500, { steps: 3 }); await p.waitForTimeout(120); await p.mouse.up();
+    assert.deepEqual(await vq(), [true, false, 'none'], 'devolvida ao ponto de partida e solta, a porta fica aberta'); }
   await arrasta(120, 500, 300, 505); assert.deepEqual(await vq(), [false, false, 'block'], 'e para a direita volta ao menu');
   await arrasta(300, 500, 120, 505); await arrasta(300, 500, 120, 505); assert.deepEqual(await vq(), [false, true, 'none'], 'do quadro inteiro, mais um arrasto para a esquerda fecha');
   await arrasta(120, 500, 300, 505); assert.deepEqual(await vq(), [false, false, 'block'], 'fechado, arrastar para a direita abre no menu');

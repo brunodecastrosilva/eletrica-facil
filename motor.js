@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.14.0';
+const VERSAO = '5.15.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -339,7 +339,11 @@ const qdTensao = i => i.tensao ? i.tensao + ' V' : '';
 const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').length; return `${plural(q.fileiras.length, 'fileira', 'fileiras')} de ${q.mods} módulos · ${n ? plural(n, 'circuito', 'circuitos') : 'nenhum circuito'}`; };
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.14.0', itens: [
+const NOVIDADES = [{ versao: '5.15.0', itens: [
+  'Início: a porta do quadro abre para a direita e fecha da direita para a esquerda, junto com o dedo.',
+  'Início: o quadro inteiro, com a porta aberta, cabe na tela e fica no meio dela.',
+  'Início: o movimento acompanha o dedo o tempo todo e assenta sem tranco ao soltar.',
+] }, { versao: '5.14.0', itens: [
   'Quadro: as descrições de todos os circuitos numa tela só, uma linha por circuito.',
   'Quadro: dá para escolher o rótulo do circuito e mudar um aparelho de fileira.',
   'Folha do quadro: módulo de 18 ou 17,5 mm, altura da etiqueta de 9 a 18 mm e uma régua de 100 mm para conferir a impressão.',

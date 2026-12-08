@@ -3,6 +3,28 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.15.0 · 2026-12-08
+
+O quadro do Início, depois de o Bruno gravar a tela no iPhone: fora do meio, movimento duro e a porta fechando contra o
+dedo.
+
+- **A porta fecha para o outro lado.** A dobradiça passou para a direita da caixa: a porta aberta, com o menu, fica à
+  direita, e a caixa aparece à esquerda dela. Ao arrastar para a esquerda, a porta vem fechando da direita para a
+  esquerda, junto com o dedo; ao arrastar para a direita, abre. Antes ela vinha da esquerda, contra o dedo.
+- **O quadro inteiro fica no meio da tela.** Na segunda posição, a caixa e a porta aberta cabem inteiras na largura, com
+  a mesma folga dos dois lados. Antes a caixa ficava grande e a porta, cortada na borda.
+- **O movimento acompanha o dedo.** A cena anda com o dedo desde o primeiro instante: a câmera se afasta do menu até o
+  quadro inteiro e, dali em diante, a porta gira conforme o dedo anda. Ao soltar, uma mola leva a cena à posição seguinte
+  (se o dedo passou de um terço do caminho ou soltou com impulso) ou a devolve, partindo da velocidade do dedo. Antes a
+  cena só deslizava para o lado e, ao soltar, a câmera e a porta trocavam de posição de uma vez, em 0,9 s.
+- A sombra da porta na parede aparece só quando a porta está quase encostada. Antes ela aparecia inteira antes de a
+  porta chegar.
+- A altura da tela é medida de novo logo depois de o Início nascer e quando a área visível muda: no iPhone, com o app
+  instalado, o quadro podia ficar mais baixo que o meio (palpite do Claude sobre a captura do Bruno; não deu para
+  reproduzir fora do aparelho).
+- As posições e a regra não mudaram: menu, quadro inteiro e quadro fechado; arrastar para a esquerda avança e para a
+  direita volta; tocar na porta fechada abre. O miolo do quadro (aparelhos e cabos) é o mesmo.
+
 ## 5.14.0 · 2026-12-08
 
 O que ficou ruim na primeira versão do quadro, corrigido (pedido do Bruno).

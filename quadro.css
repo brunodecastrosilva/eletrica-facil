@@ -108,14 +108,14 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-noite .qd-pg-tx span,.qd-noite .qd-pg-pe{color:#16171A}
 
 /* ---------- a entrada: quadro fechado, a porta abre, os aparelhos armam e a câmera chega perto do menu ---------- */
-.qd-cam{left:195px;top:392px;transform:scale(1.62) translateX(46.6px);animation:qd-cam 2.65s linear var(--qd-ja,0s) backwards}
-@keyframes qd-cam{0%{transform:scale(1.6) translateX(calc(-81px + var(--qd-f0,0px)))}64.2%{transform:scale(1.6) translateX(calc(-81px + var(--qd-f0,0px)));animation-timing-function:cubic-bezier(.45,0,.2,1)}100%{transform:scale(1.62) translateX(46.6px)}}
-.qd-dedo{transition:transform .9s cubic-bezier(.45,0,.2,1)}
+.qd-cam{left:195px;top:392px;transform:scale(1.62) translateX(-208.6px);animation:qd-cam 2.65s linear var(--qd-ja,0s) backwards}
+@keyframes qd-cam{0%{transform:scale(1.6) translateX(calc(-81px - var(--qd-f0,0px)))}64.2%{transform:scale(1.6) translateX(calc(-81px - var(--qd-f0,0px)));animation-timing-function:cubic-bezier(.45,0,.2,1)}100%{transform:scale(1.62) translateX(-208.6px)}}
+.qd-dedo{transition:transform .55s cubic-bezier(.2,.8,.25,1)}
 .qd-dedo.qd-seg{transition:none}
 /* a cena fica parada (5.9.6): o balanço sem fim não servia a nada e gastava bateria; ela só se move com o dedo */
-.qd-gira{transform:rotateX(-2deg) rotateY(4deg)}
+.qd-gira{transform:rotateX(-2deg) rotateY(-4deg)}
 .qd-abre{animation:qd-abre 1.65s linear var(--qd-ja,0s) backwards}
-@keyframes qd-abre{0%{transform:rotateY(180deg)}48.5%{transform:rotateY(180deg);animation-timing-function:cubic-bezier(.45,.05,.2,1)}100%{transform:rotateY(0deg)}}
+@keyframes qd-abre{0%{transform:rotateY(-180deg)}48.5%{transform:rotateY(-180deg);animation-timing-function:cubic-bezier(.45,.05,.2,1)}100%{transform:rotateY(0deg)}}
 /* a sombra da porta na parede chega quando a porta encosta */
 .qd-sombra{animation:qd-sombra 1.65s linear var(--qd-ja,0s) backwards}
 @keyframes qd-sombra{0%,82%{opacity:0}100%{opacity:1}}
@@ -135,18 +135,18 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 /* depois da entrada, ou do primeiro toque, a tela nasce pronta */
 .qd-ja .qd-cam,.qd-ja .qd-abre,.qd-ja .qd-sombra,.qd-ja .qd-alav,.qd-ja .qd-l0{animation:none}
 .qd-ja .qd-l1,.qd-ja .qd-l2,.qd-ja .qd-l3,.qd-ja .qd-l4{animation:none}
-/* o quadro fechado pela pessoa: a porta gira de volta e a câmera volta para ela; ao abrir, o caminho inverso */
-.qd-ja .qd-cam,.qd-ja .qd-abre{transition:transform .9s cubic-bezier(.45,0,.2,1)}
-.qd-ja .qd-sombra{transition:opacity .3s linear}
-.qd-tr .qd-cam{transform:scale(1.6) translateX(calc(-81px + var(--qd-f0,0px)))}
-.qd-tr .qd-abre{transform:rotateY(180deg)}
-/* 5.11.2: a câmera no quadro inteiro, com a porta aberta; o menu sai do alcance até a câmera voltar */
-.qd-vq .qd-cam{transform:scale(1.6) translateX(calc(-81px + var(--qd-f0,0px)))}
+/* depois da entrada, quem move a câmera, a porta e a sombra é quadro.js, quadro a quadro, com o dedo (5.15.0): não há
+   transição de CSS nelas. As regras abaixo valem só para o primeiro desenho da tela, antes de quadro.js ligar. */
+.qd-tr .qd-cam{transform:scale(1.6) translateX(calc(-81px - var(--qd-f0,0px)))}
+.qd-tr .qd-abre{transform:rotateY(-180deg)}
+/* a câmera no quadro inteiro, com a porta aberta: a caixa e a porta cabem na tela, no meio dela (5.15.0); o menu sai do
+   alcance até a câmera voltar */
+.qd-vq .qd-cam{transform:scale(var(--qd-vs,1.08)) translateX(var(--qd-vt,-161.5px))}
 .qd-vq .qd-menu{display:none}
 .qd-arr .qd-ov{background:transparent!important}
 .qd-lista{animation:qd-mostra-lista 1.2s step-end var(--qd-ja,0s) backwards}
 @keyframes qd-mostra-lista{from{visibility:hidden}to{visibility:visible}}
-.qd-ja .qd-lista{animation:none;transition:visibility 0s .45s}
+.qd-ja .qd-lista{animation:none}
 .qd-tr .qd-lista{visibility:hidden}
 .qd-tr .qd-sombra{opacity:0}
 /* o botão de fechar chega quando a porta acaba de abrir */
@@ -182,7 +182,7 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-tampa:focus-visible{opacity:1;pointer-events:auto}
 .qd-tampa:focus-visible{outline:none}
 .qd-tampa:focus-visible span{outline:2.5px solid var(--kf-focus);outline-offset:2px}
-#qd-porta{display:none;z-index:5;left:calc(69px + 1.6 * var(--qd-f0,0px));top:82px;width:252px;height:620px}
+#qd-porta{display:none;z-index:5;left:calc(69px - 1.6 * var(--qd-f0,0px));top:82px;width:252px;height:620px}
 .qd-tr #qd-porta{display:block}
 .qd-tr .qd-menu{display:none}
 
