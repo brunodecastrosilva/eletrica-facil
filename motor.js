@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.15.0';
+const VERSAO = '5.15.1';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -339,8 +339,9 @@ const qdTensao = i => i.tensao ? i.tensao + ' V' : '';
 const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').length; return `${plural(q.fileiras.length, 'fileira', 'fileiras')} de ${q.mods} módulos · ${n ? plural(n, 'circuito', 'circuitos') : 'nenhum circuito'}`; };
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.15.0', itens: [
-  'Início: a porta do quadro abre para a direita e fecha da direita para a esquerda, junto com o dedo.',
+const NOVIDADES = [{ versao: '5.15.1', itens: [
+  'Início: a porta do quadro voltou para a esquerda. Arrastar para a direita fecha; para a esquerda, abre.',
+] }, { versao: '5.15.0', itens: [
   'Início: o quadro inteiro, com a porta aberta, cabe na tela e fica no meio dela.',
   'Início: o movimento acompanha o dedo o tempo todo e assenta sem tranco ao soltar.',
 ] }, { versao: '5.14.0', itens: [

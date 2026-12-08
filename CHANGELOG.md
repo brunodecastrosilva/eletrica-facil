@@ -3,6 +3,19 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.15.1 · 2026-12-08
+
+Correção de uma leitura errada do Claude na 5.15.0. O Bruno pediu que a porta fechasse "para o outro lado" falando do
+lado para onde o dedo desliza, não do lado da dobradiça.
+
+- **A porta voltou para a esquerda.** A dobradiça fica à esquerda da caixa, como sempre foi: a porta aberta, com o menu,
+  fica à esquerda, e a caixa à direita dela.
+- **O arrasto mudou de sentido.** Arrastar para a direita avança: do menu ao quadro inteiro e, dele, fecha a porta, que
+  vem da esquerda para a direita junto com o dedo. Arrastar para a esquerda volta: abre a porta e chega ao menu. Antes
+  era o contrário, e a porta vinha contra o dedo.
+- Fica o que a 5.15.0 trouxe: o quadro inteiro no meio da tela, a cena que acompanha o dedo e assenta com mola, e a
+  sombra que só aparece com a porta quase encostada.
+
 ## 5.15.0 · 2026-12-08
 
 O quadro do Início, depois de o Bruno gravar a tela no iPhone: fora do meio, movimento duro e a porta fechando contra o
