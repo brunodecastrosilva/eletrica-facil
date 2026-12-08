@@ -3,12 +3,17 @@
 // Bibliotecas (QR code, PDF, fontes) têm versão fixa: usa a guardada.
 // O cache leva a versão do app (package.json); cada app só apaga as próprias cópias antigas,
 // porque os apps do projeto dividem o mesmo endereço (github.io).
-const CACHE = 'eletrica-facil-5.15.1';
+const CACHE = 'eletrica-facil-5.16.0';
 const APP = ['./', './index.html', './estilo.css', './quadro.css', './icones.js', './motor.js', './documento.js', './quadro.js', './quadro3d.js', './vendor/three.min.js', './quadro3d/modelo.json', './quadro3d/atlas.png', './telas.js', './circuitos.js', './raio.js', './guia.js', './casca.js', './comum/kit-facil.js', './comum/kit-facil.css', './comum/kit-jogo.js', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/perigo.png'];
 const LIBS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
+// as bibliotecas que o app só baixa quando usa (o PDF e o QR code do Pix) vêm junto na instalação (5.16.0, G-8): sem
+// isso, quem instalava o app e nunca tinha feito um PDF com internet ficava sem PDF e sem QR code na obra, sem sinal.
+// Vão com CORS, para a impressão digital (SRI) conferir; se o CDN não responder, a instalação segue sem elas.
+const LIBS_JA = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
+  const libs = c => Promise.all(LIBS_JA.map(u => fetch(u, { mode: 'cors' }).then(r => r.ok ? c.put(u, r) : null).catch(() => null)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP).then(() => libs(c))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('eletrica-facil-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

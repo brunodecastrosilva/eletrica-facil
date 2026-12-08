@@ -32,7 +32,7 @@ function janelaNovo() {
   const op = (tipo, icone, titulo, texto) => `<button type="button" class="opcao" data-novo-tipo="${tipo}"><span class="op-ic">${icone}</span><span class="op-tx"><b>${titulo}</b><small>${texto}</small></span>${IC.seta}</button>`;
   janela({ titulo: 'Novo documento', sub: 'O que você vai fazer?',
     corpo: `<div class="opcoes">${op('orc', IC.docs, 'Orçamento', 'Antes do serviço: o cliente aprova e você executa.')}${op('rel', IC.recibo, 'Relatório', 'Depois do serviço: para cobrar o que já foi feito.')}${op('qdr', PIC.quadro, 'Quadro', 'Etiquetas, advertência e tabela dos circuitos do quadro.')}</div>`,
-    aoMontar: j => j.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b) { fecharJanela(true); novoPorTipo(b.dataset.novoTipo); } }) });
+    aoMontar: j => j.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b) seguir(() => novoPorTipo(b.dataset.novoTipo)); }) });
 }
 
 /* ================= Início (5.6.0): o quadro de distribuição, com o menu na porta (quadro.js) =================
@@ -86,9 +86,9 @@ TELAS.docs = {
     const temDoc = docs.some(d => !docVazio(d)), tem = temDoc || quadros.some(q => !quadroVazio(q));
     return `${barraTopo()}
     <main class="tela" id="conteudo">
-      ${KitFacil.ui.cabecalho({ titulo: 'Documentos', sub: 'O que há para receber, os orçamentos e relatórios, do rascunho ao recibo, e os quadros identificados.' })}
+      ${KitFacil.ui.cabecalho({ titulo: 'Documentos', sub: 'Orçamentos, relatórios e quadros, com o que há para receber.' })}
       ${tem ? `${temDoc ? resumoDocs() : ''}
-        <div class="busca"><span class="busca-ic">${IC.busca}</span><input id="dc-q" class="kf-entrada" type="search" value="${esc(buscaDocs)}" placeholder="Buscar por cliente, serviço ou quadro" aria-label="Buscar documento"></div>
+        <div class="busca"><span class="busca-ic">${IC.busca}</span><input id="dc-q" class="kf-entrada" type="search" value="${esc(buscaDocs)}" placeholder="Buscar cliente, serviço ou quadro" aria-label="Buscar documento"></div>
         ${segmento('Filtrar documentos', 'filtro', [['todos', 'Todos'], ['orc', 'Orçamentos'], ['rel', 'Relatórios'], ['qdr', 'Quadros']], filtroDocs)}
         <div id="dc-lista" aria-live="polite">${docsCorpo()}</div>`
       : KitFacil.ui.vazio({ titulo: 'Nenhum documento ainda', texto: 'Os orçamentos, os relatórios e os quadros que você fizer ficam guardados aqui. O + cria o primeiro.', icone: IC.docs,
@@ -335,7 +335,7 @@ function janelaCondicoes(d) {
       ${lin('data-j="desc"', IC.desconto, 'Desconto', c.desc ? `${d.descPct ? d.descPct + '% · ' : ''}${BRL(c.desc)}` : 'Sem desconto', !c.desc)}
       ${lin('data-j="obs"', IC.nota, 'Observações', obs || 'Nenhuma', !obs)}
     </div>`,
-    aoMontar: j => j.addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; fecharJanela(true); janelaCond(d, b.dataset.j); }) });
+    aoMontar: j => j.addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; seguir(() => janelaCond(d, b.dataset.j)); }) });
 }
 // o botão do pé: o próximo passo do documento
 function avancar(d, passo) {
@@ -381,7 +381,7 @@ function lerCliente(j) {
 function janelaNovoCliente(tipo, depois) {
   janela({ titulo: tipo === 'rel' ? 'Para quem é o relatório?' : 'Para quem é o orçamento?', sub: 'Nome, telefone e endereço do serviço saem no documento.',
     corpo: camposCliente({}), pe: '<button type="button" class="kf-btn kf-pri" data-salvar>Começar</button>',
-    aoMontar: j => { $('[data-salvar]', j).onclick = () => { const c = lerCliente(j); if (!c) return; fecharJanela(true); depois(c); }; } });
+    aoMontar: j => { $('[data-salvar]', j).onclick = () => { const c = lerCliente(j); if (!c) return; seguir(() => depois(c)); }; } });
 }
 function janelaCliente(d) {
   janela({ titulo: 'Cliente', sub: 'Nome, telefone e endereço do serviço saem no documento.',
@@ -486,7 +486,7 @@ function janelaLinha(d, l, tipoNovo = '', com = '', depois = null) {
           if (tipo !== 'mat') Object.assign(v, { base, cond, motivo: $('#ln-m', j).value.trim() });
         }
         if (nova) d.linhas.push(acertaLinha({ id: uid(), pid: '', tipo, com, ...v })); else Object.assign(l, acertaLinha({ ...l, ...v }));
-        mudouDoc(d); if (depois) { fecharJanela(true); depois(); } else { fecharJanela(); redesenhar(); }
+        mudouDoc(d); if (depois) seguir(depois); else { fecharJanela(); redesenhar(); }
       };
       $('[data-tirar]', j)?.addEventListener('click', () => {
         const i = d.linhas.indexOf(l); d.linhas.splice(i, 1); mudouDoc(d); fecharJanela(); redesenhar();
@@ -517,7 +517,7 @@ function janelaComodo(d, depois) {
       const b = e.target.closest('[data-cm]'), outro = e.target.closest('[data-cm-outro]'); if (!b && !outro) return;
       const base = b ? b.dataset.cm : $('#cm-n', j).value.trim();
       if (!base) { KitFacil.apontar($('#cm-n', j)); return aviso('Escreva o nome do cômodo.'); }
-      const nome = novoComodo(d, base); tocarDoc(d); fecharJanela(true); redesenhar(); depois(nome);
+      const nome = novoComodo(d, base); tocarDoc(d); seguir(() => { redesenhar(); depois(nome); });
     }) });
 }
 // Somar serviço. Na primeira vez, antes do primeiro serviço, o app pede o que faltou na abertura: os seus dados, que saem
@@ -605,7 +605,7 @@ function janelaSomar(d, com0, aba0) {
       ${porTempo()}
       ${KitFacil.ui.adicionar({ rotulo: 'Linha só neste documento', attrs: 'data-avulsa' })}`;
   };
-  const sai = () => { fecharJanela(true); salvarAjustes(); redesenhar(); };
+  const sai = () => { salvarAjustes(); redesenhar(); };   // quem chama abre a janela seguinte no lugar desta (troca do Kit)
   // serviço novo, criado aqui: fica nos seus Preços e já entra no documento; a janela de somar volta
   const criar = o => { const c0 = com; sai(); janelaItem(null, { ...o, doc: d, aoSalvar: p => { somarItem(d, p, d.comodos.length ? c0 : ''); janelaSomar(d, c0, 'serv'); aviso(`${p.nome}: salvo nos seus Preços e somado.`); }, aoFechar: () => janelaSomar(d, c0, 'serv') }); };
   janela({ titulo: com ? com : 'Somar serviço', contexto: com ? 'Levantamento · ' + nomeDoc(d) : '', alta: true, aoFechar: () => { salvarAjustes(); redesenhar(); },
@@ -684,7 +684,7 @@ function somarItem(d, p, cm) {
 function janelaDiaria(depois) {
   janela({ titulo: 'Quanto é a sua diária?', sub: 'Para obra longa, um valor fechado por dia. Fica guardado em Ajustes, Cobrança.',
     corpo: campo('dr-v', 'Valor da diária', campoDinheiro('dr-v', ajustes.diaria)), pe: '<button type="button" class="kf-btn kf-pri" data-salvar>Salvar</button>',
-    aoMontar: j => { $('[data-salvar]', j).onclick = () => { const v = lerDinheiro($('#dr-v', j)); if (!v) { KitFacil.apontar($('#dr-v', j)); return aviso('Escreva o valor da diária.'); } ajustes.diaria = v; salvarAjustes(); fecharJanela(true); depois(); }; } });
+    aoMontar: j => { $('[data-salvar]', j).onclick = () => { const v = lerDinheiro($('#dr-v', j)); if (!v) { KitFacil.apontar($('#dr-v', j)); return aviso('Escreva o valor da diária.'); } ajustes.diaria = v; salvarAjustes(); seguir(depois); }; } });
 }
 // Os seus dados que saem na proposta. Pedidos na abertura (com Pular) e, para quem pulou, antes do primeiro serviço.
 const CAMPOS_ELE = [['nome', 'Seu nome', 'Ex.: Carlos Pereira', 'autocapitalize="words" autocomplete="name"'], ['fone', 'WhatsApp', '(11) 90000-0000', 'inputmode="tel" autocomplete="tel"'],
@@ -703,7 +703,7 @@ function janelaDados(depois, contexto = '') {
       const o = { ...ajustes }, falta = lerEletricista(j, o);
       falta.forEach(x => KitFacil.apontar($(x[1], j)));
       if (falta.length) return aviso(`Falta ${falta.map(x => x[2]).join(' e ')}.`);
-      CAMPOS_ELE.forEach(([k]) => { ajustes[k] = o[k]; }); salvarAjustes(); fecharJanela(true); depois();
+      CAMPOS_ELE.forEach(([k]) => { ajustes[k] = o[k]; }); salvarAjustes(); seguir(depois);
     }; } });
 }
 const selCom = (d, id, atual) => `<select id="${id}" class="kf-entrada">${[...d.comodos.map(c => [c, c]), ['', 'Geral, sem cômodo']].map(([v, n]) => `<option value="${esc(v)}"${v === (atual || '') ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
@@ -755,7 +755,7 @@ function janelaMatNovo(nome, depois) {
       const un = $('#mn-u', j).value, v = lerDinheiro($('#mn-p', j));
       let p = precos.find(x => x.cat === CAT_MATERIAL && dobra(x.nome) === dobra(n));
       if (!p && v) { if (!cats.some(c => c.id === CAT_MATERIAL)) cats.push(catsBanco().find(c => c.id === CAT_MATERIAL)); p = acertaPreco({ id: uid(), cat: CAT_MATERIAL, nome: n, un, min: 0, fixo: true, preco: v }); precos.push(p); salvarPrecos(); }
-      fecharJanela(true); depois({ nome: p ? p.nome : n, un: p ? p.un : un, p });
+      seguir(() => depois({ nome: p ? p.nome : n, un: p ? p.un : un, p }));
     }; } });
 }
 function janelaPrecoMats(d, faltam, depois) {
@@ -767,7 +767,7 @@ function janelaPrecoMats(d, faltam, depois) {
       if (k >= 0) { KitFacil.apontar($('#pm-' + k, j)); return aviso(`Falta o preço de ${faltam[k].nome}.`); }
       if (!cats.some(c => c.id === CAT_MATERIAL)) cats.push(catsBanco().find(c => c.id === CAT_MATERIAL));
       faltam.forEach((m, i) => { const p = acertaPreco({ id: uid(), cat: CAT_MATERIAL, nome: m.nome, un: m.un, min: 0, fixo: true, preco: V[i] }); precos.push(p); d.mats.forEach(x => { if (!x.pid && dobra(x.nome) === dobra(m.nome)) { x.pid = p.id; x.pu = p.preco; } }); });
-      salvarPrecos(); fecharJanela(true); depois();
+      salvarPrecos(); seguir(depois);
     }; } });
 }
 /* ---------- Lista de materiais: a soma do que foi contado. Só para quem usa o app ---------- */
@@ -800,7 +800,7 @@ function janelaMats(d) {
         if (t.closest('[data-por]')) {
           const pronto = () => mexer(d, () => { porNoOrcamento(d); mudouDoc(d); redesenhar(); aviso('Material no orçamento.'); });
           const faltam = listaMats(d).filter(m => m.quem === 'eu' && !precoMat(m)).filter((m, i, a) => a.findIndex(y => dobra(y.nome) === dobra(m.nome)) === i);
-          if (faltam.length) { fecharJanela(true); return janelaPrecoMats(d, faltam, pronto); }
+          if (faltam.length) return seguir(() => janelaPrecoMats(d, faltam, pronto));
           fecharJanela(); return pronto();
         }
         if (t.closest('[data-lcli]')) { window.open(linkWhats(d.cliente.fone, mensagemLista(d)), '_blank', 'noopener'); }
@@ -901,21 +901,22 @@ function janelaMenu(d) {
       const b = e.target.closest('[data-m]'); if (!b) return;
       const m = b.dataset.m;
       if (m === 'pdf') { if (await gerarPDF(null, () => montarPDF(d), nomeArquivo(TIPO[d.tipo].arquivo, d))) fecharJanela(); return; }
-      fecharJanela(true);
-      if (m === 'quadro') { const q = quadros.find(x => x.doc === d.id); return q ? ir('/q/' + q.id) : janelaNovoQuadro({ cliente: d.cliente, doc: d.id }); }
-      if (m === 'copia') {
-        const n = acertaDoc({ ...clone(d), id: uid(), exemplo: false, etapa: 'rascunho', tempoOk: false, pagos: [], enviadoEm: null, aprovadoEm: null, criado: Date.now(), mudou: Date.now(), feito: d.tipo === 'rel' ? Date.now() : null });
-        n.linhas.forEach(l => { l.id = uid(); }); n.num = ++ajustes.seq; salvarAjustes(); docs.unshift(n); salvarDocs(); ir('/d/' + n.id, true); return aviso('Documento duplicado.');
-      }
-      if (m === 'volta') {
-        const antes = d.etapa, pg = d.pagos; d.etapa = E[i - 1]; if (antes === 'recebido') d.pagos = []; tocarDoc(d); redesenhar();
-        return aviso(`Voltou para ${NOME_ETAPA[d.etapa]}.${antes === 'recebido' ? ' Os recebimentos saíram.' : ''}`, { label: 'Desfazer', run: () => { d.etapa = antes; d.pagos = pg; tocarDoc(d); redesenhar(); } });
-      }
-      if (m === 'recusa') { d.etapa = 'recusado'; tocarDoc(d); redesenhar(); return aviso('Marcado como recusado.', { label: 'Desfazer', run: () => { d.etapa = 'enviado'; tocarDoc(d); redesenhar(); } }); }
-      if (m === 'excluir') confirmar(`Excluir ${nomeDoc(d).toLowerCase()}?`, `${d.cliente.nome ? `O documento de ${d.cliente.nome}` : 'Este documento'} sai deste aparelho${SY.ligada() ? ' e dos outros aparelhos conectados' : ''}.`, 'Excluir documento', () => {
-        const i2 = docs.indexOf(d); docs.splice(i2, 1); salvarDocs(); sairDoc();
-        aviso('Documento excluído.', { label: 'Desfazer', run: () => { docs.splice(Math.min(i2, docs.length), 0, d); d.mudou = Date.now(); salvarDocs(); redesenhar(); } });
-      }, { desfaz: 'Dá para desfazer logo depois.' });
+      seguir(() => {   // a opção seguinte entra no lugar desta janela (troca do Kit) ou troca de tela
+        if (m === 'quadro') { const q = quadros.find(x => x.doc === d.id); return q ? ir('/q/' + q.id) : janelaNovoQuadro({ cliente: d.cliente, doc: d.id }); }
+        if (m === 'copia') {
+          const n = acertaDoc({ ...clone(d), id: uid(), exemplo: false, etapa: 'rascunho', tempoOk: false, pagos: [], enviadoEm: null, aprovadoEm: null, criado: Date.now(), mudou: Date.now(), feito: d.tipo === 'rel' ? Date.now() : null });
+          n.linhas.forEach(l => { l.id = uid(); }); n.num = ++ajustes.seq; salvarAjustes(); docs.unshift(n); salvarDocs(); ir('/d/' + n.id, true); return aviso('Documento duplicado.');
+        }
+        if (m === 'volta') {
+          const antes = d.etapa, pg = d.pagos; d.etapa = E[i - 1]; if (antes === 'recebido') d.pagos = []; tocarDoc(d); redesenhar();
+          return aviso(`Voltou para ${NOME_ETAPA[d.etapa]}.${antes === 'recebido' ? ' Os recebimentos saíram.' : ''}`, { label: 'Desfazer', run: () => { d.etapa = antes; d.pagos = pg; tocarDoc(d); redesenhar(); } });
+        }
+        if (m === 'recusa') { d.etapa = 'recusado'; tocarDoc(d); redesenhar(); return aviso('Marcado como recusado.', { label: 'Desfazer', run: () => { d.etapa = 'enviado'; tocarDoc(d); redesenhar(); } }); }
+        if (m === 'excluir') confirmar(`Excluir ${nomeDoc(d).toLowerCase()}?`, `${d.cliente.nome ? `O documento de ${d.cliente.nome}` : 'Este documento'} sai deste aparelho${SY.ligada() ? ' e dos outros aparelhos conectados' : ''}.`, 'Excluir documento', () => {
+          const i2 = docs.indexOf(d); docs.splice(i2, 1); salvarDocs(); sairDoc();
+          aviso('Documento excluído.', { label: 'Desfazer', run: () => { docs.splice(Math.min(i2, docs.length), 0, d); d.mudou = Date.now(); salvarDocs(); redesenhar(); } });
+        }, { desfaz: 'Dá para desfazer logo depois.' });
+      });
     }) });
 }
 
@@ -1063,9 +1064,9 @@ function janelaItem(p, o = {}) {
         if (!cats.some(c => c.id === x.cat)) { const cb = catsBanco().find(c => c.id === x.cat); if (cb) cats.push(cb); }
         const v = acertaPreco({ id: p ? p.id : uid(), cat: x.cat, nome: x.nome, un: x.un, min: fixo ? 0 : x.min, fixo, preco: fixo ? x.preco : 0, reais: x.reais, acao: mat() ? '' : x.acao, obj: x.obj });
         if (novo) precos.push(v); else Object.assign(p, v);
-        salvarPrecos(); fecharJanela(true);
-        if (o.aoSalvar) return o.aoSalvar(v);
-        redesenhar(); aviso(novo ? `${v.nome}: salvo nos seus Preços.` : 'Preço salvo.');
+        salvarPrecos();
+        if (o.aoSalvar) return seguir(() => o.aoSalvar(v));
+        fecharJanela(true); redesenhar(); aviso(novo ? `${v.nome}: salvo nos seus Preços.` : 'Preço salvo.');
       };
       $('[data-tirar]', j)?.addEventListener('click', () => confirmar('Excluir este item?', `"${p.nome}" sai dos seus Preços. Os documentos já feitos não mudam.`, 'Excluir item', () => {
         const i = precos.indexOf(p); precos.splice(i, 1); salvarPrecos(); redesenhar();
@@ -1098,8 +1099,8 @@ function janelaHora(depois, contexto = '') {
         ler(); const h = atual();
         if (!h) { KitFacil.apontar($(modo === 'digitar' ? '#hr-v' : '#hr-h', j)); return aviso(modo === 'digitar' ? 'Escreva o valor da sua hora.' : 'Preencha os três números da conta.'); }
         ajustes.hora = h; if (modo === 'conta') { ajustes.hTirar = T; ajustes.hCustos = C; ajustes.hHoras = Hh; }
-        salvarAjustes(); fecharJanela(true);
-        if (depois) depois(); else { redesenhar(); aviso(`A sua hora agora é ${BRL(h)}.`); }
+        salvarAjustes();
+        if (depois) seguir(depois); else { fecharJanela(true); redesenhar(); aviso(`A sua hora agora é ${BRL(h)}.`); }
       });
     } });
 }

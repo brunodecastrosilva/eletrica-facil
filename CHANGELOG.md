@@ -3,6 +3,28 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.16.0 · 2026-12-08
+
+Auditoria do banco de prompts (G-1 a G-11), com as correções que eram do Claude.
+
+- **Janela que leva a outra (G-1).** Das Condições para o Pagamento, do Novo para o cliente, da Somar para o Novo
+  serviço e nas outras 28 passagens: a janela velha descia pelo pé enquanto a nova subia do pé, as duas ao mesmo tempo.
+  A causa era o app fechar a janela antes de abrir a seguinte, o que tirava do Kit a troca. Agora a janela fica aberta
+  até o passo seguinte: se ele abre outra, o Kit faz a troca (a borda vai da altura antiga para a nova, num movimento
+  só); se troca de tela, a troca de tela a fecha; se não faz nenhum dos dois, ela fecha depois.
+- **Sem internet, instalado (G-8).** O PDF (jsPDF) e o QR code do Pix só eram baixados na primeira vez que se usavam:
+  quem instalou e nunca fez um PDF com internet ficava sem PDF e sem QR code na obra. Agora vêm na instalação.
+- **Rótulos do quadro (G-11).** Um circuito com o rótulo "C2" escolhido e o circuito seguinte, numerado pelo app,
+  saíam os dois "C2" na etiqueta e na tabela. Agora a numeração pula o rótulo escolhido, e escolher um rótulo que já está
+  no quadro é recusado, com o motivo.
+- **Fluidez do Início (G-7).** O desenho em 3D lia a posição do quadro a cada quadro de vídeo, para sempre, mesmo
+  parado. Agora ele para quando nada mexe e acorda com o dedo, com as animações e com a tela que muda de tamanho.
+- **Pixel a pixel (G-2).** O filtro de Documentos em 320 px: "Orçamentos" passava 6 px da sua coluna e encostava em
+  "Relatórios"; agora cada coluna tem a medida do nome. Os ícones das categorias em Somar serviço tinham 12 px num
+  quadrado de 32 px; agora 20 px. Na miniatura da fileira, rótulo comprido num módulo (ex.: BOMBA) diminui para caber.
+- **Textos e outros acertos.** Documentos com subtítulo e busca mais curtos (a busca cortava em 320 px); Privacidade diz que os quadros e o logotipo também
+  ficam no aparelho; o anel do convite ao guia pulsa três vezes, não para sempre; o "Pular para o conteúdo" com 44 px.
+
 ## 5.15.1 · 2026-12-08
 
 Correção de uma leitura errada do Claude na 5.15.0. O Bruno pediu que a porta fechasse "para o outro lado" falando do

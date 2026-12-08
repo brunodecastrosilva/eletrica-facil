@@ -12,7 +12,7 @@ const qdCurto = (i, R) => i.tipo === 'reserva' ? 'RES' : R[i.id];
 // a fileira desenhada como a etiqueta: cada aparelho com a largura dos seus módulos; o que sobra fica tracejado
 function qdFaixa(q, k, R, sel = '') {
   const f = q.fileiras[k], livre = q.mods - qdUsados(f);
-  const cel = i => i.tipo === 'reserva' ? `<span class="qi-cel qi-reserva${i.id === sel ? ' qi-sel' : ''}"></span>`.repeat(i.polos) : `<span class="qi-cel qi-${i.tipo}${i.id === sel ? ' qi-sel' : ''}" style="flex-grow:${i.polos};--qi-g:${i.polos}">${i.tipo === 'reserva' ? '' : `<b>${esc(R[i.id])}</b>${i.amp ? `<small>${i.amp} A</small>` : ''}`}</span>`;
+  const cel = i => i.tipo === 'reserva' ? `<span class="qi-cel qi-reserva${i.id === sel ? ' qi-sel' : ''}"></span>`.repeat(i.polos) : `<span class="qi-cel qi-${i.tipo}${i.id === sel ? ' qi-sel' : ''}" style="flex-grow:${i.polos};--qi-g:${i.polos}">${i.tipo === 'reserva' ? '' : `<b${R[i.id].length <= 3 * i.polos ? '' : i.polos === 1 ? ' class="qi-vert"' : ` style="font-size:${Math.max(8, Math.floor(13 * 3 * i.polos / R[i.id].length))}px"`}>${esc(R[i.id])}</b>${i.amp ? `<small>${i.amp} A</small>` : ''}`}</span>`;
   return `<div class="qi-faixa${q.mods > 12 ? ' qi-longa' : ''}" aria-hidden="true" style="--qi-m:${q.mods}">${f.map(cel).join('')}${'<span class="qi-cel qi-livre"></span>'.repeat(Math.max(0, livre))}</div>`;
 }
 function qdFileira(q, k, R) {
@@ -117,7 +117,9 @@ function janelaLocalQd(q) {
 const QD_AMP = { circ: [6, 10, 16, 20, 25, 32, 40, 50, 63], geral: [25, 32, 40, 50, 63, 70, 80, 100, 125], dr: [25, 40, 63, 80, 100], outro: [] };
 const QD_POLOS = { circ: [1, 2, 3], geral: [1, 2, 3, 4], dr: [2, 4], outro: [1, 2, 3, 4] };
 function janelaItemQd(q, k, item) {
-  const novo = !item, f = q.fileiras[k], nAuto = 'C' + (item && item.tipo === 'circ' ? qdItens(q).filter(i => i.tipo === 'circ').indexOf(item) + 1 : qdItens(q).filter(i => i.tipo === 'circ').length + 1);
+  const novo = !item, f = q.fileiras[k];
+  // o número que o app dá ao circuito sem rótulo escolhido: o do lugar dele (o novo entra no fim desta fileira)
+  const nAuto = (() => { const c = clone(q), alvo = item ? c.fileiras.flat().find(i => i.id === item.id) : { id: '-novo-', tipo: 'circ', rot: '' }; if (!item) c.fileiras[k].push(alvo); alvo.rot = ''; alvo.tipo = 'circ'; return qdRotulos(c)[alvo.id]; })();
   const ult = [...qdItens(q)].reverse().find(i => i.tipo === 'circ');
   let e = item ? { ...item } : acertaItemQd({ tipo: 'circ', polos: ult ? ult.polos : 1, amp: ult ? ult.amp : 0, cond: ult ? ult.cond : '', tensao: ult ? ult.tensao : '', dr: ult ? ult.dr : false });
   let n = 1, outraAmp = !!e.amp && !(QD_AMP[e.tipo] || []).includes(e.amp);
@@ -174,6 +176,9 @@ function janelaItemQd(q, k, item) {
           return aviso('Tirado do quadro.', { label: 'Desfazer', run: () => { if (qdUsados(f) + item.polos <= q.mods) { f.splice(Math.min(a, f.length), 0, item); tocarQuadro(q); redesenhar(); } } });
         } else if (t.closest('[data-salvar]')) {
           ler(j); e = acertaItemQd(e);
+          // o rótulo escolhido não pode repetir outro do quadro: duas etiquetas iguais confundem quem vai desligar
+          const rotU = (e.tipo === 'circ' || e.tipo === 'outro') && e.rot && !(novo && n > 1) ? e.rot.toUpperCase() : '', R0 = qdRotulos(q), igual = rotU && qdItens(q).find(i => i !== item && R0[i.id] === rotU);
+          if (igual) { KitFacil.apontar($('#qi-rot', j)); return aviso(`${rotU} já está no quadro${igual.desc ? `: ${igual.desc}` : ''}. Escolha outro rótulo.`); }
           if (e.polos * n > cabe()) return aviso(cabe() < e.polos ? `Não cabe: ${cabe() === 1 ? 'sobra 1 módulo' : `sobram ${cabe()} módulos`} nesta fileira.` : `Cabem ${Math.floor(cabe() / e.polos)} nesta fileira.`);
           if (item) Object.assign(item, e); else for (let x = 0; x < n; x++) f.push(acertaItemQd({ ...e, id: '', rot: n > 1 && e.tipo === 'circ' ? '' : e.rot }));
           tocarQuadro(q); return fecharJanela();
@@ -205,13 +210,15 @@ function janelaMenuQd(q) {
       </div><button type="button" class="kf-btn kf-perigo kf-cheio" data-m="excluir">${IC.lixo}Excluir quadro</button>`,
     aoMontar: j => j.addEventListener('click', e => {
       const b = e.target.closest('[data-m]'); if (!b) return;
-      const m = b.dataset.m; fecharJanela(true);
-      if (m === 'doc') return ir('/d/' + d.id);
-      if (m === 'copia') { const n = acertaQuadro({ ...clone(q), id: uid(), doc: '', cliente: {}, criado: Date.now(), mudou: Date.now() }); n.fileiras.forEach(f => f.forEach(i => { i.id = uid(); })); quadros.unshift(n); salvarQuadros(); ir('/q/' + n.id, true); return aviso('Quadro duplicado, sem o cliente.'); }
-      confirmar('Excluir o quadro?', `${q.cliente.nome ? `O quadro de ${q.cliente.nome}` : 'Este quadro'} sai deste aparelho${SY.ligada() ? ' e dos outros aparelhos conectados' : ''}.`, 'Excluir quadro', () => {
-        const a = quadros.indexOf(q); quadros.splice(a, 1); salvarQuadros(); ir('/docs', true);
-        aviso('Quadro excluído.', { label: 'Desfazer', run: () => { quadros.splice(Math.min(a, quadros.length), 0, q); q.mudou = Date.now(); salvarQuadros(); redesenhar(); } });
-      }, { desfaz: 'Dá para desfazer logo depois.' });
+      const m = b.dataset.m;
+      seguir(() => {   // a opção seguinte entra no lugar desta janela (troca do Kit) ou troca de tela
+        if (m === 'doc') return ir('/d/' + d.id);
+        if (m === 'copia') { const n = acertaQuadro({ ...clone(q), id: uid(), doc: '', cliente: {}, criado: Date.now(), mudou: Date.now() }); n.fileiras.forEach(f => f.forEach(i => { i.id = uid(); })); quadros.unshift(n); salvarQuadros(); ir('/q/' + n.id, true); return aviso('Quadro duplicado, sem o cliente.'); }
+        confirmar('Excluir o quadro?', `${q.cliente.nome ? `O quadro de ${q.cliente.nome}` : 'Este quadro'} sai deste aparelho${SY.ligada() ? ' e dos outros aparelhos conectados' : ''}.`, 'Excluir quadro', () => {
+          const a = quadros.indexOf(q); quadros.splice(a, 1); salvarQuadros(); ir('/docs', true);
+          aviso('Quadro excluído.', { label: 'Desfazer', run: () => { quadros.splice(Math.min(a, quadros.length), 0, q); q.mudou = Date.now(); salvarQuadros(); redesenhar(); } });
+        }, { desfaz: 'Dá para desfazer logo depois.' });
+      });
     }) });
 }
 // a folha: tudo num arquivo só ou cada parte no seu

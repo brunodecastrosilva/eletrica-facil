@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.15.1';
+const VERSAO = '5.16.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -331,7 +331,13 @@ const qdItens = q => q.fileiras.flat();
 // quadro novo em que nada foi posto some ao sair dele (como o documento vazio)
 const quadroVazio = q => !qdItens(q).length && !q.cliente.nome && !q.cliente.end && !q.doc && q.nome === 'Quadro de distribuição';
 // o rótulo de cada posição: os circuitos são numerados na ordem das fileiras (C1, C2…)
-function qdRotulos(q) { let n = 0; const R = {}; qdItens(q).forEach(i => { R[i.id] = i.tipo === 'circ' ? (++n, i.rot ? i.rot.toUpperCase() : 'C' + n) : i.tipo === 'outro' ? (i.rot || 'OUTRO').toUpperCase() : QD_TIPO[i.tipo].rot; }); return R; }
+/* os rótulos das etiquetas. Os circuitos sem rótulo escolhido são numerados em ordem (C1, C2…), pulando os números que
+   algum rótulo escolhido já usa (o circuito de rótulo escolhido também conta na ordem, como antes): dois circuitos com o mesmo rótulo no quadro mandariam desligar o disjuntor errado
+   (5.16.0, G-11 de 08/12/2026) */
+function qdRotulos(q) {
+  const I = qdItens(q), R = {}, escolhidos = new Set(I.filter(i => (i.tipo === 'circ' || i.tipo === 'outro') && i.rot).map(i => i.rot.toUpperCase()));
+  let n = 0; I.forEach(i => { if (i.tipo === 'circ') { n++; if (!i.rot) while (escolhidos.has('C' + n)) n++; } R[i.id] = i.tipo === 'circ' ? (i.rot ? i.rot.toUpperCase() : 'C' + n) : i.tipo === 'outro' ? (i.rot || 'OUTRO').toUpperCase() : QD_TIPO[i.tipo].rot; });
+  return R; }
 const qdDesc = i => i.desc || (i.tipo === 'dr' ? `DR ${i.ma} mA` : QD_TIPO[i.tipo].desc);
 const qdDisj = i => i.tipo === 'reserva' ? '' : [i.tipo === 'outro' && !i.amp ? '' : i.polos + 'P', i.amp ? i.amp + ' A' : ''].filter(Boolean).join(' ');
 const qdCond = i => i.cond ? i.cond + ' mm²' : '';
@@ -339,7 +345,12 @@ const qdTensao = i => i.tensao ? i.tensao + ' V' : '';
 const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').length; return `${plural(q.fileiras.length, 'fileira', 'fileiras')} de ${q.mods} módulos · ${n ? plural(n, 'circuito', 'circuitos') : 'nenhum circuito'}`; };
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.15.1', itens: [
+const NOVIDADES = [{ versao: '5.16.0', itens: [
+  'Uma janela que leva a outra agora troca de lugar com ela num movimento só, sem uma descer enquanto a outra sobe.',
+  'Instalado, o app guarda o PDF e o QR code do Pix já na primeira visita: funcionam na obra, sem internet.',
+  'Quadro: dois circuitos nunca saem com o mesmo rótulo na etiqueta.',
+  'Documentos: o filtro cabe inteiro em telas pequenas, e os ícones das categorias em Somar serviço ficaram maiores.',
+] }, { versao: '5.15.1', itens: [
   'Início: a porta do quadro voltou para a esquerda. Arrastar para a direita fecha; para a esquerda, abre.',
 ] }, { versao: '5.15.0', itens: [
   'Início: o quadro inteiro, com a porta aberta, cabe na tela e fica no meio dela.',
@@ -476,7 +487,7 @@ KitFacil.iniciar({
   ocupado: () => (typeof aberturaAtiva === 'function' && aberturaAtiva()) || (typeof guiaAtivo === 'function' && guiaAtivo()),
   copia: { descricao: 'Baixe um arquivo com os orçamentos, os relatórios, os quadros, os preços e os ajustes.', baixar: () => baixarCopia(), restaurar: f => restaurarCopia(f) },
   privacidade: [
-    'Os orçamentos, os relatórios, os preços, os ajustes e os dados dos clientes que você escreve, como nome, telefone, endereço e CPF ou CNPJ, ficam guardados neste aparelho. Você é responsável por eles perante os seus clientes.',
+    'Os orçamentos, os relatórios, os quadros, os preços, os ajustes, o seu logotipo e os dados dos clientes que você escreve, como nome, telefone, endereço e CPF ou CNPJ, ficam guardados neste aparelho. Você é responsável por eles perante os seus clientes.',
     'Os documentos em PDF são feitos aqui no aparelho. Eles só saem quando você compartilha, pelo WhatsApp, por e-mail ou por outro app.',
   ],
 });
@@ -747,6 +758,12 @@ function janela({ titulo, sub = '', contexto = '', corpo, pe = '', alta = false,
     aoFechar, aoMontar: j => { prepararCampos(j); aoMontar && aoMontar(j); } });
 }
 function fecharJanela(calado) { KitFacil.dialogo.fechar(calado); }
+/* o passo que vem depois de uma janela (5.16.0, G-1 de 08/12/2026). Fechar a janela e logo abrir outra fazia duas
+   animações brigarem: a velha descia pelo pé enquanto a nova subia do pé. Aqui a janela atual fica aberta enquanto o
+   passo roda: se ele abre outra janela, o Kit faz a troca (a borda vai da altura antiga para a nova, Anexo IX, Art. 68,
+   § 3º); se ele troca de tela, a troca de tela fecha a janela; se não faz nem um nem outro, a janela fecha depois dele. */
+const janelaAberta = () => [...document.querySelectorAll('.kf-ov')].filter(o => !o.closest('#kf-saidas')).pop() || null;
+function seguir(passo) { const antes = janelaAberta(), r = passo(); if (antes && antes.isConnected) fecharJanela(true); return r; }
 function confirmar(titulo, texto, ok, aoConfirmar, { perigo = true, desfaz = '' } = {}) { KitFacil.dialogo.confirmar({ titulo, texto, ok, perigo, desfaz, aoConfirmar }); }
 const lerDinheiro = el => KitFacil.campo.dinheiro.ler(el && el.value) || 0;
 const campoDinheiro = (id, valor, attrs = '') => KitFacil.campo.dinheiro.html({ id, valor: valor || null, attrs });

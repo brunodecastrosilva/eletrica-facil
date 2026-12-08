@@ -1303,3 +1303,37 @@ test('5.14.0: o quadro: descrições numa tela só, rótulo escolhido, mudar de 
   assert.deepEqual(a.erros, []);
   await a.fechar();
 });
+
+/* ---------- 5.16.0: auditoria G-1 a G-11 ---------- */
+test('5.16.0: janela que leva a outra troca num movimento só; rótulos do quadro sem repetição; filtro de Documentos inteiro em 320 px; PDF e QR code guardados na instalação', async () => {
+  const a = await aparelho(amb, { viewport: { width: 320, height: 640 } }); const p = a.page; await pronto(p);
+  // G-1: das Condições para o Pagamento, nenhuma cópia da janela velha descendo enquanto a nova sobe
+  await p.evaluate(() => criarExemplo()); await p.locator('#pe-doc').waitFor(); await p.click('#conteudo [data-cond]'); await p.locator('.kf-dlg [data-j="pag"]').waitFor(); await p.waitForTimeout(700);
+  await p.evaluate(() => { window.__fant = 0; window.__on = true; const f = () => { if (document.querySelector('#kf-saidas .kf-dlg-x')) __fant++; if (__on) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  await p.click('.kf-dlg [data-j="pag"]'); await p.waitForTimeout(800);
+  assert.equal(await p.evaluate(() => { __on = false; return __fant; }), 0, 'a janela velha não desce enquanto a nova sobe');
+  assert.equal(await p.locator('.kf-dlg').count(), 1);
+  await p.evaluate(() => KitFacil.dialogo.fechar(true));
+  // G-11: rótulo escolhido não se repete com a numeração do app, e escolher um rótulo que já existe é recusado
+  const R = await p.evaluate(() => { const q = acertaQuadro({ mods: 12, fileiras: [[{ tipo: 'circ', rot: 'C2' }, { tipo: 'circ' }, { tipo: 'circ' }, { tipo: 'outro', rot: 'c4' }, { tipo: 'circ' }]] }); const r = qdRotulos(q); return q.fileiras[0].map(i => r[i.id]); });
+  assert.deepEqual(R, ['C2', 'C3', 'C5', 'C4', 'C6']);
+  await p.evaluate(() => { quadros.unshift(acertaQuadro({ id: 'qrot', mods: 12, fileiras: [[{ tipo: 'circ', desc: 'Iluminação' }, { tipo: 'circ' }]] })); ir('/q/qrot', true); });
+  await p.locator('#pe-qd').waitFor();
+  const id2 = await p.evaluate(() => getQuadro('qrot').fileiras[0][1].id);
+  await p.click(`#conteudo [data-qitem="${id2}"]`); await p.locator('.kf-dlg #qi-rot').waitFor();
+  assert.equal(await p.getAttribute('.kf-dlg #qi-rot', 'placeholder'), 'C2');
+  await p.fill('.kf-dlg #qi-rot', 'c1'); await p.click('.kf-dlg [data-salvar]');
+  assert.match(await p.locator('.kf-toast').innerText(), /C1 já está no quadro: Iluminação/);
+  assert.equal(await p.getAttribute('.kf-dlg #qi-rot', 'aria-invalid'), 'true');
+  assert.equal(await p.evaluate(() => getQuadro('qrot').fileiras[0][1].rot), '', 'o rótulo repetido não foi guardado');
+  await p.evaluate(() => KitFacil.dialogo.fechar(true));
+  // G-2: o filtro de Documentos não passa da coluna em 320 px
+  await p.evaluate(() => ir('/docs', true)); await p.waitForTimeout(200);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.busca + .kf-seg button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)), []);
+  // G-8: as bibliotecas do PDF e do QR code entram no service worker na instalação
+  const sw = await readFile(RAIZ + '/sw.js', 'utf8'), kit = await readFile(RAIZ + '/comum/kit-facil.js', 'utf8'), docjs = await readFile(RAIZ + '/documento.js', 'utf8');
+  const libs = [docjs.match(/https:\/\/cdnjs[^'"]+jspdf[^'"]+/)[0], kit.match(/QR_LIB = '([^']+)'/)[1]];
+  for (const u of libs) assert.ok(sw.includes(u), `o service worker guarda ${u}`);
+  assert.deepEqual(a.erros, []);
+  await a.fechar();
+});

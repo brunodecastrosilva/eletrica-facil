@@ -73,19 +73,32 @@ function desenha(palco, a) {
   R.render(cena, camera);
 }
 
+/* o laço só roda enquanto algo mexe (5.16.0, G-7 de 08/12/2026): parado, ele lia três estilos e a posição do quadro a
+   cada quadro de vídeo, para sempre, e acordava o processador 60 vezes por segundo no Início. Agora, depois de 30
+   quadros sem mudança, ele para; acorda quando a cena pode mudar: estilo mudado pelo quadro.js (o dedo e a mola),
+   animação ou transição de CSS que começa, tela que muda de tamanho ou rola, e aba que volta a aparecer. */
+let parados = 0;
 function quadro() {
   if (!atual || !atual.raiz.isConnected) { rodando = false; atual = null; return; }
-  requestAnimationFrame(quadro);
-  if (perdeu || document.hidden || !atual.palco.offsetParent) return;
+  if (perdeu || document.hidden || !atual.palco.offsetParent) { rodando = false; return; }
   const a = area(atual.palco), c = atual.cad.map(e => getComputedStyle(e).transform).join('|') + '|' + [a.W, a.H, a.s.toFixed(4), a.x0, a.y0, a.x1, a.y1].join('|');
-  if (c === chave) return; chave = c; desenha(atual.palco, a);
+  if (c === chave) { if (++parados > 30 && !atual.raiz.getAnimations({ subtree: true }).some(x => x.playState === 'running')) { rodando = false; return; } }
+  else { parados = 0; chave = c; desenha(atual.palco, a); }
+  requestAnimationFrame(quadro);
 }
+function acordar() { parados = 0; if (!rodando && atual) { rodando = true; requestAnimationFrame(quadro); } }
+['resize', 'scroll'].forEach(t => addEventListener(t, acordar, { passive: true }));
+if (window.visualViewport) visualViewport.addEventListener('resize', acordar);
+document.addEventListener('visibilitychange', acordar);
 
 /* chamado por quadro.js a cada vez que o Início é montado */
 export function ligar(raiz) {
   const palco = raiz.querySelector('.qd-palco'); if (!palco) return;
   const poe = () => { if (!raiz.isConnected) return; palco.prepend(tela); atual = { raiz, palco, cad: ['.qd-cam', '.qd-dedo', '.qd-gira'].map(s => palco.querySelector(s)) }; chave = '';
-    if (!perdeu) raiz.classList.add('qd-3d'); desenha(palco, area(palco)); if (!rodando) { rodando = true; requestAnimationFrame(quadro); } };
+    if (!perdeu) raiz.classList.add('qd-3d'); desenha(palco, area(palco)); acordar();
+    if (!raiz._qd3dVigia) { raiz._qd3dVigia = true;
+      new MutationObserver(acordar).observe(raiz, { attributes: true, attributeFilter: ['style', 'class'], subtree: true });
+      ['animationstart', 'transitionrun', 'pointerdown', 'pointermove'].forEach(t => raiz.addEventListener(t, acordar, { passive: true })); } };
   if (carregado) return poe();
   (pronto ||= carregar().then(() => { carregado = true; }, () => { carregado = false; })).then(() => { if (carregado) poe(); });
 }
