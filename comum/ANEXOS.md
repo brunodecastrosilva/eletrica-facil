@@ -1,6 +1,6 @@
 # Anexos do Código do Projeto Fácil
 
-Versão **0.15.2 (rascunho)** · 08/12/2026 · Kit Fácil **0.9.3** (com as peças do Conta Fácil)
+Versão **0.15.2 (rascunho)** · 08/12/2026 · Kit Fácil **0.9.5** (com as peças do Conta Fácil)
 
 Detalhes técnicos do Código do Projeto Fácil (arquivo à parte). Os anexos mudam sem alterar os artigos, desde que não
 os contrariem (Código, Art. 2º, II); se contrariarem, vale o artigo.
@@ -54,7 +54,7 @@ e este Código), `tests/`, `package.json` (sem dependências de produção), `RE
 
 | Grupo | Valores |
 |---|---|
-| Fonte | Atkinson Hyperlegible Next (`--kf-font`, `--kf-font-display`) e Mono (`--kf-font-mono`), do Google Fonts: `family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..800` |
+| Fonte | Atkinson Hyperlegible Next (`--kf-font`, `--kf-font-display`) e Mono (`--kf-font-mono`), do Google Fonts (`family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Atkinson+Hyperlegible+Next:wght@400..800`) ou, de preferência (Kit 0.9.4), guardadas no próprio app: `fonts/*.woff2` com a licença OFL e `@font-face` no CSS do app, sem pedido ao Google ao abrir (o Conta Fácil faz assim desde a 1.14.13) |
 | Texto | `--kf-t-tela` 28 · `--kf-t-secao` 21 · `--kf-t-cartao` 17 · `--kf-t-corpo` 16 · `--kf-t-apoio` 14 · `--kf-t-legenda` 12,5 px |
 | Linhas de lista | nome e valor 16 em negrito (`kf-li-nome`, `kf-li-valor`) · coluna da esquerda, como número e quantidade, 14 (`kf-li-lado`) · linha de apoio 12,5 (`kf-li-apoio`) · linhas dentro de um item aberto 14 (`kf-li-dentro`); nenhum outro tamanho nas listas |
 | Espaços | `--kf-e-1` 4 · `-2` 8 · `-3` 12 · `-4` 16 · `-5` 24 · `-6` 32 px |

@@ -3,6 +3,13 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.17.1 · 2026-12-08
+
+Kit Fácil 0.9.5: junta os três "0.9.4" publicados no mesmo dia (Conta Fácil 1.14.13, Elétrica Fácil 5.17.0 e Guitarra Fácil 0.13.0) e fica igual nos quatro apps. Para quem usa, o que muda além do que já veio na versão anterior:
+
+- **Guias:** a barra de guias que não cabe esmaece a borda por onde continua e, ao abrir, rola até a guia escolhida.
+- **Avaliação, Apagar tudo e Presente** sem "opcional" nem "se quiser"; **voltar** do aparelho com uma janela aberta fecha só a janela; botões de mais e menos com 44 px também em tela estreita; campo de dinheiro que respeita a seleção.
+
 ## 5.17.0 · 2026-12-08
 
 As propostas da auditoria G-1 a G-11 (pedido do Bruno: "Faça todas as correções e melhorias apontadas"):

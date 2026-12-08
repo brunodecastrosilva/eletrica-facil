@@ -173,7 +173,17 @@ console.log('Segurança');
 /* ---------- interface comum (Kit Fácil 2) ---------- */
 console.log('Interface comum');
 const codigo = (await Promise.all(fontes.map(f => ler(f)))).join('\n');
-if (/fonts\.googleapis\.com\/css2\?[^"']*family=Atkinson\+Hyperlegible\+Next/.test(html)) ok('fonte da família (Atkinson Hyperlegible)');
+// a fonte vem do Google Fonts ou, desde o Kit 0.9.4, de um arquivo do próprio app (@font-face com url local que existe)
+const fonteLocal = async () => {
+  const css = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+\.css)"/g)].map(m => m[1]).filter(h => !/^https?:/.test(h));
+  for (const h of css) {
+    const t = await ler(h).catch(() => '');
+    for (const m of t.matchAll(/@font-face\s*\{[^}]*font-family:\s*["']Atkinson Hyperlegible Next["'][^}]*url\(["']?([^"')]+)["']?\)/g)) if (await existe(join(dirname(h), m[1]))) return true;
+  }
+  return false;
+};
+if (/fonts\.googleapis\.com\/css2\?[^"']*family=Atkinson\+Hyperlegible\+Next/.test(html)) ok('fonte da família (Atkinson Hyperlegible, do Google Fonts)');
+else if (await fonteLocal()) ok('fonte da família (Atkinson Hyperlegible, guardada no app)');
 else falha('index.html não carrega a fonte comum (Atkinson Hyperlegible Next) — veja o ANEXOS.md, Anexos II e IX');
 if (/class="kf-casca"/.test(html) && /kf-barra/.test(codigo) && /kf-nav/.test(codigo) && /kf-trilho/.test(codigo)) ok('moldura comum: barra de cima, navegação embaixo e trilho lateral');
 else falha('moldura comum incompleta: use body.kf-casca, kf-barra, kf-nav e kf-trilho (ANEXOS.md, Anexo IX)');

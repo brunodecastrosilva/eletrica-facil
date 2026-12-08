@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.17.0';
+const VERSAO = '5.17.1';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -353,7 +353,7 @@ const qdTensao = i => i.tensao ? i.tensao + ' V' : '';
 const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').length; return `${plural(q.fileiras.length, 'fileira', 'fileiras')} de ${q.mods} módulos · ${n ? plural(n, 'circuito', 'circuitos') : 'nenhum circuito'}`; };
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.17.0', itens: [
+const NOVIDADES = [{ versao: '5.17.1', itens: ['As guias que não cabem na tela mostram, esmaecidas na borda, que dá para rolar. O resto do Kit dos quatro apps ficou igual.'] }, { versao: '5.17.0', itens: [
   'Com sinal fraco, o app abre na hora com a cópia guardada no celular, sem ficar esperando a internet.',
   'Num quadro com dois DR, as etiquetas saem DR1 e DR2, para saber qual desligar.',
   'Os botões de quantidade e de escolha ficaram do tamanho certo para o dedo também nos celulares pequenos.',

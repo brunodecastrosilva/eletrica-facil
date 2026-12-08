@@ -319,7 +319,7 @@ textarea.kf-entrada{min-height:110px;resize:vertical}
 .kf-aj-ic .kf-i{width:21px;height:21px}
 .kf-aj-tx{display:flex;flex-direction:column;min-width:0}
 .kf-aj-tx b{font-weight:700;font-size:var(--kf-t-corpo);line-height:1.25}
-.kf-aj-tx small{font-size:13.5px;color:var(--kf-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kf-aj-tx small{font-size:13.5px;line-height:1.35;color:var(--kf-muted);overflow-wrap:anywhere}
 .kf-aj-item > .kf-i{color:var(--kf-muted)}
 @media (hover:hover){.kf-aj-item:hover{background:var(--kf-surface-2)}}
 .kf-aj-versao{margin:16px 4px 0;font-size:13px;color:var(--kf-muted)}
@@ -466,6 +466,10 @@ details.kf-secao-anim{overflow:hidden}
    Cartão: a caixa branca de conteúdo. Todos usam as medidas comuns de :root. */
 .kf-abas{display:flex;gap:22px;border-bottom:1px solid var(--kf-line-2,var(--kf-line));overflow-x:auto;scrollbar-width:none;margin:0 0 14px;font-family:var(--kf-font)}
 .kf-abas::-webkit-scrollbar{display:none}
+/* 0.9.5: guias que não cabem esmaecem na borda por onde continuam, para mostrar que a barra rola */
+.kf-abas.kf-rola-dir{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.kf-abas.kf-rola-esq{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}
+.kf-abas.kf-rola-esq.kf-rola-dir{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 .kf-abas > button{border:0;background:none;color:var(--kf-muted);font:inherit;font-family:var(--kf-font);font-weight:700;font-size:16px;min-height:46px;padding:0 2px;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;cursor:pointer;transition:color .28s cubic-bezier(.45,0,.2,1),border-color .28s cubic-bezier(.45,0,.2,1)}
 .kf-abas > button[aria-selected="true"]{color:var(--kf-ink);border-bottom-color:var(--kf-aba-linha,var(--kf-accent))}
 .kf-abas > button:focus-visible{outline:2.5px solid var(--kf-focus,var(--kf-accent));outline-offset:-2px;border-radius:6px}

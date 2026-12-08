@@ -3,7 +3,7 @@
 // Bibliotecas (QR code, PDF, fontes) têm versão fixa: usa a guardada.
 // O cache leva a versão do app (package.json); cada app só apaga as próprias cópias antigas,
 // porque os apps do projeto dividem o mesmo endereço (github.io).
-const CACHE = 'eletrica-facil-5.17.0';
+const CACHE = 'eletrica-facil-5.17.1';
 const ESPERA = 3000;   // quanto a rede tem para responder antes da cópia guardada
 let lento = 0;         // quando a rede passou do prazo pela última vez
 const APP = ['./', './index.html', './estilo.css', './quadro.css', './icones.js', './motor.js', './documento.js', './quadro.js', './quadro3d.js', './vendor/three.min.js', './quadro3d/modelo.json', './quadro3d/atlas.webp', './telas.js', './circuitos.js', './raio.js', './guia.js', './casca.js', './comum/kit-facil.js', './comum/kit-facil.css', './comum/kit-jogo.js', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/perigo.png'];

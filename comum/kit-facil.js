@@ -17,7 +17,7 @@
    - componentes comuns de tela (Kit 2.10): guias, faixa de aviso, cartão e as medidas de botão, cartão e segmento */
 (function (global) {
   'use strict';
-  const VERSAO = '0.9.4';
+  const VERSAO = '0.9.5';
 
   /* ================= família de apps (mesmo endereço no GitHub Pages) ================= */
   const FAMILIA = [
@@ -472,7 +472,7 @@
   /* as duas opções do balão: os mesmos botões aparecem na guia "Avaliação e feedback" dos Ajustes */
   function escolhasHTML() {
     return `<div class="kf-fb-ops">
-        <button type="button" class="kf-fb-op" data-kf="avaliar"><span class="kf-fb-op-ic">${IC.estrela}</span><span class="kf-fb-op-tx"><b>Avaliar o app</b><small>Uma nota de 1 a 5, com espaço para um comentário.</small></span>${IC.chev}</button>
+        <button type="button" class="kf-fb-op" data-kf="avaliar"><span class="kf-fb-op-ic">${IC.estrela}</span><span class="kf-fb-op-tx"><b>Avaliar o app</b><small>Dê uma nota de 1 a 5 e conte o que achou.</small></span>${IC.chev}</button>
         <button type="button" class="kf-fb-op" data-kf="problema"><span class="kf-fb-op-ic">${IC.alerta}</span><span class="kf-fb-op-tx"><b>Relatar um problema</b><small>Conte o que deu errado para a gente corrigir.</small></span>${IC.chev}</button>
       </div>
       <p class="kf-ajuda" data-kf-pendentes aria-live="polite"${fila.quantos() ? '' : ' hidden'}>${textoPendentes(fila.quantos())}</p>`;
@@ -490,28 +490,28 @@
     const problema = modo === 'problema';
     const titulo = problema ? 'Relatar um problema' : `Avaliar o ${C.nome}`;
     const classificacao = problema
-      ? `<fieldset class="kf-campo"><legend class="kf-rotulo">Que tipo de problema? <span class="kf-opcional">(opcional)</span></legend>${opcoesHTML('kf-categoria', CATEGORIAS)}</fieldset>
-         <fieldset class="kf-campo"><legend class="kf-rotulo">Quanto atrapalha? <span class="kf-opcional">(opcional)</span></legend>${opcoesHTML('kf-gravidade', GRAVIDADES)}</fieldset>`
+      ? `<fieldset class="kf-campo"><legend class="kf-rotulo">Que tipo de problema?</legend>${opcoesHTML('kf-categoria', CATEGORIAS)}</fieldset>
+         <fieldset class="kf-campo"><legend class="kf-rotulo">Quanto atrapalha?</legend>${opcoesHTML('kf-gravidade', GRAVIDADES)}</fieldset>`
       : `<fieldset class="kf-campo"><legend class="kf-rotulo">Sua nota para o app</legend>
           <div class="kf-estrelas">${NOTAS.map((n, i) => `<input type="radio" name="kf-nota" id="kf-n${i + 1}" value="${i + 1}" class="kf-so-leitor"><label for="kf-n${i + 1}" title="${n}"><span class="kf-so-leitor">${i + 1} de 5, ${n}</span>${IC.estrela}</label>`).join('')}</div>
           <span class="kf-ajuda" data-kf-nota-txt aria-live="polite">Toque numa estrela para dar sua nota.</span></fieldset>
-         <fieldset class="kf-campo"><legend class="kf-rotulo">Seu comentário é… <span class="kf-opcional">(opcional)</span></legend>${opcoesHTML('kf-tipo', COMENTARIOS)}</fieldset>`;
+         <fieldset class="kf-campo"><legend class="kf-rotulo">Seu comentário é…</legend>${opcoesHTML('kf-tipo', COMENTARIOS)}</fieldset>`;
     const corpo = `<form class="kf-form" id="kf-form" data-kf-modo="${modo}" novalidate>
       <p class="kf-texto">${problema ? `Conte o que deu errado no ${esc(C.nome)}. Quanto mais detalhes, mais rápido dá para corrigir.` : `Sua opinião ajuda a melhorar o ${esc(C.nome)}. Leva menos de um minuto.`}</p>
       ${classificacao}
       <div class="kf-campo">
-        <label class="kf-rotulo" for="kf-msg">${problema ? 'O que aconteceu?' : 'Comentário <span class="kf-opcional">(opcional)</span>'}</label>
+        <label class="kf-rotulo" for="kf-msg">${problema ? 'O que aconteceu?' : 'Comentário'}</label>
         <textarea id="kf-msg" class="kf-entrada" rows="4" maxlength="${LIM.mensagem}" placeholder="${esc(DICAS[problema ? 'problema' : ''])}"${problema ? ' aria-required="true"' : ''}></textarea>
         <span class="kf-ajuda kf-contador" data-kf-cont aria-live="polite">0 de ${LIM.mensagem} caracteres</span>
       </div>
       <div class="kf-campo">
-        <label class="kf-rotulo" for="kf-contato">Contato para resposta <span class="kf-opcional">(opcional)</span></label>
+        <label class="kf-rotulo" for="kf-contato">Contato para resposta</label>
         <input id="kf-contato" class="kf-entrada" type="text" maxlength="${LIM.contato}" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="E-mail ou WhatsApp">
-        <span class="kf-ajuda">Para receber uma resposta.</span>
+        <span class="kf-ajuda">Deixe um e-mail ou telefone para receber a resposta.</span>
       </div>
       <label class="kf-check"><input type="checkbox" id="kf-tec"${problema ? ' checked' : ''}><span>Enviar informações técnicas: versão do app, tipo de aparelho, navegador e tamanho da tela${problema ? ', e os últimos erros do app' : ''}. Ajudam a resolver problemas.</span></label>
       <details class="kf-det"><summary>O que é enviado e para onde</summary>
-        <p class="kf-ajuda">${problema ? 'A categoria e a gravidade (se você escolher), a descrição' : 'A nota, o tipo de comentário (se você escolher), o comentário'}, o contato (se você preencher), o app, a versão e a tela em que você está, com as informações técnicas se a opção acima estiver marcada. Tudo vai para o banco de dados do projeto no Firebase (Google), usado só para melhorar os apps e apagado depois de 2 anos. Não enviamos seus dados do app, como ${esc(C.exemploDados || 'os registros que você guarda nele')}.${((C.feedback || {}).appCheck || {}).siteKey ? ' O envio é protegido pelo reCAPTCHA do Google; valem a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Termos de Serviço</a> do Google.' : ''}</p></details>
+        <p class="kf-ajuda">${problema ? 'A categoria e a gravidade que você escolher, a descrição' : 'A nota, o tipo de comentário que você escolher, o comentário'}, o contato que você deixar, o app, a versão e a tela em que você está, com as informações técnicas se a opção acima estiver marcada. Tudo vai para o banco de dados do projeto no Firebase (Google), usado só para melhorar os apps e apagado depois de 2 anos. Não enviamos seus dados do app, como ${esc(C.exemploDados || 'os registros que você guarda nele')}.${((C.feedback || {}).appCheck || {}).siteKey ? ' O envio é protegido pelo reCAPTCHA do Google; valem a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Termos de Serviço</a> do Google.' : ''}</p></details>
       <p class="kf-erro-form" data-kf-erro role="alert" hidden></p>
     </form>`;
     abrirDialogo({ titulo, corpo, classe: 'kf-feedback', nome: modo,
@@ -580,8 +580,8 @@
   }
   function itensPrivacidade() {
     const l = [...(C.privacidade || [])];
-    l.push('Sincronização entre aparelhos (opcional): quando você liga, os dados vão para um gist secreto da sua conta GitHub, criptografados neste aparelho (AES-256) com uma chave que sai do seu código de acesso. Só os seus aparelhos conseguem ler.');
-    l.push('Avaliações e relatos de problema (opcionais): só o que você escreve no formulário, com o app, a versão e, se você permitir, informações técnicas do aparelho, vai para o banco de dados do projeto no Firebase (Google) e é apagado depois de 2 anos. O contato só vai se você preencher.');
+    l.push('Sincronização entre aparelhos: só quando você liga, os dados vão para um gist secreto da sua conta GitHub, criptografados neste aparelho (AES-256) com uma chave que sai do seu código de acesso. Só os seus aparelhos conseguem ler.');
+    l.push('Avaliações e relatos de problema: só o que você escreve no formulário, com o app, a versão e, quando você deixa marcado, informações técnicas do aparelho, vai para o banco de dados do projeto no Firebase (Google) e é apagado depois de 2 anos. O contato só vai quando você o escreve.');
     if (((C.feedback || {}).appCheck || {}).siteKey) l.push('Proteção contra robôs: ao enviar uma avaliação, o app usa o reCAPTCHA do Google para provar que a mensagem saiu do app de verdade. Aplicam-se a Política de Privacidade e os Termos de Serviço do Google.');
     l.push('Sem anúncios, sem rastreamento de uso e sem venda de dados.');
     return l;
@@ -709,7 +709,7 @@
     const S = syncAtual, nuvem = S && S.ligada();
     /* Restaurar os padrões de fábrica (lei 6, Kit 2.9): o app volta como novo neste aparelho, sem dados nem ajustes. */
     confirmar({ titulo: 'Restaurar os padrões de fábrica?', ok: 'Restaurar de fábrica', perigo: true,
-      texto: `O ${C.nome} volta como novo neste aparelho: sai tudo o que ele guardou${C.exemploDados ? ` (${C.exemploDados})` : ''}, além do tema, das preferências e dos ajustes. ${nuvem ? 'A cópia na nuvem e os outros aparelhos continuam como estão. Para trazer os dados de volta, conecte a sincronização de novo.' : 'Sem a sincronização ligada, isso não tem volta: só uma cópia de segurança baixada antes guarda os dados.'}`,
+      texto: `O ${C.nome} volta como novo neste aparelho: sai tudo o que ele guardou${C.exemploDados ? ` (${C.exemploDados})` : ''}, além do tema, das preferências e dos ajustes. ${nuvem ? 'A cópia na nuvem e os outros aparelhos continuam como estão. Para trazer os dados de volta, conecte a sincronização de novo.' : 'Sem a sincronização ligada, isso não tem volta: para guardar os dados, baixe antes uma cópia de segurança.'}`,
       aoConfirmar: () => {
         apagando = true;
         if (S) S._parar();
@@ -857,6 +857,28 @@
     const j = e.key === 'Home' ? 0 : e.key === 'End' ? abas.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + abas.length) % abas.length;
     e.preventDefault(); abas[j].focus(); abas[j].click();
   });
+  /* 0.9.5: a barra de guias que rola esmaece a borda por onde continua (classes kf-rola-esq e kf-rola-dir), e a guia
+     escolhida entra na área visível; vale para toda .kf-abas que entra na página, sem o app chamar nada */
+  function abasBordas(el) {
+    const max = el.scrollWidth - el.clientWidth;
+    el.classList.toggle('kf-rola-esq', max > 1 && el.scrollLeft > 1);
+    el.classList.toggle('kf-rola-dir', max > 1 && el.scrollLeft < max - 1);
+  }
+  function abasLigar(raiz) {
+    $$('.kf-abas', raiz || document).forEach(el => {
+      if (!el._kfBordas) { el._kfBordas = true; el.addEventListener('scroll', () => abasBordas(el), { passive: true });
+        const sel = el.querySelector('[aria-selected="true"]');
+        if (sel && el.scrollWidth > el.clientWidth) { const d = sel.offsetLeft + sel.offsetWidth - el.clientWidth + 36; if (d > 0) el.scrollLeft = d; } }
+      abasBordas(el);
+    });
+  }
+  const vigiarAbas = () => {
+    abasLigar(document);
+    new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.classList.contains('kf-abas') || (n.querySelector && n.querySelector('.kf-abas')))))) abasLigar(document); })
+      .observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', () => abasLigar(document), { passive: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vigiarAbas); else vigiarAbas();
   function vazioHTML({ titulo, texto = '', acao = '', icone = '' } = {}) {
     return `<div class="kf-vazio" role="status">${icone ? `<span class="kf-vazio-ic">${icone}</span>` : ''}<b>${esc(titulo)}</b>${texto ? `<p>${texto}</p>` : ''}${acao ? `<div class="kf-vazio-acao">${acao}</div>` : ''}</div>`;
   }
@@ -961,7 +983,7 @@
       corpo: `<div class="kf-ap">${presente3dHTML()}<p class="kf-ap-dica" aria-hidden="true">Deslize o dedo para girar</p>
         <p class="kf-texto">Gostando do ${esc(C.nome)}? O app é gratuito e feito por uma pessoa só. Se ele ajuda você, mande um presente pelo Pix. Qualquer valor ajuda.</p>
         <div class="kf-qr" data-kf-qr role="img" aria-label="QR code do Pix do criador"><span class="kf-carregando">Preparando o QR code…</span></div>
-        <p class="kf-ajuda">Abra o app do seu banco, escolha <b>Pix</b> e leia o QR code, ou copie o código e cole em <b>Pix copia e cola</b>. É opcional: o ${esc(C.nome)} continua igual para todos, com presente ou sem.</p></div>`,
+        <p class="kf-ajuda">Abra o app do seu banco, escolha <b>Pix</b> e leia o QR code, ou copie o código e cole em <b>Pix copia e cola</b>. O presente não muda nada no app: o ${esc(C.nome)} continua igual para todos, com presente ou sem.</p></div>`,
       pe: `<button type="button" class="kf-btn kf-pri" data-kf-pix-codigo autofocus>${IC.copiar}Copiar código Pix</button>`,
       aoMontar: d => {
         $('[data-kf-pix-codigo]', d).onclick = () => copiar(codigo, 'Código Pix copiado. Cole no app do seu banco.');
@@ -1648,7 +1670,7 @@
     return `<div class="kf-aj" data-kf-aj data-ativa="${esc(ativa)}">
       <div class="kf-aj-grade">
         <nav class="kf-aj-lista" aria-label="Guias dos Ajustes">
-          <h1 class="kf-aj-h">Ajustes</h1>
+          ${o.antes || ''}<h1 class="kf-aj-h">Ajustes</h1>
           <p class="kf-aj-grupo" id="kf-aj-g1">Geral</p>
           <ul aria-labelledby="kf-aj-g1">${SECOES.map(item).join('')}</ul>
           ${produto.length ? `<p class="kf-aj-grupo" id="kf-aj-g2">${esc(C.nome)}</p><ul aria-labelledby="kf-aj-g2">${produto.map(item).join('')}</ul>` : ''}
@@ -2974,7 +2996,8 @@
     ['focusin', 'click'].forEach(ev => document.addEventListener(ev, e => {
       const el = e.target; if (!el.matches || !el.matches('[data-kf-dinheiro],[data-kf-pct]')) return;
       if (ev === 'focusin') el.dataset.kfNovo = '1';
-      setTimeout(() => cursorNoFim(el), 0);
+      // só leva o cursor ao fim quando nada está selecionado: quem selecionou tudo quer apagar ou trocar tudo
+      setTimeout(() => { try { if (el.selectionStart !== el.selectionEnd) return; } catch {} cursorNoFim(el); }, 0);
     }));
     // passo a passo de quantidade: − e + mudam o número, dentro do mínimo e do máximo, e avisam o app (input e change)
     document.addEventListener('click', e => {
