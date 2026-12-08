@@ -15,7 +15,9 @@ os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
   posição (circuito, geral, DR, DPS, reserva ou outro; descrição, polos, corrente, condutor, tensão e DR). O app devolve
   a folha em PDF: as etiquetas de cada fileira em tamanho real, a Advertência (texto da ABNT NBR 5410:2004, 6.5.4.10) e
   o Perigo da tampa e a tabela de circuitos. É só identificação: nenhuma conta de dimensionamento. O quadro nasce
-  sozinho ou de um orçamento (Mais opções, Identificar o quadro) e fica em Documentos.
+  sozinho ou de um orçamento (Mais opções, Identificar o quadro) e fica em Documentos. Desde a 5.14.0: descrições de
+  todos os circuitos numa tela só, rótulo escolhido, mudança de fileira, medidas da etiqueta (17,5 ou 18 mm; 9 a 18 mm
+  de altura) e régua de 100 mm na folha.
 
 - **Dois documentos.** O **orçamento**, antes do serviço: o cliente aprova e você executa. O **relatório**, depois do
   serviço: para cobrar o que já foi feito.

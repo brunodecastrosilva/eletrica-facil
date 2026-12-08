@@ -1252,3 +1252,41 @@ test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com 
   assert.deepEqual(a.erros, []); assert.deepEqual(B.erros, []);
   await a.fechar(); await B.fechar();
 });
+
+test('5.14.0: o quadro: descrições numa tela só, rótulo escolhido, mudar de fileira, reserva com largura, medidas da etiqueta, régua na folha e o atalho do ícone', async () => {
+  const a = await aparelho(amb, { antes: PDF_FALSO, caminho: '?novo=quadro' }); const p = a.page; await pronto(p);
+  // o atalho "Novo quadro" do ícone abre a janela do tamanho
+  await p.locator('.kf-dlg [data-qm="12"]').waitFor(); await p.click('.kf-dlg [data-qfl="2"]'); await p.click('.kf-dlg [data-salvar]'); await p.locator('#pe-qd').waitFor();
+  await p.evaluate(() => { ajustes.nome = 'Carlos Pereira'; ajustes.fone = '11987654321'; salvarAjustes(); });
+  // a reserva tem largura: uma linha só, de 3 módulos
+  await somarNoQuadro(p, 0, 'reserva', { n: 3 }); await somarNoQuadro(p, 0, 'circ', { amp: 16, n: 3 }); await p.locator('.kf-dlg').waitFor({ state: 'detached' });
+  let q = await quadroAqui(p);
+  assert.deepEqual(q.fileiras[0].map(i => [i.tipo, i.polos]), [['reserva', 3], ['circ', 1], ['circ', 1], ['circ', 1]]);
+  assert.equal(await p.locator('#conteudo .qi-faixa').first().locator('.qi-reserva').count(), 3, 'na faixa, a reserva aparece módulo a módulo');
+  // descrições numa tela só: Enter passa para o seguinte e, no último, salva
+  await p.click('#conteudo [data-qj="descr"]'); await p.locator('#qd-d0').waitFor();
+  await p.fill('#qd-d0', 'Tomadas da cozinha'); await p.press('#qd-d0', 'Enter'); assert.equal(await p.evaluate(() => document.activeElement.id), 'qd-d1');
+  await p.fill('#qd-d1', 'Chuveiro'); await p.fill('#qd-d2', 'Iluminação'); await p.press('#qd-d2', 'Enter'); await p.locator('.kf-dlg').waitFor({ state: 'detached' });
+  q = await quadroAqui(p); assert.deepEqual(q.fileiras[0].slice(1).map(i => i.desc), ['Tomadas da cozinha', 'Chuveiro', 'Iluminação']);
+  assert.match(await p.locator('#conteudo [data-qj="descr"]').innerText(), /3 de 3 com descrição/);
+  // rótulo escolhido: o segundo circuito vira CH; os outros continuam C1 e C3
+  await p.click(`#conteudo [data-qitem="${q.fileiras[0][2].id}"]`); await p.fill('.kf-dlg #qi-rot', 'ch'); await p.click('.kf-dlg [data-salvar]'); await p.locator('.kf-dlg').waitFor({ state: 'detached' });
+  assert.deepEqual(await p.evaluate(() => Object.values(qdRotulos(getQuadro(rota().id)))), ['RESERVA', 'C1', 'CH', 'C3']);
+  // mudar de fileira: vai para o fim da outra; sem espaço, é recusado com o motivo
+  await p.click(`#conteudo [data-qitem="${q.fileiras[0][2].id}"]`); await p.click('.kf-dlg [data-qfm="1"]'); await p.locator('.kf-dlg').waitFor({ state: 'detached' });
+  q = await quadroAqui(p); assert.deepEqual([q.fileiras[0].length, q.fileiras[1].map(i => i.rot)], [3, ['ch']]);
+  assert.match(await p.locator('.kf-toast').innerText(), /CH foi para o fim da fileira 2/);
+  await p.evaluate(() => { const q = getQuadro(rota().id); q.fileiras[1].push(acertaItemQd({ tipo: 'reserva', polos: 11 })); tocarQuadro(q); redesenhar(); });
+  await p.click(`#conteudo [data-qitem="${q.fileiras[0][1].id}"]`); await p.click('.kf-dlg [data-qfm="1"]');
+  assert.match(await p.locator('.kf-toast').innerText(), /Não cabe na fileira 2/); await fecharJanela(p);
+  // medidas da etiqueta: 17,5 mm por módulo e 12 mm de altura valem na folha; a régua de 100 mm confere a impressão
+  await p.click('#pe-qd [data-qprox="pdf"]'); await p.click('.kf-dlg [data-qmm="17.5"]'); await p.click('.kf-dlg [data-qalt="12"]');
+  assert.deepEqual(await p.evaluate(() => { const q = getQuadro(rota().id); return [q.mm, q.alt, document.querySelector('.kf-dlg [data-qmm="17.5"]').getAttribute('aria-pressed')]; }), [17.5, 12, 'true']); await fecharJanela(p);
+  const etq = await p.evaluate(async () => { await montarQuadroPDF(getQuadro(rota().id), ['etq']); return window.__pdf.t.join('\n'); });
+  for (const t of ['Fileira 1 · 210 × 12 mm', 'Cada módulo tem 17,5 mm; a tira, 12 mm de altura.', 'esta linha tem 100 mm', 'CH']) assert.ok(etq.includes(t), `as etiquetas sem "${t}"`);
+  assert.equal(etq.split('\n').filter(l => l === 'RESERVA').length, 3 + 7 + 11, 'cada módulo de reserva tem a sua etiqueta');
+  // o guia tem o passo do quadro
+  assert.ok(await p.evaluate(() => GUIA.some(g => /quadro/i.test(g.t))));
+  assert.deepEqual(a.erros, []);
+  await a.fechar();
+});

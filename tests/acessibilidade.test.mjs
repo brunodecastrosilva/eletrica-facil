@@ -121,6 +121,7 @@ for (const tema of ['light', 'dark']) {
     await p.evaluate(() => { const q = getQuadro(rota().id); q.cliente = { nome: 'Mariana Souza', fone: '', end: 'Rua das Acácias, 120' }; q.fileiras = [[{ tipo: 'reserva' }, { tipo: 'dps' }, { tipo: 'geral', polos: 3, amp: 50 }, { tipo: 'dr', polos: 4, amp: 63 }, { tipo: 'circ', amp: 20, cond: '2,5', tensao: '220', dr: true, desc: 'Tomadas da cozinha' }, { tipo: 'circ', amp: 16 }, { tipo: 'outro', rot: 'TIMER', polos: 1 }].map(acertaItemQd)]; tocarQuadro(q); redesenhar(); });
     await varrer(p, `quadro com aparelhos (${nome})`);
     await p.locator('#conteudo [data-qitem]').nth(4).click(); await p.locator('.kf-dlg [data-qmv]').first().waitFor(); await varrer(p, `quadro, um circuito (${nome})`); await fechar(p);
+    await p.click('#conteudo [data-qj="descr"]'); await p.locator('#qd-d0').waitFor(); await varrer(p, `quadro, descrições (${nome})`); await fechar(p);
     await p.click('#conteudo [data-qj="tamanho"]'); await p.locator('.kf-dlg [data-qm]').first().waitFor(); await varrer(p, `quadro, tamanho (${nome})`); await fechar(p);
     await p.click('#conteudo [data-qj="local"]'); await p.locator('#ql-nome').waitFor(); await varrer(p, `quadro, local (${nome})`); await fechar(p);
     await p.click('#pe-qd [data-qprox]'); await p.locator('.kf-dlg [data-qpdf]').first().waitFor(); await varrer(p, `quadro, folha (${nome})`); await fechar(p);

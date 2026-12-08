@@ -40,6 +40,18 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Novo quadro",
+      "short_name": "Quadro",
+      "url": "./?novo=quadro",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

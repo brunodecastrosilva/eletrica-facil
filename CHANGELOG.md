@@ -3,6 +3,25 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.14.0 · 2026-12-08
+
+O que ficou ruim na primeira versão do quadro, corrigido (pedido do Bruno).
+
+- **Descrições numa tela só.** Com dois circuitos ou mais, a tela do quadro tem a linha "Descrições dos circuitos": uma
+  janela com todos os circuitos, um campo por linha; Enter passa para o seguinte e, no último, salva. Antes era uma
+  janela por circuito.
+- **Rótulo do circuito.** Dá para escrever o que vai na etiqueta (até 8 letras); em branco, o app numera sozinho.
+- **Mudar de fileira.** Na janela do aparelho, "Fileira" leva para o fim de outra fileira, se couber.
+- **Reserva com largura.** A reserva é uma linha só, com o número de módulos; na etiqueta, cada módulo continua com o
+  seu "RESERVA".
+- **Medidas da etiqueta.** Na Folha do quadro: módulo de 18 ou 17,5 mm e altura de 9, 12, 15 ou 18 mm, guardadas em
+  cada quadro.
+- **Régua de conferência.** A folha das etiquetas traz uma linha de 100 mm: se ela medir 100 mm no papel, a impressão
+  saiu em tamanho real.
+- **Guia e atalho.** O guia ganhou o passo do Quadro, e o ícone do app, o atalho "Novo quadro".
+- O texto da Advertência foi conferido com duas reproduções inteiras na internet (um memorial descritivo e um artigo
+  que cita o item 6.5.4.10); as duas divergem entre si em detalhes, e a norma oficial continua sem conferência.
+
 ## 5.13.0 · 2026-12-08
 
 O quadro de distribuição identificado (pedido do Bruno, 08/12/2026).

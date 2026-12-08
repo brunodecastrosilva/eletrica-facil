@@ -320,7 +320,7 @@ function aberturaAbrir({ rever = false } = {}) {
   const guiaArte = `<div class="ab-cena ab-guia" aria-hidden="true">
       <span class="ab-g-mais ab-g-novo"><b>Novo</b><i class="ab-g-anel"></i></span>
       <div class="ab-g-doca"><b>Tudo começa no Novo</b><small>O Novo cria o orçamento. Depois, cada passo acontece na tela.</small>
-        <span class="ab-g-ctl"><small class="num">1 de 18</small><i class="ab-g-barra"><i></i></i><span class="ab-g-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></span></div>
+        <span class="ab-g-ctl"><small class="num">1 de 19</small><i class="ab-g-barra"><i></i></i><span class="ab-g-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></span></div>
     </div>`;
   const GUIA_T = { arte: () => guiaArte, titulo: 'Vamos fazer um orçamento juntos?', texto: 'O guia monta um orçamento de exemplo na tela, passo a passo, até o recibo. Leva poucos minutos e nada fica gravado.' };
   const telas = rever ? [BOAS, GUIA_T] : [BOAS,
@@ -429,4 +429,6 @@ try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () =
 if (!navigator.webdriver || window.EF_TESTE_RAIO) Raio.comecar();
 // atalho "Novo orçamento" do ícone do app (manifesto)
 if (/[?&]novo=1/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch {} if (!aberturaAtiva()) setTimeout(() => novoDocumento('orc'), 300); }
+// atalho "Novo quadro" do ícone do app
+if (/[?&]novo=quadro/.test(location.search)) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch {} if (!aberturaAtiva()) setTimeout(() => janelaNovoQuadro(), 300); }
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e)); } catch (e) { console.warn('sw', e); }

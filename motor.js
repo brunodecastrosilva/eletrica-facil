@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.13.0';
+const VERSAO = '5.14.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -305,14 +305,14 @@ const QD_TIPO = {
   reserva: { nome: 'Reserva', rot: 'RESERVA', desc: 'Reserva' },
   outro: { nome: 'Outro', rot: '', desc: '' },
 };
-const QD_MODS = [4, 6, 8, 12, 16, 18, 24], QD_FILEIRAS = 6, QD_COND = ['1,5', '2,5', '4', '6', '10', '16', '25', '35'], QD_TENSAO = ['127', '220', '380'], QD_MA = [30, 100, 300];
+const QD_MODS = [4, 6, 8, 12, 16, 18, 24], QD_FILEIRAS = 6, QD_COND = ['1,5', '2,5', '4', '6', '10', '16', '25', '35'], QD_TENSAO = ['127', '220', '380'], QD_MA = [30, 100, 300], QD_ALTURAS = [9, 12, 15, 18];
 function acertaItemQd(i) {
   i = i && typeof i === 'object' ? i : {};
   const tipo = QD_TIPO[i.tipo] ? i.tipo : 'circ', semDisj = tipo === 'reserva' || tipo === 'dps';
-  return { id: idOk(i.id) || uid(), tipo, polos: semDisj ? 1 : Math.max(1, Math.min(4, Math.round(num(i.polos, 1)))),
+  return { id: idOk(i.id) || uid(), tipo, polos: tipo === 'dps' ? 1 : Math.max(1, Math.min(tipo === 'reserva' ? 36 : 4, Math.round(num(i.polos, 1)))),
     amp: semDisj ? 0 : Math.max(0, Math.min(999, Math.round(num(i.amp)))), cond: tipo === 'reserva' ? '' : txt(i.cond).replace(/[^\d,]/g, '').slice(0, 5),
     tensao: QD_TENSAO.includes(String(i.tensao)) && tipo !== 'reserva' ? String(i.tensao) : '', dr: tipo === 'circ' && !!i.dr,
-    ma: tipo === 'dr' ? (QD_MA.includes(+i.ma) ? +i.ma : 30) : 0, desc: tipo === 'reserva' ? '' : txt(i.desc).trim().slice(0, 60), rot: tipo === 'outro' ? txt(i.rot).trim().slice(0, 8) : '' };
+    ma: tipo === 'dr' ? (QD_MA.includes(+i.ma) ? +i.ma : 30) : 0, desc: tipo === 'reserva' ? '' : txt(i.desc).trim().slice(0, 60), rot: tipo === 'outro' || tipo === 'circ' ? txt(i.rot).trim().slice(0, 8) : '' };
 }
 function acertaQuadro(q) {
   q = q && typeof q === 'object' ? q : {};
@@ -321,7 +321,7 @@ function acertaQuadro(q) {
   const fileira = f => { let u = 0; return (Array.isArray(f) ? f : []).map(acertaItemQd).filter(i => (u += i.polos) <= mods || ((u -= i.polos), false)); };
   const F = (Array.isArray(q.fileiras) ? q.fileiras : []).slice(0, QD_FILEIRAS).map(fileira);
   return { id: idOk(q.id) || uid(), nome: txt(q.nome).trim().slice(0, 40) || 'Quadro de distribuição', cliente: { nome: txt(c.nome), fone: txt(c.fone), end: txt(c.end) },
-    doc: idOk(q.doc), mods, fileiras: F.length ? F : [[]], criado: num(q.criado) || Date.now(), mudou: num(q.mudou) || Date.now() };
+    doc: idOk(q.doc), mods, mm: +q.mm === 17.5 ? 17.5 : 18, alt: QD_ALTURAS.includes(+q.alt) ? +q.alt : 15, fileiras: F.length ? F : [[]], criado: num(q.criado) || Date.now(), mudou: num(q.mudou) || Date.now() };
 }
 let quadros = LS.get('quadros', null);
 quadros = (Array.isArray(quadros) ? quadros : []).map(acertaQuadro);
@@ -331,7 +331,7 @@ const qdItens = q => q.fileiras.flat();
 // quadro novo em que nada foi posto some ao sair dele (como o documento vazio)
 const quadroVazio = q => !qdItens(q).length && !q.cliente.nome && !q.cliente.end && !q.doc && q.nome === 'Quadro de distribuição';
 // o rótulo de cada posição: os circuitos são numerados na ordem das fileiras (C1, C2…)
-function qdRotulos(q) { let n = 0; const R = {}; qdItens(q).forEach(i => { R[i.id] = i.tipo === 'circ' ? 'C' + (++n) : i.tipo === 'outro' ? (i.rot || 'OUTRO').toUpperCase() : QD_TIPO[i.tipo].rot; }); return R; }
+function qdRotulos(q) { let n = 0; const R = {}; qdItens(q).forEach(i => { R[i.id] = i.tipo === 'circ' ? (++n, i.rot ? i.rot.toUpperCase() : 'C' + n) : i.tipo === 'outro' ? (i.rot || 'OUTRO').toUpperCase() : QD_TIPO[i.tipo].rot; }); return R; }
 const qdDesc = i => i.desc || (i.tipo === 'dr' ? `DR ${i.ma} mA` : QD_TIPO[i.tipo].desc);
 const qdDisj = i => i.tipo === 'reserva' ? '' : [i.tipo === 'outro' && !i.amp ? '' : i.polos + 'P', i.amp ? i.amp + ' A' : ''].filter(Boolean).join(' ');
 const qdCond = i => i.cond ? i.cond + ' mm²' : '';
@@ -339,7 +339,12 @@ const qdTensao = i => i.tensao ? i.tensao + ' V' : '';
 const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').length; return `${plural(q.fileiras.length, 'fileira', 'fileiras')} de ${q.mods} módulos · ${n ? plural(n, 'circuito', 'circuitos') : 'nenhum circuito'}`; };
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.13.0', itens: [
+const NOVIDADES = [{ versao: '5.14.0', itens: [
+  'Quadro: as descrições de todos os circuitos numa tela só, uma linha por circuito.',
+  'Quadro: dá para escolher o rótulo do circuito e mudar um aparelho de fileira.',
+  'Folha do quadro: módulo de 18 ou 17,5 mm, altura da etiqueta de 9 a 18 mm e uma régua de 100 mm para conferir a impressão.',
+  'O guia mostra o Quadro, e o ícone do app ganhou o atalho Novo quadro.',
+] }, { versao: '5.13.0', itens: [
   'Novo: o Quadro. Você diz quantos módulos tem cada fileira e o que há em cada posição, e o app guarda a identificação do quadro.',
   'A folha do quadro sai em PDF: as etiquetas de cada fileira em tamanho real, a Advertência e o Perigo da tampa e a tabela de circuitos.',
   'O quadro pode nascer de um orçamento (Mais opções, Identificar o quadro), com o cliente e o endereço, ou sozinho, pelo Novo.',

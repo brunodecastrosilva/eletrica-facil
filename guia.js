@@ -104,6 +104,12 @@ const GUIA = [
       await gPelaBarra(m, 'precos', '#conteudo .prc-sec'); await m.tocar('#conteudo [data-fcat="c-tomadas"]', { depois: 600 });
       await m.tocar('#conteudo [data-preco]', { depois: 700 }); await m.apontar('.kf-dlg [data-it-modo]', 1500); await m.fechar();
     } },
+  { t: 'E o quadro, identificado', d: 'No Novo, o Quadro guarda o que há em cada posição e faz a folha: etiquetas, advertência da tampa e tabela de circuitos.',
+    acao: async m => {
+      if (rota().nome !== 'inicio') { ir('/', true); await m.espera(350); }
+      if ($('#qd-novo').getAttribute('aria-expanded') !== 'true') await m.tocar('#qd-novo', { depois: 700 });
+      await m.apontar('#qd-qdr', 1900);
+    } },
   { t: 'Seu nome e seu Pix', d: 'Em Mais, Ajustes: os seus dados saem nos documentos, e a chave Pix faz o QR code.',
     acao: async m => { if (rota().nome !== 'mais') { ir('/mais', true); await m.espera(350); } await m.apontar('#conteudo .kf-mais [data-kf="ajustes"]', 1900); } },
 ];

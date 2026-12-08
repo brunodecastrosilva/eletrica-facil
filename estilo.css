@@ -609,6 +609,9 @@ h3.sec-g[data-cod]::before{content:attr(data-cod);min-width:34px;height:28px;pad
 .qi-pnl{padding-bottom:2px}
 .qi-pnl .pnl-cond > span{flex:1;min-width:0;font-size:14.5px;color:var(--apoio);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qi-mover{display:flex;gap:8px}
+.qi-descr{display:flex;flex-direction:column;gap:10px}
+.qi-d-lin{display:flex;align-items:center;gap:10px}
+.qi-d-lin .kf-entrada{flex:1;min-width:0}
 .qi-mover .kf-btn{flex:1;gap:6px}
 .qi-mover .kf-i{width:18px;height:18px}
 @media (max-width:359px){.busca + .kf-seg button{font-size:12.5px;padding-left:2px;padding-right:2px}.qi-cel b{font-size:11px}}
