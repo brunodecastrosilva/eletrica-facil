@@ -22,7 +22,7 @@ Auditoria do banco de prompts (G-1 a G-11), com as correções que eram do Claud
 - **Pixel a pixel (G-2).** O filtro de Documentos em 320 px: "Orçamentos" passava 6 px da sua coluna e encostava em
   "Relatórios"; agora cada coluna tem a medida do nome. Os ícones das categorias em Somar serviço tinham 12 px num
   quadrado de 32 px; agora 20 px. Na miniatura da fileira, rótulo comprido num módulo (ex.: BOMBA) diminui para caber.
-- **Textos e outros acertos.** Documentos com subtítulo e busca mais curtos (a busca cortava em 320 px); Privacidade diz que os quadros e o logotipo também
+- **Textos e outros acertos.** Documentos com subtítulo e convite da busca mais curtos; Privacidade diz que os quadros e o logotipo também
   ficam no aparelho; o anel do convite ao guia pulsa três vezes, não para sempre; o "Pular para o conteúdo" com 44 px.
 
 ## 5.15.1 · 2026-12-08

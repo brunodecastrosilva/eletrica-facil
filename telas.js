@@ -88,7 +88,7 @@ TELAS.docs = {
     <main class="tela" id="conteudo">
       ${KitFacil.ui.cabecalho({ titulo: 'Documentos', sub: 'Orçamentos, relatórios e quadros, com o que há para receber.' })}
       ${tem ? `${temDoc ? resumoDocs() : ''}
-        <div class="busca"><span class="busca-ic">${IC.busca}</span><input id="dc-q" class="kf-entrada" type="search" value="${esc(buscaDocs)}" placeholder="Buscar cliente, serviço ou quadro" aria-label="Buscar documento"></div>
+        <div class="busca"><span class="busca-ic">${IC.busca}</span><input id="dc-q" class="kf-entrada" type="search" value="${esc(buscaDocs)}" placeholder="Cliente, serviço ou quadro" aria-label="Buscar documento"></div>
         ${segmento('Filtrar documentos', 'filtro', [['todos', 'Todos'], ['orc', 'Orçamentos'], ['rel', 'Relatórios'], ['qdr', 'Quadros']], filtroDocs)}
         <div id="dc-lista" aria-live="polite">${docsCorpo()}</div>`
       : KitFacil.ui.vazio({ titulo: 'Nenhum documento ainda', texto: 'Os orçamentos, os relatórios e os quadros que você fizer ficam guardados aqui. O + cria o primeiro.', icone: IC.docs,
