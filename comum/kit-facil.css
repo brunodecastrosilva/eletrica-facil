@@ -16,7 +16,7 @@
   /* cantos e espaços (múltiplos de 4) */
   --kf-r-sm:8px; --kf-r-btn:14px; --kf-r-campo:14px; --kf-r-md:18px; --kf-r-lg:28px;  /* Kit 0.7.0: cantos do Conta Fácil */
   /* Kit 2.10: medidas comuns dos componentes (lei 6). O app usa estas variáveis em todo botão, cartão e segmento seus */
-  --kf-btn-h:48px; --kf-btn-h-p:40px; --kf-r-cartao:20px; --kf-seg-h:40px;
+  --kf-btn-h:48px; --kf-btn-h-p:40px; --kf-r-cartao:20px; --kf-seg-h:44px;
   --kf-seg-on:var(--kf-surface,#FFFFFF); /* segmento escolhido: claro (no escuro, um tom acima do trilho) */
   --kf-e-1:4px; --kf-e-2:8px; --kf-e-3:12px; --kf-e-4:16px; --kf-e-5:24px; --kf-e-6:32px;
   /* moldura */

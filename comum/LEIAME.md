@@ -153,6 +153,9 @@ pelo app em `aplicar`.
 
 ## Mudanças do kit
 
+- **0.9.3 · 08/12/2026** (Código 0.15.2; auditoria G-4 do Guitarra Fácil 0.11.1): os segmentos têm 44 px de altura
+  (`--kf-seg-h`), a área de toque mínima do Anexo IX, Art. 16; antes, 40 px. O resumo do Guitarra Fácil em `FAMILIA`
+  passa a ser "Suas playlists, todas as escalas e a técnica em dia."
 - **0.9.2 · 02/12/2026** (fila do Kit, 12; feita no Conta Fácil 1.14.10, copiar para o Elétrica e o Estudo): a cópia
   da janela que fecha mantém os estados que o desenho usa (`aria-pressed`, `aria-checked`, `aria-selected`,
   `aria-expanded`, `aria-current`, `aria-invalid` e `aria-disabled`); antes ela mudava de cara no primeiro quadro da

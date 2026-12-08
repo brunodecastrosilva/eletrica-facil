@@ -1,6 +1,6 @@
 # Anexos do Código do Projeto Fácil
 
-Versão **0.15.1 (rascunho)** · 01/12/2026 · Kit Fácil **0.9.2** (com as peças do Conta Fácil)
+Versão **0.15.2 (rascunho)** · 08/12/2026 · Kit Fácil **0.9.3** (com as peças do Conta Fácil)
 
 Detalhes técnicos do Código do Projeto Fácil (arquivo à parte). Os anexos mudam sem alterar os artigos, desde que não
 os contrariem (Código, Art. 2º, II); se contrariarem, vale o artigo.
@@ -27,9 +27,9 @@ Nos Anexos I a VIII, "Art. N" sem outra indicação é artigo do Anexo IX, que g
 | Conta Fácil | `brunodecastrosilva/conta-facil` | `…github.io/conta-facil/` | `contafacil.` | verde azulejo `#1D5A3B` | comanda de papel (IBM Plex Mono no papel; papel claro atenuado no escuro: Art. 56, V) | Automático | Bricolage Grotesque |
 | Elétrica Fácil | `brunodecastrosilva/eletrica-facil` | `…github.io/eletrica-facil/` | `eletricafacil.` | amarelo `#FFD21F` (letra `#16171A`); fundo `#F4F3EF` no claro e `#141518` no escuro | ferramenta de obra; o Início é um quadro de distribuição, com o menu na porta (5.6.0; Art. 59, parágrafo único) | Automático | Red Hat Display (700 a 900) |
 | Estudo Fácil (pessoal, fora da família comercial: Código, Art. 1º, § 1º) | `brunodecastrosilva/estudo-facil` | `…github.io/estudo-facil/` | `estudofacil.` | azul caneta `#2742D3` | caderno e marca-texto | Automático | Fraunces (500 a 800) |
-| Guitarra Fácil (em espera) | `brunodecastrosilva/guitarra-facil` | `…github.io/guitarra-facil/` | `guitarrafacil.` | grafite `#2B2B30`, com o vermelho do pedal | pedal de efeito sobre amplificador | Escuro | Big Shoulders Display (700 a 900) |
+| Guitarra Fácil | `brunodecastrosilva/guitarra-facil` | `…github.io/guitarra-facil/` | `guitarrafacil.` | grafite `#2B2B30`, com o vermelho do pedal | pedal de efeito sobre amplificador, de cantos em quina (logo da 0.10.0); ícones de traço 1,5 px (exceção do Painel) | Escuro | Big Shoulders Display (700 a 900) |
 
-**Cor de começar (Art. 66, II):** Conta Fácil, âmbar `#F2B33D` com texto `#2A1D02`; Elétrica Fácil, o próprio amarelo `#FFD21F` com texto `#16171A` (5.2.0); Estudo Fácil, verde-limão `#DFF65C` com texto `#131A3A`. O Guitarra Fácil escolhe a sua na vez dele (Art. 93, § 2º).
+**Cor de começar (Art. 66, II):** Conta Fácil, âmbar `#F2B33D` com texto `#2A1D02`; Elétrica Fácil, o próprio amarelo `#FFD21F` com texto `#16171A` (5.2.0); Estudo Fácil, verde-limão `#DFF65C` com texto `#131A3A`. Guitarra Fácil, a válvula acesa `#FF9A3C` com texto `#1E1206` (0.7.0; vermelho em botão é só excluir).
 
 **Manifesto:** `"id": "/<app>/"`, com `start_url` e `scope` dentro da pasta do app. **Service worker:** cache
 `<app>-<versão>`. **Chave da sincronização:** `<prefixo>sync`, reaproveitável por outro app da família no mesmo aparelho.

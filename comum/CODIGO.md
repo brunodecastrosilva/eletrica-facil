@@ -1,6 +1,6 @@
 # Código do Projeto Fácil
 
-Versão **0.15.1 (rascunho)** · 01/12/2026 · Kit Fácil **0.9.2**
+Versão **0.15.2 (rascunho)** · 08/12/2026 · Kit Fácil **0.9.3**
 
 Princípios comuns dos aplicativos do Projeto Fácil, em artigos. Os detalhes (medidas, cores, nomes de funções, o
 comportamento de cada controle) ficam nos **Anexos do Código** (`comum/ANEXOS.md`). O estado de cada aplicativo, as
@@ -40,7 +40,8 @@ Projeto Fácil, desde a sua criação.
 este Código nos Títulos III e IV (repositório, publicação, dados e segurança) e no Kit; no resto, valem as Regras dele.
 Os outros aplicativos não o mostram na lista da família.
 
-§ 2º O Guitarra Fácil está em espera desde 27/11/2026: nada é mexido nele até o Bruno chamar.
+§ 2º O Guitarra Fácil esteve em espera de 27/11 a 01/12/2026 e voltou a ser mexido a pedido do Bruno; é um projeto
+pessoal e experimental dele, que segue este Código como os outros apps da família.
 
 § 3º O Projeto CCOE não segue este Código.
 
