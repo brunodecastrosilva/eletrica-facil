@@ -3,6 +3,27 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.13.0 · 2026-12-08
+
+O quadro de distribuição identificado (pedido do Bruno, 08/12/2026).
+
+- **Quadro, no Novo.** Ao lado de Orçamento e Relatório, no menu do Início e no botão +. O quadro nasce com o tamanho
+  da caixa (módulos por fileira e número de fileiras) e não pede cliente.
+- **O que há em cada posição.** Em cada fileira entram, na ordem do trilho: circuito, disjuntor geral, DR, DPS, reserva
+  ou outro aparelho. Cada um guarda a descrição, os polos (que são a largura, em módulos), a corrente, o condutor, a
+  tensão e se é protegido por DR. Os circuitos são numerados sozinhos (C1, C2…). "Quantos" soma vários iguais de uma
+  vez, e o circuito novo começa igual ao último. Dá para mover para a esquerda e para a direita e tirar, com Desfazer.
+- **Só identifica.** O app não calcula nem confere disjuntor, condutor ou DR: registra o que o eletricista informa.
+  Só não deixa pôr mais aparelhos do que os módulos da fileira.
+- **A folha em PDF**, inteira ou por parte: as etiquetas de cada fileira em tamanho real (18 mm por módulo, 15 mm de
+  altura), a Advertência (176 × 91 mm) e o Perigo (141 × 63,5 mm) da tampa, com o nome e o telefone do eletricista, e
+  a tabela de circuitos para a parte interna da tampa. O texto da Advertência é o do item 6.5.4.10 da ABNT NBR
+  5410:2004, palavra por palavra.
+- **Do orçamento ao quadro.** Em Mais opções do orçamento ou do relatório, "Identificar o quadro" cria o quadro com o
+  cliente e o endereço do documento; na vez seguinte, abre o mesmo quadro.
+- **Em Documentos.** Os quadros têm o seu grupo, o filtro Quadros e entram na busca. Entram também na cópia de
+  segurança e na sincronização.
+
 ## 5.12.0 · 2026-12-03
 
 Correções do review de 03/12/2026 (pedido do Bruno).

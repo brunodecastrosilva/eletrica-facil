@@ -11,6 +11,12 @@ os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
 
 ## O que o app faz
 
+- **O quadro identificado (5.13.0).** Em Novo, **Quadro**: você diz quantos módulos tem cada fileira e o que há em cada
+  posição (circuito, geral, DR, DPS, reserva ou outro; descrição, polos, corrente, condutor, tensão e DR). O app devolve
+  a folha em PDF: as etiquetas de cada fileira em tamanho real, a Advertência (texto da ABNT NBR 5410:2004, 6.5.4.10) e
+  o Perigo da tampa e a tabela de circuitos. É só identificação: nenhuma conta de dimensionamento. O quadro nasce
+  sozinho ou de um orçamento (Mais opções, Identificar o quadro) e fica em Documentos.
+
 - **Dois documentos.** O **orçamento**, antes do serviço: o cliente aprova e você executa. O **relatório**, depois do
   serviço: para cobrar o que já foi feito.
 - **Um caminho só, com o próximo passo no pé da tela.** Orçamento: Rascunho → Enviado → Aprovado → Recebido (a trilha aparece no painel depois de enviar).
@@ -294,6 +300,7 @@ O modo sem internet (service worker) só funciona em `https`, ou seja, no endere
 | `quadro.js`, `quadro.css` | o Início: o quadro de distribuição em 3D, as etiquetas, a entrada e a camada dos toques do menu |
 | `icons/perigo.png` | o triângulo com o raio da etiqueta de perigo (do modelo de etiquetas do Bruno) |
 | `telas.js` | Início (chama o quadro), Documentos, o documento e as suas janelas, Preços e Mais |
+| `circuitos.js` | o quadro identificado: a tela, as janelas e a folha em PDF (etiquetas, tampa e tabela); os dados ficam em `motor.js` |
 | `raio.js` | o raio (o desenho é o da versão 3) e a hora de cair |
 | `guia.js` | o roteiro do guia único |
 | `casca.js` | troca de tela, navegação, Ajustes, apresentação e cadastro, troca de dados do guia e arranque |

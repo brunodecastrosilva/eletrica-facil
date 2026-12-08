@@ -1,7 +1,7 @@
 {
   "name": "eletrica-facil",
-  "version": "5.12.0",
-  "description": "Elétrica Fácil: orçamento de serviços de elétrica, do pedido ao recibo. App web instalável (PWA) do Projeto Fácil.",
+  "version": "5.13.0",
+  "description": "Elétrica Fácil: orçamento de serviços de elétrica, do pedido ao recibo, e a identificação do quadro de distribuição. App web instalável (PWA) do Projeto Fácil.",
   "private": true,
   "type": "module",
   "scripts": {

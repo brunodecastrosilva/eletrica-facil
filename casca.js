@@ -11,7 +11,7 @@ function sairDoc() {
   ir(dest === 'docs' ? '/docs' : '/', true);
 }
 const PRINCIPAIS = ['inicio', 'docs', 'precos', 'mais', 'ajustes'];
-const TITULOS = { inicio: 'Início', docs: 'Documentos', doc: 'Documento', precos: 'Preços', cat: 'Preços', mais: 'Mais', ajustes: 'Ajustes' };
+const TITULOS = { inicio: 'Início', docs: 'Documentos', doc: 'Documento', quadro: 'Quadro', precos: 'Preços', cat: 'Preços', mais: 'Mais', ajustes: 'Ajustes' };
 function desenhar(o = {}) {
   let r = rota();
   // documento novo que ficou vazio some ao sair dele, e o número volta para o próximo
@@ -19,6 +19,10 @@ function desenhar(o = {}) {
     const d = getDoc(docAberto);
     if (d && docVazio(d)) { docs = docs.filter(x => x !== d); if (d.num === ajustes.seq) { ajustes.seq--; salvarAjustes(); } salvarDocs(); }
   }
+  // o quadro novo em que nada foi posto também some ao sair dele
+  if (quadroAberto && r.id !== quadroAberto) { const q = getQuadro(quadroAberto); if (q && quadroVazio(q)) { quadros = quadros.filter(x => x !== q); salvarQuadros(); } }
+  if (r.nome === 'quadro' && !getQuadro(r.id)) { history.replaceState({ d: 0 }, '', '#/docs'); r = rota(); }
+  quadroAberto = r.nome === 'quadro' ? r.id : null;
   if ((r.nome === 'doc' && !getDoc(r.id)) || (r.nome === 'cat' && !cats.some(c => c.id === r.id))) { history.replaceState({ d: 0 }, '', r.nome === 'cat' ? '#/precos' : '#/'); r = rota(); }
   docAberto = r.nome === 'doc' ? r.id : null;
   // trocou de tela: o aviso da tela anterior some; e o documento lembra de onde veio (a seta volta para lá ou para o Início)
@@ -64,7 +68,7 @@ window.addEventListener('scroll', aoRolar, { passive: true });
 const ROTAS = { inicio: '/', docs: '/docs', precos: '/precos', mais: '/mais' };
 function pintarNav(r = rota()) {
   const n = r.nome, it = (id, rotulo, icone, atual) => ({ id, rotulo, icone, atual });
-  const itens = [it('inicio', 'Início', IC.inicio, n === 'inicio'), it('docs', 'Documentos', IC.docs, n === 'docs' || n === 'doc'), it('precos', 'Preços', IC.precos, n === 'precos' || n === 'cat')];
+  const itens = [it('inicio', 'Início', IC.inicio, n === 'inicio'), it('docs', 'Documentos', IC.docs, n === 'docs' || n === 'doc' || n === 'quadro'), it('precos', 'Preços', IC.precos, n === 'precos' || n === 'cat')];
   const html = KitFacil.nav.barra({ itens, centro: { id: 'novo', rotulo: 'Novo', nome: 'Novo documento', icone: IC.soma }, mais: { atual: n === 'mais' } });
   const nav = $('#nav'); if (nav.dataset.h !== html) { nav.innerHTML = html; nav.dataset.h = html; }
   const lado = KitFacil.nav.trilho({ destaque: { id: 'novo', rotulo: 'Novo documento', icone: IC.soma }, itens, mais: { atual: n === 'mais' } });

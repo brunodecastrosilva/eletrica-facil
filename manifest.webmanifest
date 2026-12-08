@@ -2,7 +2,7 @@
   "id": "/eletrica-facil/",
   "name": "Elétrica Fácil",
   "short_name": "Elétrica Fácil",
-  "description": "Orçamento de serviços de elétrica, do pedido ao recibo",
+  "description": "Orçamento de serviços de elétrica, do pedido ao recibo, e a identificação do quadro",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

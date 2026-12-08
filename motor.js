@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.12.0';
+const VERSAO = '5.13.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -293,8 +293,58 @@ if (ajustes.tab < 7) {
 }
 docs = (Array.isArray(docs) ? docs : []).map(acertaDoc);
 
+/* ================= o quadro de distribuição (5.13.0): só identificação =================
+   Um quadro tem fileiras de módulos; em cada fileira, os aparelhos na ordem em que estão no trilho. A largura de cada
+   um, em módulos, é o número de polos. O app só registra o que o eletricista informa (descrição, disjuntor, condutor,
+   tensão e DR): não calcula nem confere dimensionamento (Regras do app, Arts. 14 e 18). As telas estão em circuitos.js. */
+const QD_TIPO = {
+  circ: { nome: 'Circuito', rot: 'C', desc: '' },
+  geral: { nome: 'Disjuntor geral', rot: 'GERAL', desc: 'Disjuntor geral' },
+  dr: { nome: 'DR', rot: 'DR', desc: '' },
+  dps: { nome: 'DPS', rot: 'DPS', desc: 'Dispositivo de proteção contra surtos' },
+  reserva: { nome: 'Reserva', rot: 'RESERVA', desc: 'Reserva' },
+  outro: { nome: 'Outro', rot: '', desc: '' },
+};
+const QD_MODS = [4, 6, 8, 12, 16, 18, 24], QD_FILEIRAS = 6, QD_COND = ['1,5', '2,5', '4', '6', '10', '16', '25', '35'], QD_TENSAO = ['127', '220', '380'], QD_MA = [30, 100, 300];
+function acertaItemQd(i) {
+  i = i && typeof i === 'object' ? i : {};
+  const tipo = QD_TIPO[i.tipo] ? i.tipo : 'circ', semDisj = tipo === 'reserva' || tipo === 'dps';
+  return { id: idOk(i.id) || uid(), tipo, polos: semDisj ? 1 : Math.max(1, Math.min(4, Math.round(num(i.polos, 1)))),
+    amp: semDisj ? 0 : Math.max(0, Math.min(999, Math.round(num(i.amp)))), cond: tipo === 'reserva' ? '' : txt(i.cond).replace(/[^\d,]/g, '').slice(0, 5),
+    tensao: QD_TENSAO.includes(String(i.tensao)) && tipo !== 'reserva' ? String(i.tensao) : '', dr: tipo === 'circ' && !!i.dr,
+    ma: tipo === 'dr' ? (QD_MA.includes(+i.ma) ? +i.ma : 30) : 0, desc: tipo === 'reserva' ? '' : txt(i.desc).trim().slice(0, 60), rot: tipo === 'outro' ? txt(i.rot).trim().slice(0, 8) : '' };
+}
+function acertaQuadro(q) {
+  q = q && typeof q === 'object' ? q : {};
+  const c = q.cliente && typeof q.cliente === 'object' ? q.cliente : {}, mods = Math.max(2, Math.min(36, Math.round(num(q.mods, 12))));
+  // o que não cabe na fileira não entra: a soma das larguras nunca passa do número de módulos
+  const fileira = f => { let u = 0; return (Array.isArray(f) ? f : []).map(acertaItemQd).filter(i => (u += i.polos) <= mods || ((u -= i.polos), false)); };
+  const F = (Array.isArray(q.fileiras) ? q.fileiras : []).slice(0, QD_FILEIRAS).map(fileira);
+  return { id: idOk(q.id) || uid(), nome: txt(q.nome).trim().slice(0, 40) || 'Quadro de distribuição', cliente: { nome: txt(c.nome), fone: txt(c.fone), end: txt(c.end) },
+    doc: idOk(q.doc), mods, fileiras: F.length ? F : [[]], criado: num(q.criado) || Date.now(), mudou: num(q.mudou) || Date.now() };
+}
+let quadros = LS.get('quadros', null);
+quadros = (Array.isArray(quadros) ? quadros : []).map(acertaQuadro);
+const getQuadro = id => quadros.find(q => q.id === id);
+const qdUsados = f => soma(f.map(i => i.polos));
+const qdItens = q => q.fileiras.flat();
+// quadro novo em que nada foi posto some ao sair dele (como o documento vazio)
+const quadroVazio = q => !qdItens(q).length && !q.cliente.nome && !q.cliente.end && !q.doc && q.nome === 'Quadro de distribuição';
+// o rótulo de cada posição: os circuitos são numerados na ordem das fileiras (C1, C2…)
+function qdRotulos(q) { let n = 0; const R = {}; qdItens(q).forEach(i => { R[i.id] = i.tipo === 'circ' ? 'C' + (++n) : i.tipo === 'outro' ? (i.rot || 'OUTRO').toUpperCase() : QD_TIPO[i.tipo].rot; }); return R; }
+const qdDesc = i => i.desc || (i.tipo === 'dr' ? `DR ${i.ma} mA` : QD_TIPO[i.tipo].desc);
+const qdDisj = i => i.tipo === 'reserva' ? '' : [i.tipo === 'outro' && !i.amp ? '' : i.polos + 'P', i.amp ? i.amp + ' A' : ''].filter(Boolean).join(' ');
+const qdCond = i => i.cond ? i.cond + ' mm²' : '';
+const qdTensao = i => i.tensao ? i.tensao + ' V' : '';
+const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').length; return `${plural(q.fileiras.length, 'fileira', 'fileiras')} de ${q.mods} módulos · ${n ? plural(n, 'circuito', 'circuitos') : 'nenhum circuito'}`; };
+
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.12.0', itens: [
+const NOVIDADES = [{ versao: '5.13.0', itens: [
+  'Novo: o Quadro. Você diz quantos módulos tem cada fileira e o que há em cada posição, e o app guarda a identificação do quadro.',
+  'A folha do quadro sai em PDF: as etiquetas de cada fileira em tamanho real, a Advertência e o Perigo da tampa e a tabela de circuitos.',
+  'O quadro pode nascer de um orçamento (Mais opções, Identificar o quadro), com o cliente e o endereço, ou sozinho, pelo Novo.',
+  'Os quadros ficam em Documentos, com filtro próprio, e entram na cópia de segurança e na sincronização.',
+] }, { versao: '5.12.0', itens: [
   'Documento aprovado ou pago não muda mais sem aviso: o app pergunta antes, e o pago pede para reabrir.',
   'Se o cliente pagou mais do que o novo total, o documento mostra quanto foi a mais.',
   'Cada recibo tem o seu número (0001-1, 0001-2) e diz quanto falta ou que o valor está quitado.',
@@ -414,7 +464,7 @@ KitFacil.iniciar({
   emAjustes: () => rota().nome === 'ajustes',
   novidades: [...NOVIDADES],
   ocupado: () => (typeof aberturaAtiva === 'function' && aberturaAtiva()) || (typeof guiaAtivo === 'function' && guiaAtivo()),
-  copia: { descricao: 'Baixe um arquivo com os orçamentos, os relatórios, os preços e os ajustes.', baixar: () => baixarCopia(), restaurar: f => restaurarCopia(f) },
+  copia: { descricao: 'Baixe um arquivo com os orçamentos, os relatórios, os quadros, os preços e os ajustes.', baixar: () => baixarCopia(), restaurar: f => restaurarCopia(f) },
   privacidade: [
     'Os orçamentos, os relatórios, os preços, os ajustes e os dados dos clientes que você escreve, como nome, telefone, endereço e CPF ou CNPJ, ficam guardados neste aparelho. Você é responsável por eles perante os seus clientes.',
     'Os documentos em PDF são feitos aqui no aparelho. Eles só saem quando você compartilha, pelo WhatsApp, por e-mail ou por outro app.',
@@ -425,9 +475,9 @@ KitFacil.campo.ligar();
 const canon = KitFacil.canon;
 const SY = KitFacil.sync.criar({
   app: 'eletrica-facil-4', nome: 'Elétrica Fácil', chave: 'eletricafacil.sync', // arquivo novo na nuvem: o da versão 3 não é lido nem alterado
-  dados: 'os mesmos orçamentos, relatórios, preços e ajustes',
+  dados: 'os mesmos orçamentos, relatórios, quadros, preços e ajustes',
   aplicar: R => aplicarRemoto(R), pacote: () => pacoteSinc(),
-  mesmo: (fora, R) => canon(fora) === canon({ ajustes: R.ajustes, cats: R.cats, precos: R.precos, docs: R.docs, st: R.st, del: R.del }),
+  mesmo: (fora, R) => canon(fora) === canon({ ajustes: R.ajustes, cats: R.cats, precos: R.precos, docs: R.docs, quadros: R.quadros, st: R.st, del: R.del }),
   redesenhar: () => redesenhar(),
   ocupado: () => semSalvar || KitFacil.dialogo.aberto() || !!(document.activeElement && document.activeElement.matches('input,textarea,select')),
   textoLigada: () => `Sincronização ligada. ${plural(docs.filter(d => !d.exemplo).length, 'documento', 'documentos')} neste aparelho.`,
@@ -437,11 +487,12 @@ const sinc = SY.estado;
 /* ---------- salvar: cada registro guarda quando mudou; ao juntar aparelhos, vence a mudança mais recente ---------- */
 let FOTO = null;
 function fotografar() {
-  FOTO = { a: {}, p: {}, c: {}, d: {} };
+  FOTO = { a: {}, p: {}, c: {}, d: {}, q: {} };
   for (const k in ajustes) FOTO.a[k] = JSON.stringify(ajustes[k]);
   precos.forEach(p => { FOTO.p[p.id] = JSON.stringify(p); });
   cats.forEach(c => { FOTO.c[c.id] = JSON.stringify(c); });
   docs.forEach(d => { if (!d.exemplo) FOTO.d[d.id] = { j: JSON.stringify(d), u: d.mudou }; });
+  quadros.forEach(q => { FOTO.q[q.id] = { j: JSON.stringify(q), u: q.mudou }; });
 }
 function carimbar(tipo) {
   if (!FOTO || semSalvar) return;
@@ -453,18 +504,18 @@ function carimbar(tipo) {
     L.forEach(x => { visto[x.id] = 1; const j = JSON.stringify(x); if (FOTO[k][x.id] !== j) { FOTO[k][x.id] = j; sinc.st[k + ':' + x.id] = agora; delete sinc.del[x.id]; mudou = true; } });
     for (const id in FOTO[k]) if (!visto[id]) { delete FOTO[k][id]; delete sinc.st[k + ':' + id]; sinc.del[id] = agora; mudou = true; }
   } else {
-    const visto = {};
-    docs.forEach(d => {
+    const visto = {}, ehQ = tipo === 'quadros', FD = ehQ ? FOTO.q : FOTO.d;
+    (ehQ ? quadros : docs).forEach(d => {
       if (d.exemplo) return;
       visto[d.id] = 1;
-      const antes = FOTO.d[d.id]; let j = JSON.stringify(d);
+      const antes = FD[d.id]; let j = JSON.stringify(d);
       if (antes && antes.j === j) return;
       // documento que voltou com "Desfazer", ou que mudou sem atualizar a hora: passa a valer agora
       if (!antes && sinc.del[d.id]) { delete sinc.del[d.id]; d.mudou = Math.max(d.mudou || 0, agora); j = JSON.stringify(d); }
       else if (antes && antes.u === d.mudou) { d.mudou = agora; j = JSON.stringify(d); }
-      FOTO.d[d.id] = { j, u: d.mudou }; mudou = true;
+      FD[d.id] = { j, u: d.mudou }; mudou = true;
     });
-    for (const id in FOTO.d) if (!visto[id]) { delete FOTO.d[id]; sinc.del[id] = agora; mudou = true; }
+    for (const id in FD) if (!visto[id]) { delete FD[id]; sinc.del[id] = agora; mudou = true; }
   }
   if (mudou) { SY.salvar(); if (SY.ligada()) SY.agendar(); }
 }
@@ -472,6 +523,8 @@ const cheio = ok => { if (!ok) aviso('Não foi possível salvar: o armazenamento
 const salvarAjustes = () => { carimbar('ajustes'); return LS.set('ajustes', ajustes); };
 const salvarPrecos = () => { carimbar('precos'); carimbar('cats'); return cheio(LS.set('precos', precos) && LS.set('cats', cats)); };
 const salvarDocs = () => { carimbar('docs'); return cheio(LS.set('docs', docs)); };
+const salvarQuadros = () => { carimbar('quadros'); return cheio(LS.set('quadros', quadros)); };
+const tocarQuadro = q => { q.mudou = Date.now(); salvarQuadros(); };
 
 // junta duas listas por id; a versão mais recente de cada item vence, e o que foi excluído depois não volta
 function juntar(L, R, lt, rt, del, aoVir) {
@@ -494,7 +547,7 @@ function aplicarRemoto(R) {
   if (R.del && typeof R.del === 'object') for (const k of Object.keys(R.del)) del[k] = Math.max(del[k] || 0, num(R.del[k]));
   const corte = Date.now() - 400 * DIA;
   for (const k in del) if (del[k] < corte) delete del[k];
-  const antes = canon([ajustes, cats, precos, docs]);
+  const antes = canon([ajustes, cats, precos, docs, quadros]);
   // ajustes: campo a campo (na primeira conexão, vale o que já está na nuvem)
   const A = { ...ajustes }, RA = R.ajustes && typeof R.ajustes === 'object' ? R.ajustes : {};
   for (const k of Object.keys(RA)) {
@@ -518,6 +571,10 @@ function aplicarRemoto(R) {
   const D = juntar(docs.filter(d => !d.exemplo), (Array.isArray(R.docs) ? R.docs : []).map(acertaDoc).filter(d => !d.exemplo), d => d.mudou || 0, d => d.mudou || 0, del)
     .map(r => { const l = meus.get(r.id); if (l && l !== r) { Object.keys(l).forEach(k => delete l[k]); Object.assign(l, r); return l; } return r; });
   docs = [...docs.filter(d => d.exemplo), ...D];
+  // quadros: registro a registro, como os documentos
+  const meusQ = new Map(quadros.map(q => [q.id, q]));
+  quadros = juntar(quadros, (Array.isArray(R.quadros) ? R.quadros : []).map(acertaQuadro), q => q.mudou || 0, q => q.mudou || 0, del)
+    .map(r => { const l = meusQ.get(r.id); if (l && l !== r) { Object.keys(l).forEach(k => delete l[k]); Object.assign(l, r); return l; } return r; });
   A.seq = Math.max(num(ajustes.seq), num(RA.seq), 0, ...docs.map(d => d.num || 0));
   // documentos criados ao mesmo tempo em dois aparelhos podem repetir o número: o mais novo ganha um número novo
   const usados = new Set();
@@ -526,12 +583,12 @@ function aplicarRemoto(R) {
   const vivos = new Set([...cats, ...precos].map(x => x.id));
   Object.keys(st).forEach(k => { if (/^[pc]:/.test(k) && !vivos.has(k.slice(2))) delete st[k]; });
   sinc.st = st; sinc.del = del;
-  LS.set('ajustes', ajustes); LS.set('cats', cats); LS.set('precos', precos); LS.set('docs', docs);
+  LS.set('ajustes', ajustes); LS.set('cats', cats); LS.set('precos', precos); LS.set('docs', docs); LS.set('quadros', quadros);
   fotografar(); SY.salvar();
-  return antes !== canon([ajustes, cats, precos, docs]);
+  return antes !== canon([ajustes, cats, precos, docs, quadros]);
 }
 const docVazio = d => !d.exemplo && d.etapa === 'rascunho' && !d.cliente.nome && !d.titulo && !d.linhas.length && !d.obs;
-const pacoteSinc = () => ({ ajustes, cats, precos, docs: docs.filter(d => !d.exemplo && !docVazio(d)), st: sinc.st, del: sinc.del });
+const pacoteSinc = () => ({ ajustes, cats, precos, docs: docs.filter(d => !d.exemplo && !docVazio(d)), quadros: quadros.filter(q => !quadroVazio(q)), st: sinc.st, del: sinc.del });
 fotografar();
 
 /* ================= contas (Regras do app, Art. 7º: os totais têm de sair certos) ================= */
@@ -692,6 +749,7 @@ function rota() {
   const h = decodeURIComponent(location.hash.replace(/^#/, '')) || '/';
   let m;
   if ((m = h.match(/^\/d\/([\w-]+)/))) return { nome: 'doc', id: m[1], chave: '/d/' + m[1] };
+  if ((m = h.match(/^\/q\/([\w-]+)/))) return { nome: 'quadro', id: m[1], chave: '/q/' + m[1] };
   if ((m = h.match(/^\/precos\/([\w-]+)/))) return { nome: 'cat', id: m[1], chave: '/precos/' + m[1] };
   if (h === '/docs') return { nome: 'docs', chave: h };
   if (h === '/precos') return { nome: 'precos', chave: h };
@@ -700,7 +758,7 @@ function rota() {
   return { nome: 'inicio', chave: '/' };
 }
 const rolagem = {};
-let chaveAtual = null, docAberto = null, modoNav = 'ir';
+let chaveAtual = null, docAberto = null, quadroAberto = null, modoNav = 'ir';
 function ir(caminho, troca) {
   if (chaveAtual) rolagem[chaveAtual] = window.scrollY;
   const d = (history.state && history.state.d) || 0;

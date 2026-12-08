@@ -290,8 +290,8 @@ const Quadro = (() => {
     const opcao = (alvo, nome, apoio) => `<div class="qd-op"${al(alvo)}><b>${nome}</b><small>${apoio}</small></div>`;
     return `<div class="qd-fl-topo"${al('topo')}></div>
       <div class="qd-ln qd-novo"${al('novo')}>
-        <div class="qd-fechado"><b class="qd-rot">Novo</b><small>Orçamento ou relatório</small>${SETA}</div>
-        <div class="qd-aberto"><div class="qd-nv-t"${al('novo-titulo')}><b>Novo</b>${SETA}</div>${opcao('orc', 'Orçamento', 'Antes do serviço')}${opcao('rel', 'Relatório', 'Depois do serviço')}</div>
+        <div class="qd-fechado"><b class="qd-rot">Novo</b><small>Orçamento, relatório ou quadro</small>${SETA}</div>
+        <div class="qd-aberto"><div class="qd-nv-t"${al('novo-titulo')}><b>Novo</b>${SETA}</div>${opcao('orc', 'Orçamento', 'Antes do serviço')}${opcao('rel', 'Relatório', 'Depois do serviço')}${opcao('qdr', 'Quadro', 'Etiquetas e circuitos')}</div>
       </div>
       ${LINHAS.map(([alvo, nome, apoio]) => `<div class="qd-ln"${al(alvo)}><b class="qd-rot">${nome}</b><small>${apoio}</small></div>`).join('')}`;
   }
@@ -383,8 +383,8 @@ const Quadro = (() => {
   /* ---------- a camada dos toques: parada, por cima da cena ---------- */
   const so = t => `<span class="qd-so">${t}</span>`;
   const menu = () => `<nav class="qd-menu" aria-label="Menu principal">
-      <button type="button" class="qd-ov" id="qd-novo" aria-expanded="false" aria-controls="qd-opcoes">${so('Novo: orçamento ou relatório')}</button>
-      <span id="qd-opcoes"><button type="button" class="qd-ov qd-ov-op" id="qd-orc" data-novo-tipo="orc">${so('Orçamento. Antes do serviço')}</button><button type="button" class="qd-ov qd-ov-op" id="qd-rel" data-novo-tipo="rel">${so('Relatório. Depois do serviço')}</button></span>
+      <button type="button" class="qd-ov" id="qd-novo" aria-expanded="false" aria-controls="qd-opcoes">${so('Novo: orçamento, relatório ou quadro')}</button>
+      <span id="qd-opcoes"><button type="button" class="qd-ov qd-ov-op" id="qd-orc" data-novo-tipo="orc">${so('Orçamento. Antes do serviço')}</button><button type="button" class="qd-ov qd-ov-op" id="qd-rel" data-novo-tipo="rel">${so('Relatório. Depois do serviço')}</button><button type="button" class="qd-ov qd-ov-op" id="qd-qdr" data-novo-tipo="qdr">${so('Quadro. Etiquetas e circuitos')}</button></span>
       <a class="qd-ov" id="qd-docs" href="#/docs" data-kf-ir="docs">${so('Documentos. Do rascunho ao recibo')}</a>
       <a class="qd-ov" id="qd-precos" href="#/precos" data-kf-ir="precos">${so('Preços. Hora e serviços')}</a>
       <a class="qd-ov" id="qd-mais" href="#/mais" data-kf-ir="mais">${so('Mais. Ajustes, guia e exemplo')}</a>
@@ -448,7 +448,7 @@ const Quadro = (() => {
     const topo = caixaDe('topo'), tit = caixaDe('novo-titulo');
     // com as opções abertas, "Novo" recolhe pelo alto da folha: do título da tabela até a primeira opção
     A.recolher = { x: A.novo.x, y: topo.y, w: A.novo.w, h: Math.max(62, tit.y + tit.h - topo.y) }; // 62 px do desenho: 44 px na menor escala
-    A.orc = caixaDe('orc'); A.rel = caixaDe('rel');
+    A.orc = caixaDe('orc'); A.rel = caixaDe('rel'); A.qdr = caixaDe('qdr');
     // a linha do Novo cresce quando abre, e as outras três descem: cada estado tem a sua medida
     A.aberto = { docs: caixaDe('docs'), precos: caixaDe('precos'), mais: caixaDe('mais') };
     raiz.classList.toggle('qd-nb', tinha); raiz.classList.toggle('qd-tr', tinhaTr);
@@ -457,7 +457,7 @@ const Quadro = (() => {
   }
   function porAlvos(raiz, A) {
     const por = (id, c, folga) => { const e = raiz.querySelector('#' + id); if (!e || !c) return; e.style.left = `${(c.x - folga).toFixed(1)}px`; e.style.top = `${(c.y - folga).toFixed(1)}px`; e.style.width = `${(c.w + 2 * folga).toFixed(1)}px`; e.style.height = `${(c.h + 2 * folga).toFixed(1)}px`; };
-    por('qd-novo', aberto ? A.recolher : A.novo, 3); por('qd-orc', A.orc, 1); por('qd-rel', A.rel, 1);
+    por('qd-novo', aberto ? A.recolher : A.novo, 3); por('qd-orc', A.orc, 1); por('qd-rel', A.rel, 1); por('qd-qdr', A.qdr, 1);
     const L = aberto ? A.aberto : A;
     por('qd-docs', L.docs, 3); por('qd-precos', L.precos, 3); por('qd-mais', L.mais, 3);
   }

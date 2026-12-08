@@ -667,9 +667,9 @@ const PDF_FALSO = () => {
   class F {
     constructor() { this.t = []; this.pg = 1; window.__pdf = this; }
     text(s) { this.t.push(String(s)); } splitTextToSize(s) { return String(s).split('\n'); }
-    addPage() { this.pg++; } getNumberOfPages() { return this.pg; } output() { return new Blob(['%PDF-falso'], { type: 'application/pdf' }); }
+    addPage() { this.pg++; } getTextWidth(s) { return String(s).length * 2; } getNumberOfPages() { return this.pg; } output() { return new Blob(['%PDF-falso'], { type: 'application/pdf' }); }
   }
-  for (const m of ['setFont', 'setFontSize', 'setTextColor', 'setFillColor', 'setDrawColor', 'setLineWidth', 'rect', 'roundedRect', 'line', 'lines', 'addImage', 'setPage']) F.prototype[m] = function () {};
+  for (const m of ['setFont', 'setFontSize', 'setTextColor', 'setFillColor', 'setDrawColor', 'setLineWidth', 'rect', 'roundedRect', 'line', 'lines', 'addImage', 'setPage', 'setLineDashPattern', 'setLineJoin', 'triangle']) F.prototype[m] = function () {};
   window.jspdf = { jsPDF: F };
 };
 test('documentos: o PDF do orçamento e do relatório, o recibo, o código do Pix (QR code, sem o símbolo do Pix) e a cópia de segurança', async () => {
@@ -968,7 +968,7 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   const tx = sel => p.evaluate(s => document.querySelector(s).textContent.replace(/\s+/g, ' ').trim(), sel);
   assert.equal(await tx('.qd-perigo'), 'PERIGORisco de choque elétrico Eletricista responsável · Carlos Pereira');
   // 5.6.1: a tampa interna só tem o menu; os aparelhos e os barramentos não têm rótulo; os eletrodutos não aparecem
-  assert.match(await tx('.qd-lista'), /^Novo\s?Orçamento ou relatório/);
+  assert.match(await tx('.qd-lista'), /^Novo\s?Orçamento, relatório ou quadro/);
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('.qd-palco .qd-f:not(.qd-folha):not(.qd-perigo)')].map(e => e.textContent.trim()).join('')), 'C5063A30mADPSC16C16C20C20', 'nenhum rótulo de circuito nos aparelhos nem nos barramentos: só a impressão de fábrica e as marcas dos bornes (5.10.1)');
   assert.equal(await p.evaluate(() => document.querySelectorAll('.qd-parede svg, .qd-rasgo').length), 0, 'sem eletrodutos na parede');
   // 5.6.1: o Início não rola; o botão fecha e abre o quadro; fechado, o menu sai do alcance e a porta também abre
@@ -1008,7 +1008,7 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   assert.ok(await menor(p) >= 44, 'alvos do menu');
   // Novo: um toque mostra Orçamento e Relatório na própria linha e pula a entrada; Esc recolhe e devolve o foco
   await p.click('#qd-novo');
-  assert.deepEqual(await p.evaluate(() => [document.querySelector('#qd-novo').getAttribute('aria-expanded'), document.querySelector('.qd').classList.contains('qd-ja'), ...['#qd-orc', '#qd-rel'].map(s => document.querySelector(s).getClientRects().length > 0)]), ['true', true, true, true]);
+  assert.deepEqual(await p.evaluate(() => [document.querySelector('#qd-novo').getAttribute('aria-expanded'), document.querySelector('.qd').classList.contains('qd-ja'), ...['#qd-orc', '#qd-rel', '#qd-qdr'].map(s => document.querySelector(s).getClientRects().length > 0)]), ['true', true, true, true, true]);
   assert.ok(await menor(p) >= 44, 'alvos com o Novo aberto');
   await p.keyboard.press('Escape');
   assert.deepEqual(await p.evaluate(() => [document.querySelector('#qd-novo').getAttribute('aria-expanded'), document.activeElement.id, document.querySelector('#qd-orc').getClientRects().length]), ['false', 'qd-novo', 0]);
@@ -1118,4 +1118,137 @@ test('5.11.0: o modelo em 3D do quadro foi gerado do quadro.js e do quadro.css a
   const raiz = new URL('..', import.meta.url).pathname, modelo = JSON.parse(readFileSync(raiz + 'quadro3d/modelo.json', 'utf8'));
   assert.equal(modelo.origem, await marca(raiz), 'quadro.js ou quadro.css mudou: rode node ferramentas/quadro3d.mjs');
   assert.ok(modelo.faces.length > 100 && modelo.tubos.length > 20);
+});
+
+/* ---------- 5.13.0: o quadro identificado (circuitos.js) ---------- */
+const somarNoQuadro = async (p, k, tipo, o = {}) => {
+  await p.click(`#conteudo [data-qsomar="${k}"]`); await p.locator('.kf-dlg [data-qt]').first().waitFor();
+  await p.click(`.kf-dlg [data-qt="${tipo}"]`);
+  if (o.polos) await p.click(`.kf-dlg [data-qp="${o.polos}"]`);
+  if (o.amp) await p.click(`.kf-dlg [data-qa="${o.amp}"]`);
+  if (o.cond) await p.click(`.kf-dlg [data-qc="${o.cond}"]`);
+  if (o.v) await p.click(`.kf-dlg [data-qv="${o.v}"]`);
+  if (o.dr) await p.locator('.kf-dlg #qi-dr').check({ force: true });
+  if (o.desc) await p.fill('.kf-dlg #qi-desc', o.desc);
+  if (o.n) await p.fill('.kf-dlg #qi-n', String(o.n));
+  await p.click('.kf-dlg [data-salvar]');
+};
+const quadroAqui = p => p.evaluate(() => getQuadro(rota().id));
+test('5.13.0: o quadro: nasce pelo Novo, guarda o que há em cada posição sem conferir dimensionamento, não deixa passar dos módulos, move, tira e desfaz; aparece em Documentos; sem rolagem lateral', async () => {
+  const a = await aparelho(amb, { antes: PDF_FALSO }); const p = a.page; await pronto(p);
+  // pelo menu do Início: Novo, Quadro; o tamanho da caixa e nada mais (o cliente não é pedido)
+  await p.click('#qd-novo'); await p.click('#qd-qdr'); await p.locator('.kf-dlg [data-qm="12"]').waitFor();
+  assert.equal(await p.locator('.kf-dlg #cl-nome').count(), 0, 'o quadro não pede o cliente para nascer');
+  await p.click('.kf-dlg [data-qm="8"]'); await p.click('.kf-dlg [data-qfl="2"]'); await p.click('.kf-dlg [data-salvar]'); await p.locator('#pe-qd').waitFor();
+  assert.deepEqual(await p.evaluate(() => { const q = getQuadro(rota().id); return [rota().nome, q.mods, q.fileiras.length, quadroVazio(q), document.querySelector('#pe-qd [data-qprox]').dataset.qprox]; }), ['quadro', 8, 2, true, 'somar']);
+  // fileira 1: geral 2P 63 A, DR 2P 63 A 30 mA e um DPS; fileira 2: quatro circuitos iguais de uma vez
+  await somarNoQuadro(p, 0, 'geral', { polos: 2, amp: 63, cond: '16', v: '220' });
+  await somarNoQuadro(p, 0, 'dr', { amp: 63 });
+  await somarNoQuadro(p, 0, 'dps');
+  await somarNoQuadro(p, 1, 'circ', { amp: 20, cond: '2,5', v: '127', dr: true, desc: 'Tomadas da cozinha', n: 4 });
+  await p.locator('.kf-dlg').waitFor({ state: 'detached' });
+  let q = await quadroAqui(p);
+  assert.deepEqual(q.fileiras[0].map(i => [i.tipo, i.polos, i.amp]), [['geral', 2, 63], ['dr', 2, 63], ['dps', 1, 0]]);
+  assert.deepEqual(q.fileiras[1].map(i => [i.tipo, i.polos, i.amp, i.cond, i.tensao, i.dr, i.desc]), Array(4).fill(['circ', 1, 20, '2,5', '127', true, 'Tomadas da cozinha']));
+  assert.deepEqual(await p.evaluate(() => Object.values(qdRotulos(getQuadro(rota().id)))), ['GERAL', 'DR', 'DPS', 'C1', 'C2', 'C3', 'C4']);
+  // só identifica: disjuntor de 63 A num condutor de 1,5 mm² entra sem aviso nem recusa (Regras do app, Art. 18)
+  await somarNoQuadro(p, 1, 'circ', { amp: 63, cond: '1,5' }); await p.locator('.kf-dlg').waitFor({ state: 'detached' });
+  q = await quadroAqui(p); assert.deepEqual([q.fileiras[1][4].amp, q.fileiras[1][4].cond], [63, '1,5']);
+  // o que não cabe não entra: sobram 3 módulos na fileira 1, e um geral de 4 polos é recusado, com o motivo
+  await p.click('#conteudo [data-qsomar="0"]'); await p.click('.kf-dlg [data-qt="geral"]'); await p.click('.kf-dlg [data-qp="4"]'); await p.click('.kf-dlg [data-salvar]');
+  assert.match(await p.locator('.kf-toast').innerText(), /Não cabe: sobram 3 módulos/);
+  assert.equal((await quadroAqui(p)).fileiras[0].length, 3); await fecharJanela(p);
+  // o circuito novo começa igual ao último; mover para a esquerda renumera; tirar tem Desfazer
+  await p.click('#conteudo [data-qsomar="1"]'); await p.locator('.kf-dlg [data-qa="63"]').waitFor();
+  assert.equal(await p.locator('.kf-dlg [data-qa="63"]').getAttribute('aria-pressed'), 'true', 'o circuito novo repete o último'); await fecharJanela(p);
+  const idC5 = (await quadroAqui(p)).fileiras[1][4].id;
+  await p.click(`#conteudo [data-qitem="${idC5}"]`); await p.locator('.kf-dlg [data-qmv="-1"]').waitFor(); await p.click('.kf-dlg [data-qmv="-1"]');
+  assert.equal(await p.evaluate(id => qdRotulos(getQuadro(rota().id))[id], idC5), 'C4', 'mover para a esquerda renumera os circuitos');
+  assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.closest('.kf-dlg') !== null), true, 'o foco fica na janela depois de mover');
+  await p.click('.kf-dlg [data-qexcluir]'); assert.equal((await quadroAqui(p)).fileiras[1].length, 4);
+  await p.click('.kf-toast .kf-toast-acao'); assert.equal((await quadroAqui(p)).fileiras[1].length, 5);
+  // diminuir a caixa abaixo do que está ocupado é recusado; tirar fileira com aparelhos também
+  await p.click('#conteudo [data-qj="tamanho"]'); await p.click('.kf-dlg [data-qm="4"]'); assert.equal((await quadroAqui(p)).mods, 8);
+  await p.click('.kf-dlg [data-qfl="1"]'); assert.equal((await quadroAqui(p)).fileiras.length, 2);
+  await p.click('.kf-dlg [data-qm="12"]'); assert.equal((await quadroAqui(p)).mods, 12); await fecharJanela(p);
+  // nome do quadro, cliente e endereço
+  await p.click('#conteudo [data-qj="local"]'); await p.fill('#ql-nome', 'Quadro da edícula'); await p.fill('#ql-cli', 'Mariana Souza'); await p.fill('#ql-end', 'Rua das Acácias, 120'); await p.click('.kf-dlg [data-salvar]');
+  await p.locator('.kf-dlg').waitFor({ state: 'detached' });
+  assert.match(await p.locator('.barra-sub').innerText(), /Quadro da edícula/);
+  for (const vp of [{ width: 320, height: 568 }, { width: 1440, height: 900 }]) { await p.setViewportSize(vp); assert.equal(await semRolagemLateral(p), true, `rolagem lateral no quadro (${vp.width})`); }
+  await p.setViewportSize({ width: 390, height: 844 });
+  // em Documentos: o grupo Quadros, o filtro e a busca; guardado no aparelho
+  await p.click('.barra-app [data-voltar]'); await p.evaluate(() => ir('/docs', true));
+  assert.match(await p.locator('#dc-lista').innerText(), /Quadros\s*· 1[\s\S]*5 circuitos[\s\S]*Mariana Souza[\s\S]*Quadro da edícula/);
+  await p.click('#conteudo [data-filtro="orc"]'); assert.equal(await p.locator('#conteudo [data-abrir-q]').count(), 0);
+  await p.click('#conteudo [data-filtro="qdr"]'); assert.equal(await p.locator('#conteudo [data-abrir-q]').count(), 1);
+  await p.fill('#dc-q', 'edicula'); assert.equal(await p.locator('#conteudo [data-abrir-q]').count(), 1);
+  await p.fill('#dc-q', 'nada disso'); assert.equal(await p.locator('#conteudo [data-abrir-q]').count(), 0); await p.fill('#dc-q', '');
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('eletricafacil.quadros')).length), 1);
+  // quadro novo em que nada foi posto some ao sair dele
+  await p.evaluate(() => irPara('novo')); await p.click('.kf-dlg [data-novo-tipo="qdr"]'); await p.click('.kf-dlg [data-salvar]'); await p.locator('#pe-qd').waitFor();
+  assert.equal(await p.evaluate(() => quadros.length), 2); await p.evaluate(() => ir('/docs', true)); assert.equal(await p.evaluate(() => quadros.length), 1);
+  assert.deepEqual(a.erros, []);
+  await a.fechar();
+});
+
+test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com o texto da NBR 5410 (6.5.4.10), Perigo e tabela de circuitos; nasce de um orçamento com o cliente e o endereço; cópia de segurança e sincronização', async () => {
+  const gh = githubFalso();
+  const a = await aparelho(amb, { antes: PDF_FALSO, github: gh }); const p = a.page; await pronto(p);
+  // do orçamento: Mais opções, Identificar o quadro; o cliente e o endereço vêm do documento
+  await novoPelaBarra(p, 'orc');
+  const idDoc = (await aqui(p)).id;
+  await p.click('#pe-doc [data-menu]'); await p.click('.kf-dlg [data-m="quadro"]'); await p.locator('.kf-dlg [data-qm="12"]').waitFor(); await p.click('.kf-dlg [data-salvar]'); await p.locator('#pe-qd').waitFor();
+  let q = await quadroAqui(p);
+  assert.deepEqual([q.cliente.nome, q.cliente.end, q.doc, q.mods], ['Mariana Souza', 'Rua das Acácias, 120', idDoc, 12]);
+  // de novo pelo orçamento: abre o mesmo quadro, sem criar outro
+  await p.evaluate(id => ir('/d/' + id), idDoc); await p.click('#pe-doc [data-menu]');
+  assert.match(await p.locator('.kf-dlg [data-m="quadro"]').innerText(), /Abrir o quadro/); await p.click('.kf-dlg [data-m="quadro"]'); await p.locator('#pe-qd').waitFor();
+  assert.deepEqual(await p.evaluate(() => [quadros.length, rota().id === quadros[0].id]), [1, true]);
+  await somarNoQuadro(p, 0, 'reserva'); await somarNoQuadro(p, 0, 'dps', { n: 3 }); await somarNoQuadro(p, 0, 'geral', { polos: 3, amp: 50 }); await somarNoQuadro(p, 0, 'dr', { polos: 4, amp: 63 });
+  await p.locator('.kf-dlg').waitFor({ state: 'detached' });
+  await p.click('#conteudo [data-qfila]'); await somarNoQuadro(p, 1, 'circ', { amp: 20, cond: '2,5', v: '220', dr: true, desc: 'Chuveiro da suíte' }); await somarNoQuadro(p, 1, 'circ', { n: 2 });
+  await p.locator('.kf-dlg').waitFor({ state: 'detached' });
+  // o pé gera a folha; as quatro opções; cada parte sai com o seu conteúdo
+  await p.click('#pe-qd [data-qprox="pdf"]'); assert.deepEqual(await p.locator('.kf-dlg [data-qpdf]').evaluateAll(B => B.map(b => b.dataset.qpdf)), ['tudo', 'etq', 'tampa', 'tab']); await fecharJanela(p);
+  const r = await p.evaluate(async () => {
+    const q = getQuadro(rota().id), o = {}, tx = () => window.__pdf.t.join('\n');
+    await montarQuadroPDF(q); o.tudo = tx(); o.pgs = window.__pdf.pg;
+    await montarQuadroPDF(q, ['etq']); o.etq = tx(); await montarQuadroPDF(q, ['tampa']); o.tampa = tx(); await montarQuadroPDF(q, ['tab']); o.tab = tx();
+    o.linhas = qdLinhasTabela(q).map(l => [l.rot, l.desc, l.disj || '', l.cond || '', l.tensao || '', l.dr || ''].join('|'));
+    return o;
+  });
+  assert.equal(r.pgs, 3, 'etiquetas, tampa e tabela: três páginas');
+  const um = s => s.replace(/\s+/g, ' ');
+  for (const t of ['Fileira 1 · 216 × 15 mm', 'Fileira 2 · 216 × 15 mm', 'Imprima em tamanho real (100%)', 'RESERVA', 'DPS', 'GERAL', '50 A', 'DR', '63 A', 'C1', 'C3', '20 A']) assert.ok(r.etq.includes(t), `as etiquetas sem "${t}"`);
+  assert.ok(!/ADVERTÊNCIA|Circuito/.test(r.etq), 'as etiquetas saem sozinhas');
+  // o texto da Advertência é o da norma, palavra por palavra (ABNT NBR 5410:2004, 6.5.4.10)
+  for (const t of ['ADVERTÊNCIA', 'item 6.5.4.10', '1. Quando um disjuntor ou fusível atua, desligando algum circuito ou a instalação inteira, a causa pode ser uma sobrecarga ou um curto-circuito. Desligamentos frequentes são sinal de sobrecarga. Por isso, NUNCA troque seus disjuntores ou fusíveis por outros de maior corrente (maior amperagem) simplesmente. Como regra, a troca de um disjuntor ou fusível por outro de maior corrente requer, antes, a troca dos fios e cabos elétricos, por outros de maior seção (bitola).',
+    '2. Da mesma forma, NUNCA desative ou remova a chave automática de proteção contra choques elétricos (dispositivo DR), mesmo em caso de desligamentos sem causa aparente.', 'A DESATIVAÇÃO OU REMOÇÃO DA CHAVE SIGNIFICA A ELIMINAÇÃO DE MEDIDA PROTETORA CONTRA CHOQUES ELÉTRICOS E RISCO DE VIDA PARA OS USUÁRIOS DA INSTALAÇÃO.',
+    'PERIGO', 'Risco de choque elétrico', 'Apenas pessoas qualificadas podem abrir o quadro energizado.', 'Eletricista responsável · ', 'Carlos Pereira', '(11) 98765-4321', '176 × 91 mm', '141 × 63,5 mm']) assert.ok(um(r.tampa).includes(t), `a tampa sem "${t.slice(0, 60)}"`);
+  for (const t of ['Identificação dos circuitos · fixar na parte interna da tampa', 'Mariana Souza · Rua das Acácias, 120', 'Circuito', 'Descrição', 'Disjuntor', 'Condutor', 'Tensão', 'FILEIRA 2', 'Chuveiro da suíte', '2,5 mm²', '220 V', 'Sim', 'Manter esta tabela atualizada a cada alteração no quadro. Eletricista responsável: Carlos Pereira · (11) 98765-4321.']) assert.ok(um(r.tab).includes(t), `a tabela sem "${t}"`);
+  // a tabela: reservas vizinhas numa linha só, e o que sobra no fim da fileira conta como reserva
+  assert.deepEqual(r.linhas, ['RESERVA|Reserva · 1 módulo||||', 'DPS|Dispositivo de proteção contra surtos|1P|||', 'DPS|Dispositivo de proteção contra surtos|1P|||', 'DPS|Dispositivo de proteção contra surtos|1P|||', 'GERAL|Disjuntor geral|3P 50 A|||', 'DR|DR 30 mA|4P 63 A|||', 'RESERVA|Reserva · 1 módulo||||',
+    'C1|Chuveiro da suíte|1P 20 A|2,5 mm²|220 V|Sim', 'C2||1P 20 A|2,5 mm²|220 V|Sim', 'C3||1P 20 A|2,5 mm²|220 V|Sim', 'RESERVA|Reserva · 9 módulos||||']);
+  // sem o nome e o WhatsApp, a folha pede os seus dados antes (saem na tampa)
+  await p.evaluate(() => { ajustes.nome = ''; salvarAjustes(); }); await p.click('#pe-qd [data-qprox="pdf"]'); await p.locator('.kf-dlg #el-nome').waitFor(); await fecharJanela(p);
+  await p.evaluate(() => { ajustes.nome = 'Carlos Pereira'; salvarAjustes(); });
+  // duplicar: um quadro igual, sem o cliente e sem a ligação com o orçamento
+  await p.click('#pe-qd [data-menu]'); await p.click('.kf-dlg [data-m="copia"]');
+  assert.ok(await esperar(() => p.evaluate(() => quadros.length === 2 && rota().id === quadros[0].id)));
+  assert.deepEqual(await p.evaluate(() => { const q = quadros[0]; return [q.cliente.nome, q.doc, qdItens(q).length, qdItens(q)[0].id !== qdItens(quadros[1])[0].id]; }), ['', '', 9, true]);
+  // sincronização: os quadros vão e voltam; o excluído num aparelho sai do outro
+  assert.equal(await p.evaluate(t => SY.conectar(t), TOKEN_TESTE), true);
+  assert.ok(await esperar(() => p.evaluate(() => SY.ligada() && sinc.lastSync > 0)), 'não sincronizou');
+  const B = await aparelho(amb, { github: gh }); await pronto(B.page);
+  assert.equal(await B.page.evaluate(t => SY.conectar(t), TOKEN_TESTE), true);
+  assert.ok(await esperar(() => B.page.evaluate(() => quadros.length === 2)), 'o outro aparelho não recebeu os quadros');
+  assert.deepEqual(await B.page.evaluate(() => quadros.map(q => q.cliente.nome).sort()), ['', 'Mariana Souza']);
+  await B.page.evaluate(() => { const q = quadros.find(x => x.cliente.nome); q.fileiras[1][0].desc = 'Chuveiro do banheiro social'; tocarQuadro(q); quadros = quadros.filter(x => x === q); salvarQuadros(); return SY.agora({ quiet: true }); });
+  await p.evaluate(() => SY.agora({ quiet: true }));
+  assert.deepEqual(await p.evaluate(() => quadros.map(q => [q.cliente.nome, q.fileiras[1][0].desc])), [['Mariana Souza', 'Chuveiro do banheiro social']]);
+  // cópia de segurança: os quadros vão no arquivo; dado torto não trava
+  assert.deepEqual(await p.evaluate(() => { const e = KitFacil.copia.envelope({ ajustes, cats, precos, docs, quadros }, 4); return [e.dados.quadros.length, acertaQuadro({ mods: 'x', fileiras: [[{ tipo: 'nada', polos: 99 }, null, { tipo: 'geral', polos: 4 }, { tipo: 'geral', polos: 4 }, { tipo: 'geral', polos: 4 }, { tipo: 'geral', polos: 4 }]] }).fileiras[0].map(i => i.tipo + i.polos)]; }), [1, ['circ4', 'circ1', 'geral4']]);
+  assert.deepEqual(a.erros, []); assert.deepEqual(B.erros, []);
+  await a.fechar(); await B.fechar();
 });

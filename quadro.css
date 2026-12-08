@@ -75,7 +75,7 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-c{position:absolute;right:15px;top:15px;width:45px;height:45px;box-sizing:border-box;border:3px solid var(--qd-cel-borda);border-radius:7.5px;background-color:var(--qd-cel);color:var(--qd-cel-tx);font:900 27px/39px var(--kf-font-display);text-align:center}
 /* Novo: a linha amarela; um toque mostra Orçamento e Relatório dentro dela, e a linha cresce um pouco */
 .qd-novo{flex-grow:1.15;margin-bottom:6px;border-radius:23px;background:linear-gradient(155deg,#FFE46B,var(--am) 72%);color:#16171A;box-shadow:inset 0 0 0 2px #C99F00,inset 0 -5px 0 #E0B400;--qd-cel:#FFF6CC;--qd-cel-tx:#16171A;--qd-cel-borda:#16171A}
-.qd-nb .qd-novo{flex-grow:1.52}
+.qd-nb .qd-novo{flex-grow:2.6}
 .qd-novo .qd-rot{font-weight:900;font-size:76px;line-height:1.02;letter-spacing:-.025em}
 .qd-fechado > svg{position:absolute;right:20px;top:50%;transform:translateY(-50%) rotate(180deg)}
 .qd-novo small{color:#3D3500;font-size:25px}

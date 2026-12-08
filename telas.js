@@ -26,11 +26,13 @@ const listaDocs = L => `<div class="docs">${L.map(cartaoDoc).join('')}</div>`;
 const abrirDoc = (el, e) => { const b = e.target.closest('[data-abrir]'); if (b) { ir('/d/' + b.dataset.abrir); return true; } return false; };
 
 /* ================= novo documento: orçamento (antes do serviço) ou relatório (para cobrar o que já foi feito) ================= */
+// o Novo cria um documento (orçamento ou relatório) ou a identificação de um quadro (circuitos.js)
+const novoPorTipo = tipo => tipo === 'qdr' ? janelaNovoQuadro() : novoDocumento(tipo);
 function janelaNovo() {
   const op = (tipo, icone, titulo, texto) => `<button type="button" class="opcao" data-novo-tipo="${tipo}"><span class="op-ic">${icone}</span><span class="op-tx"><b>${titulo}</b><small>${texto}</small></span>${IC.seta}</button>`;
   janela({ titulo: 'Novo documento', sub: 'O que você vai fazer?',
-    corpo: `<div class="opcoes">${op('orc', IC.docs, 'Orçamento', 'Antes do serviço: o cliente aprova e você executa.')}${op('rel', IC.recibo, 'Relatório', 'Depois do serviço: para cobrar o que já foi feito.')}</div>`,
-    aoMontar: j => j.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b) { fecharJanela(true); novoDocumento(b.dataset.novoTipo); } }) });
+    corpo: `<div class="opcoes">${op('orc', IC.docs, 'Orçamento', 'Antes do serviço: o cliente aprova e você executa.')}${op('rel', IC.recibo, 'Relatório', 'Depois do serviço: para cobrar o que já foi feito.')}${op('qdr', PIC.quadro, 'Quadro', 'Etiquetas, advertência e tabela dos circuitos do quadro.')}</div>`,
+    aoMontar: j => j.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b) { fecharJanela(true); novoPorTipo(b.dataset.novoTipo); } }) });
 }
 
 /* ================= Início (5.6.0): o quadro de distribuição, com o menu na porta (quadro.js) =================
@@ -46,7 +48,7 @@ TELAS.inicio = {
       ${Quadro.html({ nome: ajustes.nome, escuro: KitFacil.tema.escuro(), animar: ajustes.cena !== false, guia: typeof guiaAtivo === 'function' && guiaAtivo() })}
     </main>`;
   },
-  ligar(el) { Quadro.ligar(el, { novo: tipo => novoDocumento(tipo) }); },
+  ligar(el) { Quadro.ligar(el, { novo: novoPorTipo }); },
 };
 
 /* ================= Documentos: o que há para receber e todos os documentos, com busca e filtro =================
@@ -58,11 +60,13 @@ function docsFiltrados() {
   return docs.filter(d => !docVazio(d) && (filtroDocs === 'todos' || d.tipo === filtroDocs) && (!q || dobra([d.cliente.nome, d.titulo, numTxt(d), ...d.linhas.map(l => l.nome)].join(' ')).includes(q))).sort((a, b) => b.mudou - a.mudou);
 }
 const emAndamento = d => d.etapa !== 'recebido' && d.etapa !== 'recusado';
+const quadrosFiltrados = () => { const q = dobra(buscaDocs); return filtroDocs !== 'todos' && filtroDocs !== 'qdr' ? [] : quadros.filter(x => !quadroVazio(x) && (!q || dobra([x.nome, x.cliente.nome, x.cliente.end, ...qdItens(x).map(i => i.desc)].join(' ')).includes(q))).sort((a, b) => b.mudou - a.mudou); };
 function docsCorpo() {
-  const L = docsFiltrados();
-  if (!L.length) return KitFacil.ui.vazio({ titulo: 'Nada por aqui', texto: buscaDocs ? 'Nenhum documento com esse nome.' : 'Os documentos deste tipo aparecem aqui.', icone: IC.busca });
+  const L = filtroDocs === 'qdr' ? [] : docsFiltrados(), Q = quadrosFiltrados();
+  if (!L.length && !Q.length) return KitFacil.ui.vazio({ titulo: 'Nada por aqui', texto: buscaDocs ? 'Nenhum documento com esse nome.' : 'Os documentos deste tipo aparecem aqui.', icone: IC.busca });
   const grupo = (id, titulo, G) => G.length ? `<section aria-labelledby="${id}"><h2 class="sec" id="${id}">${titulo} <span class="sec-n">· ${G.length}</span></h2>${listaDocs(G)}</section>` : '';
-  return grupo('dc-and', 'Em andamento', L.filter(emAndamento)) + grupo('dc-fim', 'Recebidos e recusados', L.filter(d => !emAndamento(d)));
+  return grupo('dc-and', 'Em andamento', L.filter(emAndamento)) + grupo('dc-fim', 'Recebidos e recusados', L.filter(d => !emAndamento(d)))
+    + (Q.length ? `<section aria-labelledby="dc-qd"><h2 class="sec" id="dc-qd">Quadros <span class="sec-n">· ${Q.length}</span></h2><div class="docs">${Q.map(cartaoQuadro).join('')}</div></section>` : '');
 }
 function resumoDocs() {
   const P = painel(), linha = (r, v) => `<div><dt>${r}</dt><dd class="num">${v}</dd></div>`;
@@ -79,21 +83,22 @@ function resumoDocs() {
 }
 TELAS.docs = {
   html() {
-    const tem = docs.some(d => !docVazio(d));
+    const temDoc = docs.some(d => !docVazio(d)), tem = temDoc || quadros.some(q => !quadroVazio(q));
     return `${barraTopo()}
     <main class="tela" id="conteudo">
-      ${KitFacil.ui.cabecalho({ titulo: 'Documentos', sub: 'O que há para receber e todos os orçamentos e relatórios, do rascunho ao recibo.' })}
-      ${tem ? `${resumoDocs()}
-        <div class="busca"><span class="busca-ic">${IC.busca}</span><input id="dc-q" class="kf-entrada" type="search" value="${esc(buscaDocs)}" placeholder="Buscar por cliente ou serviço" aria-label="Buscar documento"></div>
-        ${segmento('Filtrar documentos', 'filtro', [['todos', 'Todos'], ['orc', 'Orçamentos'], ['rel', 'Relatórios']], filtroDocs)}
+      ${KitFacil.ui.cabecalho({ titulo: 'Documentos', sub: 'O que há para receber, os orçamentos e relatórios, do rascunho ao recibo, e os quadros identificados.' })}
+      ${tem ? `${temDoc ? resumoDocs() : ''}
+        <div class="busca"><span class="busca-ic">${IC.busca}</span><input id="dc-q" class="kf-entrada" type="search" value="${esc(buscaDocs)}" placeholder="Buscar por cliente, serviço ou quadro" aria-label="Buscar documento"></div>
+        ${segmento('Filtrar documentos', 'filtro', [['todos', 'Todos'], ['orc', 'Orçamentos'], ['rel', 'Relatórios'], ['qdr', 'Quadros']], filtroDocs)}
         <div id="dc-lista" aria-live="polite">${docsCorpo()}</div>`
-      : KitFacil.ui.vazio({ titulo: 'Nenhum documento ainda', texto: 'Os orçamentos e os relatórios que você fizer ficam guardados aqui. O + cria o primeiro.', icone: IC.docs,
+      : KitFacil.ui.vazio({ titulo: 'Nenhum documento ainda', texto: 'Os orçamentos, os relatórios e os quadros que você fizer ficam guardados aqui. O + cria o primeiro.', icone: IC.docs,
           acao: '<button type="button" class="kf-btn kf-sec" data-exemplo>Abrir um exemplo</button>' })}
     </main>`;
   },
   ligar(el) {
     el.addEventListener('click', e => {
       if (abrirDoc(el, e)) return;
+      const bq = e.target.closest('[data-abrir-q]'); if (bq) return ir('/q/' + bq.dataset.abrirQ);
       if (e.target.closest('[data-exemplo]')) return criarExemplo();
       const f = e.target.closest('[data-filtro]'); if (f) { filtroDocs = f.dataset.filtro; redesenhar(); }
     });
@@ -888,6 +893,7 @@ function janelaMenu(d) {
     corpo: `<div class="opcoes">
       ${op('data-m="pdf"', IC.ver, 'Ver o PDF', 'Como o cliente recebe, sem marcar como enviado.')}
       ${op('data-m="copia"', IC.copia, 'Duplicar', 'Um documento novo com os mesmos serviços.')}
+      ${d.exemplo ? '' : op('data-m="quadro"', PIC.quadro, quadros.some(q => q.doc === d.id) ? 'Abrir o quadro' : 'Identificar o quadro', 'Etiquetas, advertência e tabela dos circuitos, com este cliente e endereço.')}
       ${i > 0 ? op('data-m="volta"', IC.desfazer, 'Voltar uma etapa', `De ${NOME_ETAPA[d.etapa]} para ${NOME_ETAPA[E[i - 1]]}.`) : ''}
       ${d.tipo === 'orc' && d.etapa === 'enviado' ? op('data-m="recusa"', IC.recusa, 'O cliente recusou', 'O orçamento sai da lista de espera.') : ''}
       </div><button type="button" class="kf-btn kf-perigo kf-cheio" data-m="excluir">${IC.lixo}Excluir documento</button>`,
@@ -896,6 +902,7 @@ function janelaMenu(d) {
       const m = b.dataset.m;
       if (m === 'pdf') { if (await gerarPDF(null, () => montarPDF(d), nomeArquivo(TIPO[d.tipo].arquivo, d))) fecharJanela(); return; }
       fecharJanela(true);
+      if (m === 'quadro') { const q = quadros.find(x => x.doc === d.id); return q ? ir('/q/' + q.id) : janelaNovoQuadro({ cliente: d.cliente, doc: d.id }); }
       if (m === 'copia') {
         const n = acertaDoc({ ...clone(d), id: uid(), exemplo: false, etapa: 'rascunho', tempoOk: false, pagos: [], enviadoEm: null, aprovadoEm: null, criado: Date.now(), mudou: Date.now(), feito: d.tipo === 'rel' ? Date.now() : null });
         n.linhas.forEach(l => { l.id = uid(); }); n.num = ++ajustes.seq; salvarAjustes(); docs.unshift(n); salvarDocs(); ir('/d/' + n.id, true); return aviso('Documento duplicado.');

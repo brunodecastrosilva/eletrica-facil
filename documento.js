@@ -297,17 +297,19 @@ function mensagemRecibo(d, p) {
 
 /* ================= cópia de segurança no formato comum da família ================= */
 function baixarCopia() {
-  const env = KitFacil.copia.envelope({ ajustes, cats, precos, docs: docs.filter(d => !d.exemplo) }, 4);
+  const env = KitFacil.copia.envelope({ ajustes, cats, precos, docs: docs.filter(d => !d.exemplo), quadros: quadros.filter(q => !quadroVazio(q)) }, 4);
   entregarArquivo(`eletrica-facil-copia-${dataISO()}.json`, new Blob([JSON.stringify(env, null, 1)], { type: 'application/json' }));
 }
 async function restaurarCopia(arquivo) {
   const j = await KitFacil.copia.ler(arquivo);
   const D = j && j.esquema === 4 && j.dados && Array.isArray(j.dados.docs) && Array.isArray(j.dados.precos) && Array.isArray(j.dados.cats) ? j.dados : null;
   if (!D) { aviso(j && j.esquema && j.esquema < 4 ? 'Essa cópia é de uma versão anterior do Elétrica Fácil e não abre nesta.' : 'Esse arquivo não é uma cópia do Elétrica Fácil.'); return; }
-  confirmar('Restaurar a cópia?', `O arquivo tem ${plural(D.docs.length, 'documento', 'documentos')} e ${plural(D.precos.length, 'preço', 'preços')}. Os dados deste aparelho${SY.ligada() ? ' e dos outros aparelhos conectados' : ''} serão substituídos.`, 'Restaurar cópia', () => {
+  confirmar('Restaurar a cópia?', `O arquivo tem ${plural(D.docs.length, 'documento', 'documentos')}, ${plural((D.quadros || []).length, 'quadro', 'quadros')} e ${plural(D.precos.length, 'preço', 'preços')}. Os dados deste aparelho${SY.ligada() ? ' e dos outros aparelhos conectados' : ''} serão substituídos.`, 'Restaurar cópia', () => {
     ajustes = acertaAjustes(D.ajustes); cats = D.cats.map(acertaCat); precos = D.precos.map(acertaPreco); acertaCatalogo();
     docs = D.docs.map(acertaDoc).filter(d => !d.exemplo); docs.forEach(d => { d.mudou = Date.now(); }); // a cópia restaurada passa a valer também nos outros aparelhos
     ajustes.seq = Math.max(ajustes.seq, 0, ...docs.map(d => d.num || 0));
-    salvarAjustes(); salvarPrecos(); salvarDocs(); redesenhar(); aviso('Cópia restaurada.');
+    // a cópia feita antes da 5.13.0 não tem quadros: os deste aparelho saem, como os documentos
+    quadros = (Array.isArray(D.quadros) ? D.quadros : []).map(acertaQuadro); quadros.forEach(q => { q.mudou = Date.now(); });
+    salvarAjustes(); salvarPrecos(); salvarDocs(); salvarQuadros(); redesenhar(); aviso('Cópia restaurada.');
   }, { perigo: false, desfaz: 'Não dá para desfazer.' });
 }
