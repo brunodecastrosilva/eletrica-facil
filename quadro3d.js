@@ -6,7 +6,7 @@
    parede, a moldura, a porta e o menu continuam em CSS, na frente.
 
    O que muda para quem olha: os cabos são tubos, de qualquer ângulo; e o navegador deixa de compor centenas de camadas.
-   As faces vêm fotografadas do próprio app (quadro3d/atlas.png) e os eixos dos cabos, de quadro3d/modelo.json; quem gera
+   As faces vêm fotografadas do próprio app (quadro3d/atlas.webp) e os eixos dos cabos, de quadro3d/modelo.json; quem gera
    os dois é ferramentas/quadro3d.mjs. */
 import * as T from './vendor/three.min.js';
 
@@ -24,7 +24,7 @@ const junta = geos => {   // várias malhas numa só
 async function carregar() {
   const [modelo, img] = await Promise.all([
     fetch(new URL('quadro3d/modelo.json', AQUI)).then(r => { if (!r.ok) throw new Error('modelo'); return r.json(); }),
-    new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('atlas')); i.src = new URL('quadro3d/atlas.png', AQUI).href; })]);
+    new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('atlas')); i.src = new URL('quadro3d/atlas.webp', AQUI).href; })]);
   tela = document.createElement('canvas'); tela.className = 'qd-tela3d'; tela.setAttribute('aria-hidden', 'true');
   R = new T.WebGLRenderer({ canvas: tela, antialias: true, alpha: true, powerPreference: 'low-power' }); R.setClearColor(0, 0);
   tela.addEventListener('webglcontextlost', e => { e.preventDefault(); perdeu = true; atual?.raiz.classList.remove('qd-3d'); });   // sem a placa de vídeo, volta o desenho em CSS

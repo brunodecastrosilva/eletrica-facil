@@ -153,6 +153,10 @@ pelo app em `aplicar`.
 
 ## Mudanças do kit
 
+- **0.9.4 · 08/12/2026** (auditoria G-1 a G-11 do Elétrica Fácil 5.16.0; feita no Elétrica Fácil 5.17.0, copiar para
+  os outros): o voltar do aparelho com uma janela aberta fecha só a janela (antes, voltava a tela também); os botões de
+  mais e menos da quantidade com 44 px também abaixo de 360 px (eram 36); a escolha de um algarismo com 44 px de
+  largura (era 42); três textos sem "se quiser" (Código, Art. 6º, parágrafo único).
 - **0.9.3 · 08/12/2026** (Código 0.15.2; auditoria G-4 do Guitarra Fácil 0.11.1): os segmentos têm 44 px de altura
   (`--kf-seg-h`), a área de toque mínima do Anexo IX, Art. 16; antes, 40 px. O resumo do Guitarra Fácil em `FAMILIA`
   passa a ser "Suas playlists, todas as escalas e a técnica em dia."

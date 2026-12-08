@@ -67,7 +67,7 @@ test('abre sem erros em celular, tablet e computador, sem rolagem lateral; topo,
   }
 });
 
-test('começo novo: nada da versão 3 é apagado; vêm de lá os dados dos documentos e a ligação da nuvem; dado torto não trava', async () => {
+test('começo novo: vêm da versão 3 os dados dos documentos e a ligação da nuvem, e o resto dela sai do aparelho (5.17.0); dado torto não trava', async () => {
   const a = await aparelho(amb, { antes: () => {
     if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
     const L = (k, v) => localStorage.setItem('eletricafacil.' + k, typeof v === 'string' ? v : JSON.stringify(v));
@@ -75,20 +75,19 @@ test('começo novo: nada da versão 3 é apagado; vêm de lá os dados dos docum
     L('settings', { name: 'Carlos Antigo', company: 'CA Elétrica', phone: '11999990000', pix: 'antigo@exemplo.com', city: 'Fortaleza', seq: 41 });
     L('quotes', [{ id: 'q1', client: { name: 'Cliente da versão 3' } }]); L('prices', [{ id: 'velho', kind: 'svc', name: 'Preço antigo', unit: 'un', price: 1 }]);
     L('sync', { token: 'ghp_antigo', gistId: 'abc', login: 'fulano', lastSync: 123, st: { 's:name': 5 }, del: { x: 1 } });
+    L('checks', [1]); L('tools', [1]); L('jogo', { pontos: 3 });
     L('docs', '{"isto":"não é uma lista"'); L('precos', '"texto"'); // lixo de propósito nas chaves novas
   } });
   const p = a.page; await pronto(p);
-  const antigo = () => p.evaluate(() => ['settings', 'quotes', 'prices'].map(k => localStorage.getItem('eletricafacil.' + k)));
-  const v3 = await antigo();
-  assert.match(v3[1], /Cliente da versão 3/, 'os orçamentos da versão 3 continuam no aparelho');
-  assert.match(v3[2], /Preço antigo/);
+  const antigo = () => p.evaluate(() => ['settings', 'quotes', 'prices', 'checks', 'tools', 'jogo'].map(k => localStorage.getItem('eletricafacil.' + k)));
+  assert.deepEqual(await antigo(), Array(6).fill(null), 'os dados da versão 3, com clientes, saem do aparelho (LGPD)');
   assert.deepEqual(await p.evaluate(() => [ajustes.nome, ajustes.empresa, ajustes.fone, ajustes.pix, ajustes.cidade, ajustes.seq]), ['Carlos Antigo', 'CA Elétrica', '11999990000', 'antigo@exemplo.com', 'Fortaleza', 0]);
   assert.deepEqual(await p.evaluate(() => [docs.length, cats.length, precos.length, precos.some(x => x.nome === 'Preço antigo')]), [0, 8, 0, false], 'o app começa com as categorias do banco e nenhum preço, mesmo com lixo guardado');
   assert.deepEqual(await p.evaluate(() => [SY.ligada(), sinc.token, sinc.gistId, Object.keys(sinc.st).filter(k => k.startsWith('s:')).length, localStorage.getItem('eletricafacil.formato'), localStorage.getItem('eletricafacil.abertura')]), [true, 'ghp_antigo', '', 0, '4', null]);
   await p.evaluate(() => { ajustes.nome = 'Nome Novo'; salvarAjustes(); });
   await p.reload(); await pronto(p);
   assert.equal(await p.evaluate(() => ajustes.nome), 'Nome Novo', 'a passagem roda uma vez só');
-  assert.deepEqual(await antigo(), v3, 'nada da versão 3 mudou');
+  assert.deepEqual(await antigo(), Array(6).fill(null));
   assert.deepEqual(a.erros, []);
   await a.fechar();
 });
@@ -1317,6 +1316,9 @@ test('5.16.0: janela que leva a outra troca num movimento só; rótulos do quadr
   // G-11: rótulo escolhido não se repete com a numeração do app, e escolher um rótulo que já existe é recusado
   const R = await p.evaluate(() => { const q = acertaQuadro({ mods: 12, fileiras: [[{ tipo: 'circ', rot: 'C2' }, { tipo: 'circ' }, { tipo: 'circ' }, { tipo: 'outro', rot: 'c4' }, { tipo: 'circ' }]] }); const r = qdRotulos(q); return q.fileiras[0].map(i => r[i.id]); });
   assert.deepEqual(R, ['C2', 'C3', 'C5', 'C4', 'C6']);
+  // 5.17.0: dois DR viram DR1 e DR2 (na tampa, "DR" duas vezes não diz qual desligar); DPS (um por fase), outros e reservas, não
+  const R2 = await p.evaluate(() => { const q = acertaQuadro({ mods: 18, fileiras: [[{ tipo: 'geral' }, { tipo: 'dr' }, { tipo: 'circ' }, { tipo: 'dr' }, { tipo: 'outro' }, { tipo: 'outro' }, { tipo: 'outro', rot: 'dr1' }, { tipo: 'reserva' }, { tipo: 'reserva' }, { tipo: 'dps' }, { tipo: 'dps' }]] }); const r = qdRotulos(q); return q.fileiras[0].map(i => r[i.id]); });
+  assert.deepEqual(R2, ['GERAL', 'DR2', 'C1', 'DR3', 'OUTRO', 'OUTRO', 'DR1', 'RESERVA', 'RESERVA', 'DPS', 'DPS']);
   await p.evaluate(() => { quadros.unshift(acertaQuadro({ id: 'qrot', mods: 12, fileiras: [[{ tipo: 'circ', desc: 'Iluminação' }, { tipo: 'circ' }]] })); ir('/q/qrot', true); });
   await p.locator('#pe-qd').waitFor();
   const id2 = await p.evaluate(() => getQuadro('qrot').fileiras[0][1].id);
@@ -1334,6 +1336,21 @@ test('5.16.0: janela que leva a outra troca num movimento só; rótulos do quadr
   const sw = await readFile(RAIZ + '/sw.js', 'utf8'), kit = await readFile(RAIZ + '/comum/kit-facil.js', 'utf8'), docjs = await readFile(RAIZ + '/documento.js', 'utf8');
   const libs = [docjs.match(/https:\/\/cdnjs[^'"]+jspdf[^'"]+/)[0], kit.match(/QR_LIB = '([^']+)'/)[1]];
   for (const u of libs) assert.ok(sw.includes(u), `o service worker guarda ${u}`);
+  assert.deepEqual(a.erros, []);
+  await a.fechar();
+});
+
+test('5.17.0: o voltar do aparelho com uma janela aberta fecha só a janela; o segundo voltar sai da tela; quantidade com 44 px em 320 px', async () => {
+  const a = await aparelho(amb, { viewport: { width: 320, height: 640 } }); const p = a.page; await pronto(p);
+  await p.evaluate(() => criarExemplo()); await p.locator('#pe-doc').waitFor(); const rota1 = await p.evaluate(() => location.hash);
+  await p.click('#conteudo [data-cond]'); await p.locator('.kf-dlg').waitFor(); await p.waitForTimeout(600);
+  await p.goBack(); await p.waitForTimeout(1000);
+  assert.equal(await p.locator('.kf-dlg').count(), 0, 'o voltar fecha a janela');
+  assert.equal(await p.evaluate(() => location.hash), rota1, 'e fica na mesma tela');
+  await p.goBack(); await p.waitForTimeout(1000);
+  assert.notEqual(await p.evaluate(() => location.hash), rota1, 'sem janela, o voltar sai da tela');
+  const q = await p.evaluate(() => { const c = document.createElement('div'); c.className = 'kf-quantidade'; c.innerHTML = '<button>−</button><input><button>+</button>'; document.body.append(c); const r = [...c.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().width)); c.remove(); return r; });
+  q.forEach(w => assert.ok(w >= 44, `botão da quantidade com ${w} px`));
   assert.deepEqual(a.erros, []);
   await a.fechar();
 });

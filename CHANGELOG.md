@@ -3,6 +3,25 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.17.0 · 2026-12-08
+
+As propostas da auditoria G-1 a G-11 (pedido do Bruno: "Faça todas as correções e melhorias apontadas"):
+
+- **Sinal fraco.** O service worker buscava cada arquivo na rede antes de usar a cópia guardada, sem prazo: com 8 s de
+  atraso por arquivo, o Início não abria em 60 s. Agora a rede tem 3 s; depois vale a cópia guardada (o Início abriu em
+  3,2 s no mesmo teste), e a resposta da rede, se chegar, atualiza a cópia. Depois de um atraso, o resto da abertura vai
+  direto à cópia, para não juntar arquivo novo com antigo.
+- **DR1 e DR2.** Num quadro com dois DR, as duas etiquetas saíam "DR", sem dizer qual desligar. Agora levam número,
+  que pula o rótulo escolhido à mão. Os DPS (um por fase, uma proteção só) continuam "DPS".
+- **Kit Fácil 0.9.4** (feita aqui; copiar para os outros apps): os botões − e + da quantidade ficam com 44 px também
+  abaixo de 360 px de largura; a escolha de um algarismo tem 44 px de largura; três textos perdem o "se quiser" (avaliação, contato e
+  restauração); no Android, o botão voltar com uma janela aberta fecha a janela e não sai da tela.
+- **Quadro do Início mais leve.** O atlas do 3D passou de PNG (976 kB) para WebP sem perda (157 kB), com os mesmos
+  pixels. O gerador (`node ferramentas/quadro3d.mjs`) agora pede o Python com o Pillow para a conversão.
+- **Dados da versão 3 (LGPD).** Os clientes e orçamentos antigos que a versão 3 deixava no aparelho, já convertidos e
+  sem aparecer em lugar nenhum, são apagados na abertura (decisão do Bruno: "Apagar na próxima abertura"). A cópia da
+  versão 3 na nuvem do GitHub, se existir, não é tocada.
+
 ## 5.16.1 · 2026-12-08
 
 Kit Fácil 0.9.3 e Código 0.15.2, vindos da auditoria do Guitarra Fácil (pedido do Bruno: "Corrija os 3 pontos"):

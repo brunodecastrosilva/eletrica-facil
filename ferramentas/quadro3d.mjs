@@ -5,7 +5,8 @@
    pente e cabos) é mostrado em WebGL por quadro3d.js, com os cabos em tubos. Este roteiro tira do próprio app o que o
    WebGL precisa, para os dois nunca divergirem:
 
-     quadro3d/atlas.png    a foto de cada face do miolo, todas numa imagem só
+     quadro3d/atlas.webp   a foto de cada face do miolo, todas numa imagem só (WebP sem perda: 1/6 do PNG, os mesmos pixels;
+                           o navegador não grava WebP sem perda, então a conversão pede o Python com o Pillow)
      quadro3d/modelo.json  onde cada face fica no espaço e na imagem, o eixo de cada cabo e a marca dos arquivos de origem
 
    Uso: node ferramentas/quadro3d.mjs      (sempre que quadro.js ou quadro.css mudarem; um teste acusa o esquecimento)
@@ -15,6 +16,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const FORA = 'Moldura da caixa';   // fica no CSS: é a borda da abertura, na frente do miolo
@@ -97,11 +99,19 @@ export async function gerar(page) {
   return { modelo: { origem: await marca(), largura: sai.largura, altura: sai.altura, faces: sai.faces, tubos }, atlas: Buffer.from(sai.png, 'base64') };
 }
 
+// PNG → WebP sem perda, pixel por pixel igual (exact guarda até a cor sob o alfa zero)
+function webpSemPerda(png) {
+  const py = "import sys,io;from PIL import Image;b=io.BytesIO();Image.open(io.BytesIO(sys.stdin.buffer.read())).save(b,'WEBP',lossless=True,quality=100,method=6,exact=True);sys.stdout.buffer.write(b.getvalue())";
+  try { return execFileSync('python3', ['-c', py], { input: png, maxBuffer: 1 << 26 }); }
+  catch (e) { throw new Error('a conversão do atlas para WebP precisa do Python 3 com o Pillow (pip install pillow): ' + e.message); }
+}
+
 export async function gravar({ modelo, atlas }, raiz = RAIZ) {
   await mkdir(resolve(raiz, 'quadro3d'), { recursive: true });
-  await writeFile(resolve(raiz, 'quadro3d/atlas.png'), atlas);
+  const webp = webpSemPerda(atlas);
+  await writeFile(resolve(raiz, 'quadro3d/atlas.webp'), webp);
   await writeFile(resolve(raiz, 'quadro3d/modelo.json'), JSON.stringify(modelo));
-  return `quadro3d: ${modelo.faces.length} faces, ${modelo.tubos.length} tubos, atlas ${modelo.largura}×${modelo.altura} (${Math.round(atlas.length / 1024)} kB), origem ${modelo.origem}`;
+  return `quadro3d: ${modelo.faces.length} faces, ${modelo.tubos.length} tubos, atlas ${modelo.largura}×${modelo.altura} (${Math.round(webp.length / 1024)} kB), origem ${modelo.origem}`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -17,7 +17,7 @@
    - componentes comuns de tela (Kit 2.10): guias, faixa de aviso, cartão e as medidas de botão, cartão e segmento */
 (function (global) {
   'use strict';
-  const VERSAO = '0.9.3';
+  const VERSAO = '0.9.4';
 
   /* ================= família de apps (mesmo endereço no GitHub Pages) ================= */
   const FAMILIA = [
@@ -287,6 +287,18 @@
     if (!silencioso && typeof aoFechar === 'function') aoFechar();
   }
   const dialogoAberto = () => !!atual;
+  /* Kit 0.9.4: o voltar do aparelho (Android, gesto do navegador) com uma janela aberta fecha só a janela; a tela fica
+     onde estava (Anexo IX, Art. 68, § 6º). O voltar já aconteceu quando o navegador avisa: o Kit desfaz o passo
+     (history.go(1)) antes que o app redesenhe, e engole o aviso do avanço. O voltar pedido pelo próprio app
+     (history.back ou go) passa direto. */
+  let voltaAvanco = 0, voltaDoApp = 0;
+  ['back', 'go', 'forward'].forEach(k => { const f = history[k].bind(history); history[k] = (...a) => { voltaDoApp = Date.now(); return f(...a); }; });
+  global.addEventListener('popstate', e => {
+    if (voltaAvanco && Date.now() - voltaAvanco < 1500) { voltaAvanco = 0; e.stopImmediatePropagation(); return; }
+    voltaAvanco = 0;
+    if (!atual || Date.now() - voltaDoApp < 1500) return;
+    e.stopImmediatePropagation(); history.go(1); voltaAvanco = Date.now(); fecharDialogo();
+  });
   /* confirmação (Código, Art. 65, VIII): diz o que será apagado e se dá para desfazer; o botão nomeia a ação.
      desfaz: texto curto sobre desfazer ("Dá para desfazer logo depois." ou "Não dá para desfazer."), em linha própria. */
   // Kit 0.8.0 (Código, Art. 66, § 1º): a confirmação que exclui, remove ou apaga é vermelha, mesmo sem perigo: true
@@ -460,7 +472,7 @@
   /* as duas opções do balão: os mesmos botões aparecem na guia "Avaliação e feedback" dos Ajustes */
   function escolhasHTML() {
     return `<div class="kf-fb-ops">
-        <button type="button" class="kf-fb-op" data-kf="avaliar"><span class="kf-fb-op-ic">${IC.estrela}</span><span class="kf-fb-op-tx"><b>Avaliar o app</b><small>Dê uma nota de 1 a 5 e, se quiser, deixe um comentário.</small></span>${IC.chev}</button>
+        <button type="button" class="kf-fb-op" data-kf="avaliar"><span class="kf-fb-op-ic">${IC.estrela}</span><span class="kf-fb-op-tx"><b>Avaliar o app</b><small>Uma nota de 1 a 5, com espaço para um comentário.</small></span>${IC.chev}</button>
         <button type="button" class="kf-fb-op" data-kf="problema"><span class="kf-fb-op-ic">${IC.alerta}</span><span class="kf-fb-op-tx"><b>Relatar um problema</b><small>Conte o que deu errado para a gente corrigir.</small></span>${IC.chev}</button>
       </div>
       <p class="kf-ajuda" data-kf-pendentes aria-live="polite"${fila.quantos() ? '' : ' hidden'}>${textoPendentes(fila.quantos())}</p>`;
@@ -495,7 +507,7 @@
       <div class="kf-campo">
         <label class="kf-rotulo" for="kf-contato">Contato para resposta <span class="kf-opcional">(opcional)</span></label>
         <input id="kf-contato" class="kf-entrada" type="text" maxlength="${LIM.contato}" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="E-mail ou WhatsApp">
-        <span class="kf-ajuda">Preencha só se quiser resposta.</span>
+        <span class="kf-ajuda">Para receber uma resposta.</span>
       </div>
       <label class="kf-check"><input type="checkbox" id="kf-tec"${problema ? ' checked' : ''}><span>Enviar informações técnicas: versão do app, tipo de aparelho, navegador e tamanho da tela${problema ? ', e os últimos erros do app' : ''}. Ajudam a resolver problemas.</span></label>
       <details class="kf-det"><summary>O que é enviado e para onde</summary>
@@ -697,7 +709,7 @@
     const S = syncAtual, nuvem = S && S.ligada();
     /* Restaurar os padrões de fábrica (lei 6, Kit 2.9): o app volta como novo neste aparelho, sem dados nem ajustes. */
     confirmar({ titulo: 'Restaurar os padrões de fábrica?', ok: 'Restaurar de fábrica', perigo: true,
-      texto: `O ${C.nome} volta como novo neste aparelho: sai tudo o que ele guardou${C.exemploDados ? ` (${C.exemploDados})` : ''}, além do tema, das preferências e dos ajustes. ${nuvem ? 'A cópia na nuvem e os outros aparelhos continuam como estão. Para trazer os dados de volta, conecte a sincronização de novo.' : 'Sem a sincronização ligada, isso não tem volta: baixe uma cópia de segurança antes, se quiser.'}`,
+      texto: `O ${C.nome} volta como novo neste aparelho: sai tudo o que ele guardou${C.exemploDados ? ` (${C.exemploDados})` : ''}, além do tema, das preferências e dos ajustes. ${nuvem ? 'A cópia na nuvem e os outros aparelhos continuam como estão. Para trazer os dados de volta, conecte a sincronização de novo.' : 'Sem a sincronização ligada, isso não tem volta: só uma cópia de segurança baixada antes guarda os dados.'}`,
       aoConfirmar: () => {
         apagando = true;
         if (S) S._parar();

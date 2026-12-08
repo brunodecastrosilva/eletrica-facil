@@ -1,8 +1,8 @@
 {
-  "kit": "0.9.3",
+  "kit": "0.9.4",
   "arquivos": {
-    "kit-facil.js": "520de7d039835e0d28553789673c87a9a9a8ac4340d1f3f69ba5e20bf26c5ad3",
-    "kit-facil.css": "01aaf55098f398d37947708183539ee0799b22e26c9042958ba8dab26da95207",
+    "kit-facil.js": "b92646df5eb9becd68e315d43dff7e1eb8c120262b29536ae28dbe2791b4ebfd",
+    "kit-facil.css": "59ea2c5f7114208cd98f3335c1920c0f1204c6432506f9013c270ea4d674007b",
     "kit-jogo.js": "734c45912999f01878410feed5f0593b80c32d4eddde977ade20457aa4657513",
     "regras-firestore-feedback.txt": "27a01d8fc680a5ce0ad2e2cb9150bd925ea00dad7c588ead63bca521957260a3",
     "servidor.mjs": "b6cc0deb2154acb2a59d00ad2223d2a69214d40c28680bc05b29777e2b273b57",
@@ -11,7 +11,7 @@
     "testar-regras.mjs": "560d6eeae8516e5aeb18c70206dcc31d492f3d3a42dde9d2f71442f9e72121e1",
     "CODIGO.md": "63d3828144e02f8fffaea4a564f298bd23abd2bba99f6d13404abc0c0ae40cd1",
     "ANEXOS.md": "6141ad2f68aca4c753ae98e32245c8eb133560f856e3b25584d14df6ec7076aa",
-    "LEIAME.md": "6071bfa5f9a6a850a5e713315ffc89c189e98746583ccf887345914f5a324b4e",
+    "LEIAME.md": "675469c420006e522c8ad38c1d4f78d03602457dcac2ff0cf809c83ded4fa8c1",
     "testes/ambiente.mjs": "c4ff9617d04b1cb0d9bbc7daa6dae032098318044de1a81acd077a15bdf169f8",
     "testes/kit.test.mjs": "f32d7722f5e813d188a5963ad1414c727c33b7de9cd332a9d6156171d5d8050d",
     "testes/pagina-kit.html": "4a231c1d11efba94db3d536e21c44d03cc6900019e3f81013858ea82389fd988"

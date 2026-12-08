@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.16.1';
+const VERSAO = '5.17.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -136,7 +136,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(KEY + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { if (semSalvar) return true; try { localStorage.setItem(KEY + k, JSON.stringify(v)); return true; } catch { return false; } },
 };
-/* Versão 4: o app recomeça enxuto, com dados novos (Regras do app, Art. 6º). Nada da versão 3 é apagado: os orçamentos,
+/* Versão 4: o app recomeça enxuto, com dados novos (Regras do app, Art. 6º). Até a 5.16, nada da versão 3 era apagado (desde a 5.17.0, o resto sai; abaixo): os orçamentos,
    os preços e os ajustes antigos continuam guardados neste aparelho, nas chaves antigas, só não aparecem aqui. Vêm de lá
    os seus dados dos documentos (nome, empresa, telefone, Pix e logotipo) e a ligação da sincronização, que passa a usar um
    arquivo novo na nuvem. A apresentação aparece de novo, uma vez. Dado antigo não trava o app. */
@@ -157,6 +157,10 @@ const FORMATO = '4';
     localStorage.setItem(KEY + 'formato', FORMATO);
   } catch {}
 })();
+/* 5.17.0 (decisão do Bruno, 08/12/2026): o resto da versão 3 sai do aparelho. Os orçamentos, os preços, as listas e o
+   jogo antigos, com nomes e telefones de clientes, ficavam guardados sem aparecer e sem como apagar, contra a LGPD
+   (necessidade). O que o app usa de lá já veio na passagem acima. O arquivo da versão 3 na nuvem (GitHub) não é tocado. */
+try { ['settings', 'quotes', 'prices', 'checks', 'tools', 'jogo'].forEach(k => localStorage.removeItem(KEY + k)); } catch {}
 
 const DEF = { nome: '', empresa: '', fone: '', email: '', doc: '', registro: '', cidade: '', pix: '', logo: '', logoProp: 1,
   validade: 10, garAd: 0, pag: 'vista', entradaPct: 50, obs: '', seq: 0, raio: true, cena: true, usos: {},
@@ -337,6 +341,10 @@ const quadroVazio = q => !qdItens(q).length && !q.cliente.nome && !q.cliente.end
 function qdRotulos(q) {
   const I = qdItens(q), R = {}, escolhidos = new Set(I.filter(i => (i.tipo === 'circ' || i.tipo === 'outro') && i.rot).map(i => i.rot.toUpperCase()));
   let n = 0; I.forEach(i => { if (i.tipo === 'circ') { n++; if (!i.rot) while (escolhidos.has('C' + n)) n++; } R[i.id] = i.tipo === 'circ' ? (i.rot ? i.rot.toUpperCase() : 'C' + n) : i.tipo === 'outro' ? (i.rot || 'OUTRO').toUpperCase() : QD_TIPO[i.tipo].rot; });
+  // dois DR saem DR1 e DR2 (5.17.0): cada um protege um grupo, e a etiqueta precisa dizer qual desligar. Os DPS, um por
+  // fase, são uma proteção só e continuam "DPS"; a numeração pula o rótulo escolhido à mão
+  const drs = I.filter(i => i.tipo === 'dr'); let k = 0;
+  if (drs.length > 1) drs.forEach(i => { k++; while (escolhidos.has('DR' + k)) k++; R[i.id] = 'DR' + k; });
   return R; }
 const qdDesc = i => i.desc || (i.tipo === 'dr' ? `DR ${i.ma} mA` : QD_TIPO[i.tipo].desc);
 const qdDisj = i => i.tipo === 'reserva' ? '' : [i.tipo === 'outro' && !i.amp ? '' : i.polos + 'P', i.amp ? i.amp + ' A' : ''].filter(Boolean).join(' ');
@@ -345,7 +353,13 @@ const qdTensao = i => i.tensao ? i.tensao + ' V' : '';
 const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').length; return `${plural(q.fileiras.length, 'fileira', 'fileiras')} de ${q.mods} módulos · ${n ? plural(n, 'circuito', 'circuitos') : 'nenhum circuito'}`; };
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.16.1', itens: ['Os botões de escolha lado a lado ficaram mais altos (44 px), mais fáceis de acertar com o dedo.'] }, { versao: '5.16.0', itens: [
+const NOVIDADES = [{ versao: '5.17.0', itens: [
+  'Com sinal fraco, o app abre na hora com a cópia guardada no celular, sem ficar esperando a internet.',
+  'Num quadro com dois DR, as etiquetas saem DR1 e DR2, para saber qual desligar.',
+  'Os botões de quantidade e de escolha ficaram do tamanho certo para o dedo também nos celulares pequenos.',
+  'No Android, o botão voltar fecha a janela aberta, sem sair da tela.',
+  'O desenho do quadro no Início ficou seis vezes mais leve para baixar.',
+  'Os dados escondidos da versão 3 do app, que não apareciam em lugar nenhum, foram apagados do celular.'] }, { versao: '5.16.1', itens: ['Os botões de escolha lado a lado ficaram mais altos (44 px), mais fáceis de acertar com o dedo.'] }, { versao: '5.16.0', itens: [
   'Uma janela que leva a outra agora troca de lugar com ela num movimento só, sem uma descer enquanto a outra sobe.',
   'Instalado, o app guarda o PDF e o QR code do Pix já na primeira visita: funcionam na obra, sem internet.',
   'Quadro: dois circuitos nunca saem com o mesmo rótulo na etiqueta.',
