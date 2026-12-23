@@ -1,3 +1,7 @@
+/* as fontes são arquivos do app (5.18.0), com a licença em fonts/OFL.txt */
+@font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/atkinson-hyperlegible-next.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Mono";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/atkinson-hyperlegible-mono.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/red-hat-display.woff2) format("woff2")}
 /* Elétrica Fácil 5.2 · estilo do app.
    A nova cara: fundo neutro, superfícies brancas (ou grafite, no escuro), tinta quase preta e o amarelo de alta tensão
    só onde há destaque (a ação principal, o que está escolhido, o total aceso). Janelas da mesma cor da tela.
@@ -6,17 +10,16 @@
 :root{
   color-scheme:light;
   --am:#FFD21F; --am-borda:#C99F00; --am-traco:#7A5F00;
-  --bg:#F4F3EF; --sup:#FFFFFF; --sup-2:#ECEAE4; --linha:#E1DED6; --linha-2:#7E8189; --linha-pg:#D9D6CD;
+  --bg:#F4F3EF; --sup:#FFFFFF; --sup-2:#ECEAE4; --linha:#E1DED6; --linha-2:#7E8189;
   --tinta:#16171A; --apoio:#5D6068; --jan:var(--bg);
-  --marca:#16171A; --selo:#16171A; --selo-tinta:#FFD21F; --med-mao:#16171A; --med-desl:#FFD21F; --med-mat:#9A9DA5;
-  --painel:var(--sup); --painel-2:var(--sup); --painel-tinta:var(--tinta); --painel-apoio:var(--apoio); --painel-num:var(--tinta); --painel-linha:var(--linha);
+  --marca:#16171A; --med-mao:#16171A; --med-desl:#FFD21F; --med-mat:#9A9DA5;
   --chip:var(--sup-2); --chip-tinta:var(--tinta); --forte:#FFD21F; --forte-tinta:#16171A;
   --doca:var(--bg);
   --e-env:#1D4FA3; --e-env-f:#E3ECFB; --e-apr:#5C4A00; --e-apr-f:#FFF0B0;
   --veu:rgba(22,23,26,.5);
   --sombra:0 1px 2px rgba(22,23,26,.06);
   --sombra-g:0 16px 40px rgba(22,23,26,.18);
-  --col:680px;
+  --col:680px; --borda:16px; --parede:#E8E7E2;
   --kf-font-display:'Red Hat Display','Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,sans-serif;
   /* cores do app nas peças do Kit: o que marca estado (chave, dia, escolha) fica na tinta, com contraste */
   --kf-bg:var(--bg); --kf-surface:var(--sup); --kf-surface-2:var(--sup-2); --kf-line:var(--linha); --kf-line-2:var(--linha-2);
@@ -25,15 +28,15 @@
   --kf-focus:#16171A; --kf-scrim:var(--veu); --kf-shadow:var(--sombra-g); --kf-aba-linha:var(--tinta);
   --kf-campo-linha:var(--linha-2); --kf-campo-fundo:var(--sup);
   --kf-nav-bg:var(--sup); --kf-nav-ink:var(--apoio); --kf-nav-on:var(--tinta); --kf-nav-atual:var(--tinta); --kf-nav-centro-on:var(--tinta); --kf-nav-atual-bg:var(--am);
-  --kf-presente:#16171A; --kf-presente-fita:#FFD21F; --kf-guia-tempo:var(--tinta);
+  --kf-presente:#16171A; --kf-presente-fita:#FFD21F;
   --kf-col-nav:var(--col);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   color-scheme:dark;
   --am-borda:#B89400; --am-traco:#FFD21F;
-  --bg:#141518; --sup:#1F2024; --sup-2:#2A2C31; --linha:#33353B; --linha-2:#7C808A; --linha-pg:#33353B;
+  --parede:#1B1D21; --bg:#141518; --sup:#1F2024; --sup-2:#2A2C31; --linha:#33353B; --linha-2:#7C808A;
   --tinta:#F2F1ED; --apoio:#A6A9B0;
-  --marca:#FFD21F; --selo:#FFD21F; --selo-tinta:#16171A; --med-mao:#F2F1ED; --med-desl:#FFD21F; --med-mat:#6E727B;
+  --marca:#FFD21F; --med-mao:#F2F1ED; --med-desl:#FFD21F; --med-mat:#6E727B;
   --e-env:#9CC0F5; --e-env-f:#16284A; --e-apr:#FFD95A; --e-apr-f:#3A300A;
   --veu:rgba(0,0,0,.62);
   --sombra:0 1px 2px rgba(0,0,0,.3);
@@ -45,9 +48,9 @@
 :root[data-theme="dark"]{
   color-scheme:dark;
   --am-borda:#B89400; --am-traco:#FFD21F;
-  --bg:#141518; --sup:#1F2024; --sup-2:#2A2C31; --linha:#33353B; --linha-2:#7C808A; --linha-pg:#33353B;
+  --parede:#1B1D21; --bg:#141518; --sup:#1F2024; --sup-2:#2A2C31; --linha:#33353B; --linha-2:#7C808A;
   --tinta:#F2F1ED; --apoio:#A6A9B0;
-  --marca:#FFD21F; --selo:#FFD21F; --selo-tinta:#16171A; --med-mao:#F2F1ED; --med-desl:#FFD21F; --med-mat:#6E727B;
+  --marca:#FFD21F; --med-mao:#F2F1ED; --med-desl:#FFD21F; --med-mat:#6E727B;
   --e-env:#9CC0F5; --e-env-f:#16284A; --e-apr:#FFD95A; --e-apr-f:#3A300A;
   --veu:rgba(0,0,0,.62);
   --sombra:0 1px 2px rgba(0,0,0,.3);
@@ -64,7 +67,31 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button,a,label,input,select,textarea{touch-action:manipulation}
 [hidden]{display:none!important}
-:focus-visible{outline:2.5px solid var(--kf-focus);outline-offset:2px;border-radius:8px}
+/* o foco do teclado acompanha a forma de cada controle (5.18.0). O Kit dá canto de 8 px a tudo o que recebe o foco, e o
+   navegador põe o foco também no campo tocado: ele mudava de forma no toque. A janela recebe o foco ao abrir, para o
+   leitor de tela, e não ganha moldura: ela não é um botão. (Peças do Kit passadas por cima, no README) */
+:focus-visible{outline:2.5px solid var(--kf-focus);outline-offset:2px}
+:is(.kf-btn,.kf-entrada,.kf-esc-btn,.kf-adicionar,.so-bt):focus-visible{border-radius:var(--kf-r-btn)}
+.kf-seg button:focus-visible{border-radius:calc(var(--kf-r-btn) - 3px)}
+.kf-fechar:focus-visible{border-radius:12px}
+:is(.chip,.kf-escolha):focus-visible{border-radius:99px}
+.kf-quantidade button:focus-visible{border-radius:calc(var(--kf-r-campo) - 3px)}
+/* o número da quantidade ocupa a altura toda do controle (tinha 22 px de alvo) e o contorno sai em volta do controle */
+.kf-quantidade input{align-self:stretch}
+.kf-quantidade input:focus-visible{outline:none}
+.kf-quantidade:has(input:focus-visible){outline:2.5px solid var(--kf-focus);outline-offset:2px}
+:is(.opcao,.logo-bt):focus-visible{border-radius:var(--kf-r-cartao)}
+:is(.ic-op,.pe-prox):focus-visible{border-radius:16px}
+.kf-raiz .kf-dlg:focus-visible{outline:none;border-radius:var(--kf-r-lg) var(--kf-r-lg) 0 0}
+@media (min-width:720px){.kf-raiz .kf-dlg:focus-visible{border-radius:var(--kf-r-lg)}}
+/* nas linhas de uma caixa, o contorno fica por dentro: por fora, a caixa o cortava nos lados */
+:is(.cx,.so-lista,.pnl) > button:focus-visible,.kf-aj .kf-aj-item:focus-visible{outline-offset:-3px;border-radius:10px}
+/* o contorno é de quem usa o teclado: depois de um toque, só o campo de escrever o mostra (casca.js marca o data-toque) */
+:root[data-toque] :focus-visible:not(input,textarea,select){outline:none!important}
+/* resposta ao toque: no celular não há "passar por cima", e a linha tocada não mudava nada até a tela trocar (5.18.0) */
+:is(.lin,.item,.opcao,.mt-ok,.so-sug,.cr-mat,.cr-somar,.cr-novo,.pnl-cli,.pnl-cond,.kf-mais-lin,.kf-aj-item,.kf-adicionar,.bt-ic,.kf-topo-btn,.kf-fechar):active{background:var(--sup-2)}
+:is(.chip,.ic-op,.so-bt,.kf-escolha,.kf-btn.kf-sec):active{transform:scale(.97)}
+@media (hover:none){.kf-mais-lin:not(:active):hover{background:var(--sup)}}
 .num{font-variant-numeric:tabular-nums}
 .pular{position:absolute;left:8px;top:-60px;z-index:100;background:var(--tinta);color:var(--bg);padding:10px 14px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-radius:10px;font-weight:700;text-decoration:none}
 .pular:focus{top:8px}
@@ -81,6 +108,9 @@ ol{padding:0;list-style:none}
 .marca-img img{display:block;width:100%;height:100%}
 .bt-ic{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;border-radius:var(--kf-r-btn);color:var(--kf-ink);flex:none;padding:0}
 .bt-ic .kf-i{width:23px;height:23px}
+/* no computador, a volta e o nome do documento acompanham a coluna do texto, em vez de ficarem no canto da janela */
+@media (min-width:1000px){.barra-app:has(> .kf-barra-in > [data-voltar]) .kf-barra-in{padding-left:max(12px,calc((100vw - var(--kf-trilho-w) - var(--col)) / 2 - 32px))}}
+.kf-btn.kf-p,.cr-separar{min-height:44px}
 .bt-ic.contorno{width:48px;height:48px;box-shadow:inset 0 0 0 1.5px var(--kf-line-2)}
 @media (hover:hover){.bt-ic:hover{background:var(--kf-accent-soft)}}
 .barra-tt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15;padding-left:2px}
@@ -88,7 +118,7 @@ ol{padding:0;list-style:none}
 .barra-sub{font-size:12.5px;font-weight:700;color:var(--kf-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- página ---------- */
-.tela{max-width:var(--col);margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(var(--kf-nav-h) + 56px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.tela{max-width:var(--col);margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:8px max(var(--borda),env(safe-area-inset-right,0px)) calc(var(--kf-nav-h) + 56px + env(safe-area-inset-bottom,0px)) max(var(--borda),env(safe-area-inset-left,0px))}
 .tela.larga{max-width:1040px}
 .tela.doc-tela{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
 .tela > section{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -97,44 +127,58 @@ ol{padding:0;list-style:none}
 .sec{font-family:var(--kf-font-display);font-weight:800;font-size:19px;letter-spacing:-.015em;line-height:1.2}
 .sec-n{font-weight:600;color:var(--kf-muted);font-variant-numeric:tabular-nums}
 .pilha{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* nomes de duas linhas se dividem por igual ("Instalação de / tomada 10 A"), e o apoio não termina numa palavra só */
+:is(.it-tx,.so-tx,.op-tx,.lin-tx,.kf-mais-tx) b,.sec,.kf-dlg h2{text-wrap:balance}
+:is(.it-tx,.so-tx,.op-tx,.kf-mais-tx,.kf-aj-tx) small,.kf-ajuda,.kf-cab-sub,.kf-dlg-sub,.kf-texto{text-wrap:pretty}
+/* dinheiro numa letra só, a dos números grandes: antes o mesmo valor saía em duas fontes na mesma tela */
+dd.num,.lin-tx b.num,.pago b.num,.so-conta b,.mais-v.num{font-family:var(--kf-font-display);font-weight:800;letter-spacing:-.01em}
 .escolhas{display:flex;flex-wrap:wrap;gap:8px}
-.nota-pe{text-align:center;padding:0 12px}
 
-/* ---------- Documentos: o painel com o que há para receber (até a 5.5.2 ficava no Início) e os dois grupos da lista ---------- */
-#dc-lista{display:flex;flex-direction:column;gap:18px;min-width:0}
+/* ---------- Documentos: o resumo do que há para receber e os grupos da lista ---------- */
+#dc-lista{display:flex;flex-direction:column;gap:22px;min-width:0}
 #dc-lista > section{display:flex;flex-direction:column;gap:10px;min-width:0}
-.painel{position:relative;overflow:hidden;border-radius:var(--kf-r-lg);padding:22px 22px 10px;background:var(--painel);color:var(--painel-tinta);box-shadow:var(--sombra);gap:0!important}
-.pn-rot{font-size:13.5px;font-weight:700;color:var(--painel-apoio)}
-.pn-num{display:block;font-family:var(--kf-font-display);font-weight:900;font-size:clamp(36px,11.5vw,50px);line-height:1.08;letter-spacing:-.035em;color:var(--painel-num);margin-top:2px}
-.pn-sub{font-size:15px;color:var(--painel-apoio)}
-.pn-lista{margin-top:16px;border-top:1px solid var(--painel-linha);position:relative}
-.pn-lista > div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:11px 0}
-.pn-lista > div + div{border-top:1px solid var(--painel-linha)}
-.pn-lista dt{font-size:15px;color:var(--painel-apoio)}
-.pn-lista dd{font-weight:700;font-size:15.5px;text-align:right}
+/* resumo: rótulo e valor na mesma linha (também no recibo e nas janelas de conta) */
+.resumo{background:var(--sup);border-radius:var(--kf-r-cartao);box-shadow:var(--sombra);padding:4px 16px}
+.resumo > div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 0}
+.resumo > div + div{border-top:1px solid var(--linha)}
+.resumo dt{color:var(--apoio);font-size:16px}
+.resumo dt small{display:block;font-size:12.5px;font-weight:600;color:var(--apoio)}
+.resumo dd{font-size:16px;text-align:right;white-space:nowrap}
+.resumo .forte{align-items:center}
+.resumo .forte dt{color:var(--tinta);font-weight:700;line-height:1.3}
+.resumo .forte dd{font-weight:900;font-size:clamp(23px,7vw,28px);line-height:1.2;letter-spacing:-.025em}
+.kf-dlg .resumo{box-shadow:inset 0 0 0 1px var(--linha)}
+/* a janela rola, não espreme: em tela baixa, uma caixa cortava as próprias linhas, e as últimas opções de Condições sumiam */
+.kf-dlg-corpo > *{flex-shrink:0}
+/* "Usar este nome" só aparece quando há um nome escrito: com o campo vazio, o botão grande disputava com os cômodos */
+.kf-dlg:has(#cm-n:placeholder-shown) .kf-dlg-pe{display:none}
+.kf-bloco .resumo{padding:0;border-radius:0;box-shadow:none}
 
-/* ---------- cartão de documento ---------- */
-.docs{display:flex;flex-direction:column;gap:12px}
-.doc{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;border:0;border-radius:var(--kf-r-cartao);background:var(--sup);color:var(--tinta);padding:15px 16px 0;box-shadow:var(--sombra);transition:transform .16s ease-out}
+/* ---------- cartão de documento: quem, o quê e quanto; embaixo, a trilha das etapas e o próximo passo ---------- */
+.docs{display:flex;flex-direction:column;gap:10px}
+.doc{display:flex;flex-direction:column;width:100%;text-align:left;border:0;border-radius:var(--kf-r-cartao);background:var(--sup);color:var(--tinta);padding:13px 16px;box-shadow:var(--sombra);transition:transform .16s ease-out}
 .doc:active{transform:scale(.985)}
-.doc-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
-.doc-tipo{font-size:13px;font-weight:700;color:var(--apoio)}
+.doc-topo,.doc-pe,.doc-prox{display:flex;align-items:center;gap:12px}
+.doc-topo{justify-content:space-between}
+.doc-tipo{font-size:14px;color:var(--apoio)}
 .doc-etapa{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--sup-2);color:var(--tinta);white-space:nowrap}
 .doc-etapa.e-enviado{background:var(--e-env-f);color:var(--e-env)}
 .doc-etapa.e-aprovado{background:var(--e-apr-f);color:var(--e-apr)}
 .doc-etapa.e-recebido{background:var(--kf-ok-soft);color:var(--kf-ok)}
 .doc-etapa.e-recusado{background:var(--kf-bad-soft);color:var(--kf-bad)}
-.doc-nome{font-family:var(--kf-font-display);font-weight:800;font-size:19px;letter-spacing:-.015em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.doc-sub{font-size:14.5px;color:var(--apoio);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.doc-pe{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
-.doc-total{font-family:var(--kf-font-display);font-weight:800;font-size:21px;letter-spacing:-.02em}
-.tm{display:flex;gap:4px}
-.tm i{width:24px;height:6px;border-radius:99px;background:var(--linha)}
+.doc-nome{margin-top:4px;font-family:var(--kf-font-display);font-weight:800;font-size:19px;letter-spacing:-.015em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-sub{flex:1;min-width:0;font-size:14px;color:var(--apoio);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-total{font-family:var(--kf-font-display);font-weight:800;font-size:17px;letter-spacing:-.02em}
+.doc-pe > .kf-i,.doc-prox .kf-i{width:16px;height:16px;color:var(--apoio);flex:none}
+.doc-pe > .kf-i{margin-left:-4px}
+/* a trilha é a mesma do painel do documento, em miniatura */
+.tm{display:flex;gap:4px;margin-top:10px}
+.tm i{flex:1;height:3px;border-radius:2px;background:var(--linha)}
 .tm i.on{background:var(--marca)}
-.doc-prox{display:flex;align-items:center;gap:6px;margin-top:12px;padding:11px 0 12px;border-top:1px solid var(--linha);font-size:14.5px;color:var(--apoio)}
+.doc-prox{gap:8px;margin:0 0 -13px;min-height:44px;font-size:14px;color:var(--apoio)}
+.doc-pe + .doc-prox{margin-top:10px;border-top:1px solid var(--linha)}
 .doc-prox span{flex:1}
-.doc-prox b{color:var(--tinta);font-size:15px}
-.doc-prox .kf-i{width:18px;height:18px;color:var(--apoio)}
+.doc-prox b{color:var(--tinta);font-size:16px}
 
 /* ---------- busca ---------- */
 .busca{position:relative}
@@ -142,126 +186,90 @@ ol{padding:0;list-style:none}
 .busca .kf-entrada{padding-left:44px}
 .kf-seg{max-width:none}
 
-/* ---------- o documento: trilha de etapas ---------- */
-.trilha{gap:12px!important;padding:2px 0 0}
-.tr-passos{display:flex}
-.tr-passos li{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--kf-muted);text-align:center}
-.tr-passos li::before{content:"";position:absolute;top:12px;right:50%;width:100%;height:3px;background:var(--kf-line-2);opacity:.45}
-.tr-passos li:first-child::before{display:none}
-.tr-passos li.feito::before,.tr-passos li.atual::before{background:var(--kf-ink);opacity:1}
-.tr-passos li i{position:relative;z-index:1;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--kf-bg);box-shadow:inset 0 0 0 2.5px var(--kf-line-2)}
-.tr-passos li.feito i{background:var(--kf-ink);box-shadow:none;color:var(--kf-bg)}
-.tr-passos li.feito i .kf-i{width:16px;height:16px;stroke-width:3}
-.tr-passos li.atual i{box-shadow:inset 0 0 0 2.5px var(--kf-ink)}
-.tr-passos li.atual i::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--kf-ink)}
-.tr-passos li.atual,.tr-passos li.feito{color:var(--kf-ink)}
-.tr-passos li.atual{font-weight:800}
-.tr-passos span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tr-frase{font-size:16px;font-weight:600;text-align:center}
-.tr-recusa{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
-
 /* ---------- caixas brancas e linhas que abrem alguma coisa (seta à direita, Código, Art. 71) ---------- */
 .cx{background:var(--sup);border-radius:var(--kf-r-cartao);box-shadow:var(--sombra);overflow:hidden;display:flex;flex-direction:column}
-.cx > * + *{border-top:1px solid var(--linha)}
 .lin,.item,.pago{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 12px 10px 14px;border:0;background:none;text-align:left;color:var(--tinta)}
+/* depois de .lin e .item: antes vinha acima deles, e o border:0 de lá apagava a divisória de todas as listas */
+.cx > * + *{border-top:1px solid var(--linha)}
 .lin-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--sup-2);color:var(--tinta);flex:none}
 .lin-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .lin-tx small{font-size:12.5px;font-weight:600;color:var(--apoio)}
-.lin-tx b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lin-tx b{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
 .lin-tx b.fraco{font-weight:500;color:var(--apoio)}
 .lin > .kf-i,.item > .kf-i{color:var(--apoio);width:18px;height:18px}
 @media (hover:hover){.lin:hover,.item:hover{background:var(--sup-2)}}
 .item{align-items:flex-start;padding-top:13px;padding-bottom:13px}
-.it-q{min-width:34px;height:34px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:var(--chip);color:var(--chip-tinta);font-family:var(--kf-font-display);font-weight:800;font-size:15.5px;flex:none}
+.it-q{min-width:34px;height:34px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:var(--chip);color:var(--chip-tinta);font-family:var(--kf-font-display);font-weight:800;font-size:14px;flex:none}
 .it-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .it-tx b{font-size:16px;line-height:1.3}
-.it-tx small{font-size:13.5px;color:var(--apoio)}
-.it-v{font-family:var(--kf-font-display);font-weight:800;font-size:16.5px;white-space:nowrap;padding-top:1px}
+.it-tx small{font-size:14px;color:var(--apoio)}
+.it-v{font-family:var(--kf-font-display);font-weight:800;font-size:16px;line-height:1.3;white-space:nowrap}
 .item > .kf-i{align-self:center}
 .pago .lin-ic{background:var(--kf-ok-soft);color:var(--kf-ok)}
-.resumo{background:var(--sup);border-radius:var(--kf-r-cartao);box-shadow:var(--sombra);padding:4px 16px}
-.resumo > div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:11px 0}
-.resumo > div + div{border-top:1px solid var(--linha)}
-.resumo dt{color:var(--apoio);font-size:15.5px}
-.resumo dd{font-weight:700;font-size:16px;text-align:right}
-.resumo .forte dt{color:var(--tinta);font-weight:700}
-.resumo .forte dd{font-family:var(--kf-font-display);font-weight:900;font-size:24px;letter-spacing:-.02em}
-.kf-dlg .resumo{box-shadow:inset 0 0 0 1px var(--linha)}
 
-/* ---------- o pé da tela interna: total, ⋯ e o próximo passo (Código, Art. 64, parágrafo único) ---------- */
-.pe-tela{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--doca);border-top:1px solid var(--linha)}
+/* ---------- o pé da tela interna: ⋯ e o próximo passo (Código, Art. 64, parágrafo único) ---------- */
+.pe-tela{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:12px max(var(--borda),env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(var(--borda),env(safe-area-inset-left,0px));background:var(--doca);border-top:1px solid var(--linha)}
 .pe-in{max-width:calc(var(--col) - 32px);margin:0 auto;display:flex;align-items:flex-end;gap:10px}
-.pe-total{display:flex;flex-direction:column;line-height:1.15;min-width:0;margin-right:auto;align-self:center}
-.pe-total small{font-size:13px;font-weight:700;color:var(--apoio)}
-.pe-total b{font-family:var(--kf-font-display);font-weight:900;font-size:21px;letter-spacing:-.02em;white-space:nowrap}
 .pe-in .bt-ic.contorno{width:58px;height:58px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--linha-2)}
 .pe-prox{flex:1;min-width:118px;border-radius:16px}
 @media (min-width:1024px){.pe-tela{left:var(--kf-trilho-w)}}
 body.kf-com-guia .pe-tela{bottom:var(--kf-pe)}
 /* no guia, a janela dele fica acima do lugar da barra de baixo; nas telas internas (sem barra), a faixa de baixo é fechada */
-body.kf-com-guia[data-tela="doc"]::after,body.kf-com-guia[data-tela="cat"]::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--kf-pe-h);background:var(--kf-bg);z-index:92}
+body.kf-com-guia:is([data-tela="doc"],[data-tela="quadro"])::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--kf-pe-h);background:var(--kf-bg);z-index:92}
 /* nas telas internas, o aviso rápido fica acima do pé (com janela aberta, quem posiciona é o Kit) */
-body:not(.kf-com-guia)[data-tela="doc"] .kf-toast,body:not(.kf-com-guia)[data-tela="cat"] .kf-toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+body:not(.kf-com-guia):is([data-tela="doc"],[data-tela="quadro"]) .kf-toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 
 /* ---------- botões cheios: o amarelo é o destaque, com uma borda de baixo que afunda no toque ---------- */
 .kf-btn.kf-pri,.kf-btn.kf-comecar{background:var(--am);color:#16171A;box-shadow:inset 0 -4px 0 var(--am-borda);font-family:var(--kf-font-display);font-weight:900}
 .kf-btn.kf-pri:active,.kf-btn.kf-comecar:active{box-shadow:none;transform:translateY(2px)}
 .pe-prox.kf-btn{min-height:58px;font-size:18px}
+/* os botões do pé da janela dividem a linha pelo tamanho do nome: "Remover" e "Salvar" cabem juntos também em 320 px, e
+   "Excluir documento" não quebra em duas linhas (o Kit pede 140 px de cada um) */
+.kf-dlg-pe .kf-btn{flex:1 1 0;min-width:max-content;padding:0 14px}
+/* com texto de apoio, o X da janela fica na linha do título, não no meio do bloco */
+.kf-dlg-cab:has(.kf-dlg-sub){align-items:flex-start}
+.kf-dlg-cab:has(.kf-dlg-sub):not(:has(.kf-dlg-ctx)) > .kf-fechar{margin-top:-10px}
+/* campo de escolha igual ao de escrever: fundo e contorno do campo (o do Kit era cinza, sem contorno que se visse) */
+.kf-esc-btn{background:var(--kf-campo-fundo);border-color:var(--kf-campo-linha)}
 /* ---------- opções em linha (novo documento, mais opções) ---------- */
 .opcoes{display:flex;flex-direction:column;gap:10px}
 .opcao{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:13px 12px 13px 14px;border:0;border-radius:var(--kf-r-cartao);background:var(--sup);color:var(--tinta);text-align:left;box-shadow:inset 0 0 0 1px var(--linha)}
 .op-ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--chip);color:var(--chip-tinta);flex:none}
 .op-ic .kf-i{width:25px;height:25px}
 .op-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.op-tx b{font-family:var(--kf-font-display);font-weight:800;font-size:17.5px;letter-spacing:-.01em}
+.op-tx b{font-family:var(--kf-font-display);font-weight:800;font-size:17px;letter-spacing:-.01em}
 .op-tx small{font-size:14px;color:var(--apoio);line-height:1.35}
 .opcao > .kf-i{color:var(--apoio);width:18px;height:18px}
 @media (hover:hover){.opcao:hover{background:var(--sup-2)}}
 .envios{display:flex;flex-direction:column;gap:10px}
 
-/* ---------- Preços: um bloco por categoria, com pictograma ---------- */
+/* ---------- pictogramas das categorias ---------- */
 .kf-i.pic{width:56%;height:56%;display:block}
-.blocos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (min-width:600px){.blocos{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.bloco{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:164px;padding:16px;border:0;border-radius:24px;background:var(--sup);color:var(--tinta);text-align:left;box-shadow:var(--sombra);transition:transform .16s ease-out}
-.bloco:active{transform:scale(.97)}
-@media (hover:hover){.bloco:hover{transform:translateY(-2px)}}
-.bl-ic{width:68px;height:68px;border-radius:21px;padding:9px;display:grid;place-items:center;background:var(--chip);color:var(--chip-tinta);flex:none}
-.bl-ic.g{width:76px;height:76px;border-radius:24px;padding:10px}
-.bl-ic.p{width:38px;height:38px;border-radius:12px;padding:6px;display:inline-grid}
-.bl-nome{font-family:var(--kf-font-display);font-weight:800;font-size:17.5px;letter-spacing:-.015em;line-height:1.18;display:block;margin-top:auto}
-.bl-n{font-size:13.5px;color:var(--apoio);margin-top:-10px}
-.bl-selo{position:absolute;top:12px;right:12px;min-width:26px;height:26px;padding:0 7px;border-radius:99px;display:grid;place-items:center;background:var(--forte);color:var(--forte-tinta);font-weight:800;font-size:14px}
-.bloco.novo{background:transparent;box-shadow:inset 0 0 0 2px var(--kf-line-2);border-style:none}
-.bloco.novo .bl-ic{background:transparent;box-shadow:inset 0 0 0 2px var(--kf-line-2);color:var(--kf-ink)}
-.bloco.novo .bl-ic .kf-i{width:28px;height:28px}
-.blocos.p{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.blocos.p .bloco{min-height:112px;padding:11px 10px;gap:8px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--linha)}
-.blocos.p .bl-ic{width:44px;height:44px;border-radius:14px;padding:5px}
-.blocos.p .bl-nome{font-size:13.5px;line-height:1.2;letter-spacing:0;font-weight:700;overflow-wrap:anywhere}
-.blocos.p .bl-selo{top:8px;right:8px;min-width:24px;height:24px;font-size:13px}
-.cat-cab{display:flex;align-items:center;gap:14px}
-.cat-nome{font-family:var(--kf-font-display);font-weight:900;font-size:26px;letter-spacing:-.025em;line-height:1.12}
-.ic-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
-.ic-op{aspect-ratio:1;min-height:58px;border:0;border-radius:16px;padding:11px;background:var(--sup);color:var(--tinta);box-shadow:inset 0 0 0 1px var(--linha)}
+.bl-ic{display:grid;place-items:center;background:var(--chip);color:var(--chip-tinta);flex:none}
+.ic-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.ic-op{aspect-ratio:1;min-height:56px;display:grid;place-items:center;border:0;border-radius:16px;padding:0;background:var(--sup);color:var(--tinta);box-shadow:inset 0 0 0 1px var(--linha)}
+.ic-op .kf-i.pic{width:28px;height:28px}
 .ic-op[aria-pressed="true"]{background:var(--am);color:#16171A;box-shadow:inset 0 0 0 2.5px var(--tinta)}
 
 /* ---------- Somar: a lista de preços dentro da janela ---------- */
-.so-conta{font-size:15px;color:var(--apoio);margin:-4px 0 0}
-.so-conta b{color:var(--tinta);font-family:var(--kf-font-display);font-weight:800}
+/* a busca fica no alto e a soma no pé, sempre à vista: só a lista rola (5.18.0) */
+.so-busca{position:sticky;top:-4px;z-index:3;margin:-4px 0;padding:8px 0;background:var(--jan)}
+.so-busca::after{content:"";position:absolute;inset:100% 0 auto;height:10px;background:linear-gradient(var(--jan),transparent);pointer-events:none}
+.so-conta{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;font-size:14px;line-height:1.3;color:var(--apoio)}
+.so-conta small{font-size:14px;text-wrap:balance}
+.so-conta b{color:var(--tinta);font-size:19px;line-height:1.2}
+.kf-dlg-pe:has(.so-conta) .kf-btn{flex:0 0 auto}
+/* com o teclado aberto na busca, o pé sai para a lista ter lugar */
+@media (hover:none){.kf-dlg:has(#so-q:focus) .kf-dlg-pe{display:none}}
 .so-lista{background:var(--sup);border-radius:var(--kf-r-cartao);box-shadow:inset 0 0 0 1px var(--linha);overflow:hidden}
 .so-lin{display:flex;align-items:center;gap:8px;min-height:64px;padding:9px 9px 9px 14px}
 .so-lin + .so-lin{border-top:1px solid var(--linha)}
-.so-lin.so-ic{gap:12px}
 .so-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.so-tx b{font-size:15.5px;line-height:1.3}
-.so-tx small{font-size:13.5px;color:var(--apoio)}
+.so-tx b{font-size:16px;line-height:1.3}
+.so-tx small{font-size:14px;color:var(--apoio)}
 .so-bt{width:44px;height:44px;border:0;border-radius:14px;display:grid;place-items:center;background:var(--sup-2);color:var(--tinta);flex:none;padding:0}
 .so-bt.mais{background:var(--am);color:#16171A;box-shadow:inset 0 -3px 0 var(--am-borda)}
-.so-bt:active{transform:scale(.94)}
 .so-n{min-width:24px;text-align:center;font-family:var(--kf-font-display);font-weight:800;font-size:17px}
-.so-volta{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;min-height:44px;padding:0 12px 0 6px;border:0;border-radius:99px;background:var(--sup);color:var(--tinta);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--linha-2)}
-.so-cat{display:flex;align-items:center;gap:10px;font-family:var(--kf-font-display);font-weight:800;font-size:19px;letter-spacing:-.015em}
 .pix-cx{display:flex;flex-direction:column;align-items:center;gap:12px}
 .pix-cx .kf-btn{align-self:stretch}
 
@@ -278,6 +286,8 @@ body:not(.kf-com-guia)[data-tela="doc"] .kf-toast,body:not(.kf-com-guia)[data-te
 /* ---------- apresentação (quatro telas): as cenas usam as peças do app ---------- */
 .kf-abertura .kf-ab-palco{min-height:min-content}
 .kf-abertura .kf-ab-t{font-weight:900;letter-spacing:-.035em}
+.kf-abertura .kf-ab-p{text-wrap:pretty}
+@media (max-height:640px){.kf-abertura .kf-ab-arte{min-height:0}.ab-prop{zoom:.62}}   /* tela baixa: a figura encolhe e a frase inteira cabe */
 .ab-cena{width:min(100%,336px);display:flex;flex-direction:column;gap:12px}
 /* 1ª tela (5.5.0): a proposta que o cliente recebe */
 .ab-prop{position:relative;align-items:center;padding:6px 0 18px}
@@ -316,7 +326,7 @@ body:not(.kf-com-guia)[data-tela="doc"] .kf-toast,body:not(.kf-com-guia)[data-te
 :root[data-theme="dark"] .rz-f{background:radial-gradient(ellipse 130% 85% at var(--rx,50%) 28%,rgba(255,240,190,.4),rgba(255,205,90,.17) 45%,rgba(255,190,60,.05) 100%)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rz-v{background:rgba(0,0,0,.18)}
   :root:not([data-theme="light"]) .rz-f{background:radial-gradient(ellipse 130% 85% at var(--rx,50%) 28%,rgba(255,240,190,.4),rgba(255,205,90,.17) 45%,rgba(255,190,60,.05) 100%)}}
-@media (prefers-reduced-motion:reduce){#raio-cena{display:none}.doc,.bloco,.so-bt{transition:none}.doc:active,.bloco:active,.bloco:hover,.so-bt:active{transform:none}}
+@media (prefers-reduced-motion:reduce){#raio-cena{display:none}.doc{transition:none}:is(.doc,.chip,.ic-op,.so-bt,.kf-escolha,.kf-btn):active{transform:none}}
 
 /* ---------- navegação: da cor das superfícies; o item atual ganha uma pílula amarela com contorno ---------- */
 .kf-nav-com-centro .kf-nav-it[aria-current="page"]{font-weight:800}
@@ -326,16 +336,19 @@ body:not(.kf-com-guia)[data-tela="doc"] .kf-toast,body:not(.kf-com-guia)[data-te
 .kf-trilho-it[aria-current="page"],.kf-trilho-it[aria-current="page"] > svg{color:#16171A!important}
 /* celular de 320 px: o Kit corta o rótulo que não cabe ("Documen…"); só nessa largura a letra diminui (Art. 30-A, no README) */
 @media (max-width:359px){.kf-nav-com-centro .kf-nav-it{padding-left:0;padding-right:0;letter-spacing:-.02em}.kf-nav-in.kf-nav-com-centro{grid-template-columns:.9fr 1.3fr 60px 1fr .8fr}.kf-nav-l{font-size:10px;overflow:visible;text-overflow:clip}
-  .tela{padding-left:12px;padding-right:12px}.kf-titulo{font-size:30px}.bloco{min-height:150px;padding:13px}.bl-ic{width:58px;height:58px;border-radius:18px;padding:8px}.bl-nome{font-size:16px}
+  :root{--borda:12px}.kf-titulo{font-size:30px}
   .barra-app .kf-marca-nome{font-size:17.5px;letter-spacing:-.035em}.barra-app .kf-marca{gap:8px}
-  .pe-in{padding-left:14px;gap:8px}.pe-total b{font-size:18px}.pe-prox{min-width:96px;padding:0 12px}.tr-passos li{font-size:11.5px}}
+  .pe-in{gap:8px}.pe-prox{min-width:96px;padding:0 12px}.kf-dlg-pe .kf-btn{padding:0 12px}
+  .opcao{gap:12px;padding:11px 10px 11px 12px}.op-ic{width:42px;height:42px;border-radius:13px}
+  .kf-seg{gap:2px}.qi-mover .kf-btn{padding:0 8px}.qi-mover .kf-i{display:none}}
 
-/* versão 5: a hora como base */
-.hora-pn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:18px}
-.hora-pn .pn-num{font-size:clamp(30px,9vw,38px)}
-.pn-bt{margin-top:10px;min-height:44px;padding:0 18px;border-radius:14px;border:2px solid var(--painel-num);background:transparent;color:var(--painel-num);font-family:var(--kf-font-display);font-weight:800;font-size:15.5px}
-.tp{padding:12px;gap:10px}
-.tp-l{display:flex;align-items:center;gap:12px}
+/* a sua hora, em Preços: o valor e o botão na mesma linha, a explicação embaixo (5.18.0: de 197 para 100 px) */
+.painel{border-radius:var(--kf-r-cartao);background:var(--sup);box-shadow:var(--sombra)}
+.hora-pn{display:flex!important;flex-flow:row wrap!important;align-items:center;justify-content:space-between;gap:8px 12px!important;padding:14px 16px}
+.pn-t{display:flex;flex-direction:column}
+.pn-rot{font-size:14px;color:var(--apoio)}
+.pn-num{font-family:var(--kf-font-display);font-weight:900;font-size:26px;line-height:1.15;letter-spacing:-.025em}
+.hora-pn .kf-ajuda{flex:1 0 100%}
 .tp-real{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--kf-r-cartao);background:var(--sup-2)}
 .item.minimo .it-q{background:var(--sup-2);color:var(--tinta)}
 .item.minimo .it-q .kf-i{width:18px;height:18px}
@@ -343,20 +356,20 @@ body:not(.kf-com-guia)[data-tela="doc"] .kf-toast,body:not(.kf-com-guia)[data-te
 /* versão 5.1: levantamento por cômodo e lista de materiais */
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px;margin:0 -2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--sup);color:var(--tinta);font-weight:700;font-size:15px;white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--linha-forte, var(--apoio))}
-.chip[aria-pressed="true"]{background:var(--tinta);color:var(--bg);box-shadow:none}
-.sec-g{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:6px 2px 0;font-family:var(--kf-font-display);font-weight:800;font-size:16px}
-.sec-g .num{font-size:15px}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--sup);color:var(--tinta);font-weight:700;font-size:15px;white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--apoio)}
+/* escolhido: a cor de destaque, igual às outras escolhas do Kit (no claro, tinta com amarelo; no escuro, o contrário) */
+.chip[aria-pressed="true"]{background:var(--kf-accent);color:var(--kf-accent-ink);box-shadow:none}
+.sec-g{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:6px 0 0;font-family:var(--kf-font-display);font-weight:800;font-size:16px}
 .cm-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mt-nome{border:0;background:transparent;padding:0;color:inherit;text-align:left;font:inherit;min-height:44px;justify-content:center}
 .mt-ok{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:9px 14px;border:0;background:transparent;color:inherit;text-align:left;font:inherit}
 .mt-ok + .mt-ok{border-top:1px solid var(--linha)}
-.mt-ok .num{font-family:var(--kf-font-display);font-weight:800;white-space:nowrap}
+.mt-ok .num{font-family:var(--kf-font-display);font-weight:800;font-size:16px;white-space:nowrap}
 .mt-cx{width:26px;height:26px;flex:none;border-radius:8px;box-shadow:inset 0 0 0 2px var(--apoio);display:grid;place-items:center}
 .mt-ok[aria-pressed="true"] .mt-cx{background:var(--forte);color:var(--forte-tinta);box-shadow:none}
 .mt-ok[aria-pressed="true"] .so-tx b{text-decoration:line-through}
 .mt-cx .kf-i{width:18px;height:18px}
-.sec-g-bt{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-8px 0;padding:0 4px;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit}
+.sec-g-bt{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-8px 0;padding:0 4px 0 0;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit}
 .sec-g-bt .kf-i{width:18px;height:18px;opacity:.75}
 
 /* ---------- versão 5.2: o documento com o painel fixo no alto e um cartão por cômodo ---------- */
@@ -364,37 +377,37 @@ body:not(.kf-com-guia)[data-tela="doc"] .kf-toast,body:not(.kf-com-guia)[data-te
 @media (max-height:700px){.pnl{position:static}}
 .pnl-cli,.pnl-cond{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:transparent;color:var(--tinta);text-align:left}
 .pnl-cli > .kf-i:first-child{width:20px;height:20px;color:var(--apoio);flex:none}
-.pnl-cli > span{flex:1;min-width:0;font-size:14.5px;color:var(--apoio);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pnl-cli b{color:var(--tinta)}
+.pnl-cli > span{flex:1;min-width:0;font-size:14px;color:var(--apoio);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pnl-cli b{font-size:16px;color:var(--tinta)}
 .pnl-cli b.fraco{font-weight:600;color:var(--apoio)}
 .pnl-cli > .kf-i:last-child,.pnl-cond > .kf-i{width:16px;height:16px;color:var(--apoio);flex:none}
 .pnl-tot{display:flex;align-items:center;gap:12px}
 .pnl-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
-.pnl-t small{font-size:13.5px;font-weight:800;color:var(--apoio)}
+.pnl-t small{font-size:14px;color:var(--apoio)}
 .pnl-t b{font-family:var(--kf-font-display);font-weight:900;font-size:clamp(32px,10vw,40px);line-height:1.05;letter-spacing:-.02em;white-space:nowrap;padding:0 6px;margin-left:-6px;border-radius:8px}
-.pnl-vista{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;margin-right:-8px;border:0;border-radius:12px;background:transparent;color:var(--apoio);font-weight:700;font-size:13.5px;flex:none;text-decoration:underline;text-underline-offset:3px}
+.pnl-vista{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;margin-right:-8px;border:0;border-radius:12px;background:transparent;color:var(--apoio);font-weight:700;font-size:14px;flex:none;text-decoration:underline;text-underline-offset:3px}
 .pnl-vista .kf-i{width:18px;height:18px}
-.pnl-vista[aria-pressed="true"]{color:var(--tinta)}
 .pnl-med{display:flex;gap:3px;height:8px;border-radius:4px;overflow:hidden}
 .pnl-med span{flex:1 1 0;min-width:4px}
 .m-mao{--m:var(--med-mao)} .m-desl{--m:var(--med-desl)} .m-mat{--m:var(--med-mat)}
 .pnl-med span{background:var(--m)}
 .pnl-leg{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0}
-.pnl-leg > div{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.pnl-leg > div{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
 .pnl-leg > div::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--m);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .pnl-leg dt{color:var(--apoio)}
-.pnl-leg dd{margin:0;font-weight:700;color:var(--tinta)}
-.pnl-extra{font-size:13px;color:var(--apoio);margin:0}
+.pnl-leg dd{margin:0;color:var(--tinta)}
+.pnl-extra{font-size:14px;color:var(--apoio);margin:0}
 .pnl-cond{border-top:1px solid var(--linha);color:var(--apoio)}
-.pnl-cond > span{flex:1;min-width:0;font-size:13.5px;line-height:1.35}
-.pnl .tr-frase{font-size:14px;font-weight:600;text-align:left;margin:-4px 0 8px}
-.pnl .tr-recusa{justify-content:flex-start;font-size:15px}
+.pnl-cond > span{flex:1;min-width:0;padding:7px 0;font-size:14px;line-height:1.35}
+.pnl-cond b{color:var(--tinta)}
+.tr-frase{margin:-4px 0 10px;font-size:14px;font-weight:600}
+.tr-recusa{display:flex;align-items:center;gap:8px;font-size:16px}
 .pnl-trilha{display:flex;gap:6px}
-.pnl-trilha li{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:5px;font-size:12px;font-weight:700;color:var(--apoio)}
-.pnl-trilha li::before,.pnl-trilha li:first-child::before{content:"";display:block;position:static;width:auto;height:4px;border-radius:2px;background:var(--linha);opacity:1}
+.pnl-trilha li{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--apoio)}
+.pnl-trilha li::before{content:"";height:4px;border-radius:2px;background:var(--linha)}
 .pnl-trilha li.feito::before,.pnl-trilha li.atual::before{background:var(--marca)}
 .pnl-trilha li.feito,.pnl-trilha li.atual{color:var(--tinta)}
-.pnl-trilha li.atual{font-weight:900}
+.pnl-trilha li.atual{font-weight:800}
 .pnl-trilha span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* o disjuntor ao lado do total, armado depois de enviar */
 .dj{width:28px;height:40px;flex:none}
@@ -409,71 +422,66 @@ body:not(.kf-com-guia)[data-tela="doc"] .kf-toast,body:not(.kf-com-guia)[data-te
 /* os cartões: um por cômodo, mais Geral e o material posto no orçamento */
 .crs{gap:8px!important}
 .crs-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.crs-dica{font-size:13px;color:var(--apoio)}
-.crs-fila{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:2px max(16px,env(safe-area-inset-left,0px)) 6px;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.crs-dica{font-size:12.5px;color:var(--apoio)}
+.crs-fila{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * max(var(--borda),env(safe-area-inset-left,0px)));padding:2px max(var(--borda),env(safe-area-inset-left,0px)) 6px;scroll-padding:0 var(--borda);scrollbar-width:none;overscroll-behavior-x:contain}
 .crs-fila::-webkit-scrollbar{display:none}
 .cr{position:relative;flex:none;width:min(84%,340px);scroll-snap-align:start;display:flex;flex-direction:column;padding:12px 16px;border-radius:20px;background:var(--sup);box-shadow:var(--sombra);overflow:hidden}
 .cr-un{width:auto;gap:4px}
-.cr .cx.itens{background:transparent;box-shadow:none;border-radius:0}
-.cr .item{padding-left:0;padding-right:0;min-height:56px}
-.cr .it-q{display:none}
-.cr .item.minimo .it-q{display:grid;width:28px;min-width:28px;height:28px}
-.cr .sec-g{margin:0;align-items:center;justify-content:flex-start;gap:10px;font-size:18px}
-.cr .sec-g-bt{margin:-6px 0;flex:1;min-width:0;justify-content:flex-start}
-.cr .sec-g-bt span{overflow-wrap:anywhere;text-align:left;line-height:1.2}
-@media (max-width:359px){.cr{width:88%;padding:12px 14px}.cr .sec-g{gap:8px;font-size:17px}.cr-sub{font-size:14px}}
+.cr .cx.itens{background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.cr .item{padding-left:0;padding-right:0;min-height:56px;gap:8px}
+.cr :is(.item,.cr-mat) > .kf-i:last-child{width:16px;height:16px;margin-right:-5px}
+.cr .item.minimo .it-q{width:28px;min-width:28px;height:28px}
+.cr .sec-g{margin:0;min-height:32px;align-items:center;gap:10px;font-size:19px}
+.cr .sec-g-bt{margin:-6px 0;padding:0;flex:1;min-width:0;justify-content:flex-start}
+.cr .sec-g-bt span{min-width:0;overflow-wrap:break-word;text-align:left;line-height:1.2}
+@media (max-width:359px){.cr{width:88%;padding:12px 14px}.cr .sec-g{gap:8px;font-size:17px}}
 .cr .sec-g > span{flex:1}
-.cr-sub{font-size:15px;color:var(--apoio);padding:0 4px;border-radius:6px}
-h3.sec-g[data-cod]::before{content:attr(data-cod);min-width:34px;height:28px;padding:0 6px;border-radius:7px;display:inline-grid;place-items:center;background:var(--selo);color:var(--selo-tinta);font-family:var(--kf-font-display);font-weight:900;font-size:13px;flex:none}
+.cr-sub{font-size:16px;color:var(--apoio);padding:0 4px;margin-right:-4px;border-radius:6px}
 .cr-vazio{padding:10px 0}
-.cr-mat{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid var(--linha);background:transparent;color:var(--apoio);font-size:13.5px;text-align:left}
+.cr-mat{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid var(--linha);background:transparent;color:var(--apoio);font-size:14px;text-align:left}
 .cr-mat .kf-i{width:16px;height:16px}
 .cr-mat span{flex:1}
-.cr-somar{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin-top:auto;border-radius:12px;border:1.5px dashed var(--linha-2);background:transparent;color:var(--tinta);font-weight:700;font-size:15px}
+.cr-somar{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin-top:auto;border-radius:12px;border:1.5px dashed var(--linha-2);background:transparent;color:var(--tinta);font-weight:700;font-size:16px}
 .cr .cr-somar{margin-top:8px}
 .cr-somar .kf-i{width:18px;height:18px}
-.cr-novo{flex:none;width:120px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:20px;border:1.5px dashed var(--linha-2);background:transparent;color:var(--tinta);font-weight:700;font-size:15px}
+.cr-novo{flex:none;width:120px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:20px;border:1.5px dashed var(--linha-2);background:transparent;color:var(--tinta);font-weight:700;font-size:16px}
 .cr-novo .kf-i{width:22px;height:22px}
 .kf-btn.kf-link.cr-separar{align-self:center}
 .crs-pontos{display:flex;justify-content:center;gap:6px}
-.crs-pontos i{width:6px;height:6px;border-radius:3px;background:var(--linha-2);opacity:.45;transition:width .2s}
+.crs-pontos i{width:6px;height:6px;border-radius:3px;background:var(--linha-2);opacity:.45}
 .crs-pontos i.on{width:18px;background:var(--marca);opacity:1}
 @media (hover:hover){.cr-somar:hover,.cr-novo:hover,.pnl-cli:hover,.pnl-cond:hover{background:var(--kf-accent-soft)}}
 /* a faísca: corre pela borda de cima do cartão até o subtotal, que acende */
-.cr::before{content:"";position:absolute;top:0;left:0;height:3px;width:0;background:var(--am);border-radius:0 2px 2px 0;pointer-events:none}
+.cr::before{content:"";position:absolute;top:0;left:0;height:3px;width:calc(100% - 24px);background:var(--am);transform:scaleX(0);transform-origin:0 0;pointer-events:none}
 .cr::after{content:"";position:absolute;top:-6px;left:0;width:18px;height:18px;opacity:0;background:var(--am);clip-path:polygon(54% 0,25% 54%,46% 54%,38% 100%,75% 42%,54% 42%,66% 0);pointer-events:none}
 .cr.faisca::before{animation:fs-fio .48s ease-out both}
 .cr.faisca::after{animation:fs-corre .48s ease-out both}
 .cr.faisca .cr-sub{animation:fs-acende .48s both}
-@keyframes fs-fio{0%,15%{width:0;opacity:1}65%{width:calc(100% - 24px);opacity:1}100%{width:calc(100% - 24px);opacity:0}}
-@keyframes fs-corre{0%{left:0;opacity:0}15%{opacity:1}65%{left:calc(100% - 30px);opacity:1}100%{left:calc(100% - 30px);opacity:0}}
+@keyframes fs-fio{0%,15%{transform:scaleX(0);opacity:1}65%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@keyframes fs-corre{0%{transform:none;opacity:0}15%{opacity:1}65%{transform:translateX(calc(var(--cr-w,300px) - 30px));opacity:1}100%{transform:translateX(calc(var(--cr-w,300px) - 30px));opacity:0}}
 @keyframes fs-acende{0%,60%{background:transparent}70%,90%{background:var(--am);color:#16171A}100%{background:transparent}}
-@media (prefers-reduced-motion:reduce){.pnl.arma *,.cr.faisca,.cr.faisca::before,.cr.faisca::after,.cr.faisca *{animation:none!important}.crs-pontos i{transition:none}}
+@media (prefers-reduced-motion:reduce){.pnl.arma *,.cr.faisca,.cr.faisca::before,.cr.faisca::after,.cr.faisca *{animation:none!important}}
 @media (min-width:600px){.cr{width:min(46%,340px)}}
 
 /* ---------- versão 5.2.1: Preços em tabela, agrupada por categoria ---------- */
-.prc-sec{gap:6px!important}
-.prc-sec[hidden],.prc-lin[hidden],.prc-add[hidden]{display:none!important}
-.prc-tit{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 0}
-.prc-ed{width:44px;height:44px;margin:-8px -10px -8px 0;color:var(--apoio)}
+#pr-lista{display:flex;flex-direction:column;gap:22px}
+.prc-sec{display:flex;flex-direction:column;gap:10px}
+.prc-tit{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prc-ed{width:44px;height:44px;margin:-10px -12px -10px 0;color:var(--apoio)}
 .prc-ed .kf-i{width:18px;height:18px}
 .prc-lin{min-height:58px;padding-top:9px;padding-bottom:9px}
-.prc-lin .it-tx b{font-weight:600}
 .prc-lin .it-tx small{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .prc-lin > .kf-i{width:16px;height:16px;color:var(--apoio);margin-left:2px}
-.prc-fixo{display:inline-block;padding:0 6px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linha-2);font-size:12px;font-weight:700;line-height:18px;color:var(--tinta);text-transform:lowercase}
-.prc-add{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 16px;border:0;border-top:1px solid var(--linha);background:transparent;color:var(--tinta);font-weight:700;font-size:15px;text-align:left}
-.prc-add .kf-i{width:18px;height:18px;color:var(--apoio)}
-@media (hover:hover){.prc-add:hover{background:var(--kf-accent-soft)}}
+.prc-fixo{display:inline-block;padding:0 6px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--linha-2);font-size:12.5px;font-weight:700;line-height:18px;color:var(--tinta)}
 
 /* ================= 5.3: os seus serviços, o banco, Novo serviço e o cadastro na abertura ================= */
 .so-gr{display:flex;align-items:center;gap:10px;font-size:17px}
-.so-gr .bl-ic.p{width:32px;height:32px;border-radius:10px;padding:5px}
+.so-gr .bl-ic.p{width:32px;height:32px;border-radius:10px}
 .so-gr .bl-ic.p .kf-i.pic{width:20px;height:20px}   /* 56% de 22 px dava 12 px: a tomada virava um ponto (5.16.0) */
 .so-lista .so-sug{width:100%;border:0;background:transparent;color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
 .so-sug .kf-i{width:20px;height:20px;color:var(--apoio);flex:none}
 .so-sug small{color:var(--apoio)}
-.mt-sem{font-size:13.5px;color:var(--apoio);white-space:nowrap}
+.mt-sem{font-size:14px;color:var(--apoio);white-space:nowrap}
 .el-mais{margin-top:4px}
 .ab-cadastro .kf-ab-arte{min-height:0;margin-bottom:0;justify-items:start}
 .ab-cad-ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--chip);color:var(--chip-tinta)}
@@ -486,7 +494,7 @@ h3.sec-g[data-cod]::before{content:attr(data-cod);min-width:34px;height:28px;pad
 .kf-abertura .kf-ab-pe{position:sticky;bottom:0;z-index:2;margin-inline:-20px;padding:12px 20px max(12px,env(safe-area-inset-bottom));background:var(--kf-bg)}
 .kf-abertura .kf-ab-in{padding-bottom:0}
 .kf-abertura .kf-ab-ex{margin-bottom:max(12px,env(safe-area-inset-bottom))}
-.ab-msg{margin:0;padding:10px 14px;border-radius:14px;background:var(--kf-bad-soft);color:var(--tinta);font-size:15px;font-weight:600;box-shadow:inset 4px 0 0 var(--kf-bad)}
+.ab-msg{margin:0;padding:10px 14px;border-radius:14px;background:var(--kf-bad-soft);color:var(--tinta);font-size:16px;font-weight:600;box-shadow:inset 4px 0 0 var(--kf-bad)}
 /* 4ª tela (5.5.0): o convite ao guia */
 .ab-guia{align-items:center;gap:22px}
 .ab-g-mais{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--am);color:#16171A;box-shadow:0 10px 24px rgba(22,23,26,.2)}
@@ -513,8 +521,7 @@ h3.sec-g[data-cod]::before{content:attr(data-cod);min-width:34px;height:28px;pad
 /* duração em rodas: o relógio do Kit medindo tempo (horas 0 a 12, minutos de 5 em 5) */
 .roda .kf-esc-btn{font-variant-numeric:tabular-nums}
 .roda .kf-relogio{max-width:280px}
-.tp-roda{display:flex;align-items:flex-start;gap:10px}
-.tp-l .lin-tx{flex:1;min-width:0}
+.tp-roda{display:flex;align-items:flex-start;gap:10px;padding:10px 9px 12px 14px}
 .tp-roda .roda{flex:1;min-width:0}
 /* a fila de escolhas que rola para o lado termina em degradê enquanto há mais para ver (o app marca .fade-d e .fade-e) */
 .chips.fade-d{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
@@ -525,7 +532,7 @@ h3.sec-g[data-cod]::before{content:attr(data-cod);min-width:34px;height:28px;pad
 .crs-seta{display:none}
 @media (pointer:fine){
   .crs-dica{display:none}
-  .crs-seta{display:grid;place-items:center;position:absolute;top:50%;z-index:2;width:44px;height:44px;margin-top:-22px;border:0;border-radius:99px;background:var(--sup);color:var(--tinta);box-shadow:var(--sombra),inset 0 0 0 1.5px var(--linha-forte,var(--apoio));cursor:pointer}
+  .crs-seta{display:grid;place-items:center;position:absolute;top:50%;z-index:2;width:44px;height:44px;margin-top:-22px;border:0;border-radius:99px;background:var(--sup);color:var(--tinta);box-shadow:var(--sombra),inset 0 0 0 1.5px var(--apoio);cursor:pointer}
   .crs-seta.ant{left:-6px}.crs-seta.prox{right:-6px}
   .crs-seta .kf-i{width:22px;height:22px}
   .crs-seta[disabled]{display:none}
@@ -581,43 +588,52 @@ h3.sec-g[data-cod]::before{content:attr(data-cod);min-width:34px;height:28px;pad
    carrossel, 46% a partir de 600 px, deixava o documento numa coluna estreita) */
 .cr.cr-un{width:auto}
 
+/* ================= Ajustes: título e grupos com a letra das outras telas ================= */
+.kf-aj-h{font-weight:900;font-size:34px;letter-spacing:-.03em;margin:6px 0 18px}
+.kf-aj-sec-h h2{font-weight:900}
+.kf-bloco .kf-sub{margin-top:14px;letter-spacing:-.01em;text-transform:none;color:var(--tinta)}
+.kf-aj-grupo{margin:22px 0 10px;font-family:var(--kf-font-display);font-weight:800;font-size:19px;letter-spacing:-.015em;line-height:1.2;text-transform:none;color:var(--tinta)}
+.kf-aj-tx small,.kf-mais-tx small{font-size:14px}
+@media (max-width:359px){.kf-aj-h{font-size:30px}}
+
 /* ================= 5.4.0: o Mais com "Seu trabalho" e "Ajuda" ================= */
-.mais-sec{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
-.mais-v{flex:none;font-size:15px;font-weight:700;color:var(--tinta);white-space:nowrap}
-.mais-v.num{font-family:var(--kf-font-display);font-weight:800}
+.mais-sec{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+@media (max-width:359px){.kf-mais-lin:has(.mais-v.num) small{display:none}}
+.mais-v{flex:none;font-size:16px;font-weight:700;color:var(--tinta);white-space:nowrap}
 .mais-v.falta{color:var(--apoio);font-weight:700}
 
 /* ---------- 5.13.0: o quadro identificado (circuitos.js). A fileira é desenhada como a etiqueta que sai no PDF ---------- */
 .qi-fila{gap:10px}
-.qi-faixa{display:flex;min-height:50px;border-radius:8px;background:var(--sup);box-shadow:var(--sombra);overflow:hidden}
+/* 5.18.0: em cima o rótulo, embaixo a corrente, como no papel; a letra sai da largura do módulo (--u), com 12 px no celular.
+   O que sobra na fileira fica riscado. Antes: letra de 9,5 px, "DPS" encostado nas bordas e o fim da tira em aberto */
+.qi-faixa{display:flex;height:58px;border-radius:10px;background:var(--sup);box-shadow:0 0 0 1px var(--linha-2);overflow:hidden;container-type:inline-size}
 .qi-faixa.qi-longa{overflow-x:auto;scrollbar-width:thin}
-.qi-cel{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 1px;box-shadow:inset 0 0 0 1px var(--tinta);background:var(--sup-2);color:var(--tinta);overflow:hidden;white-space:nowrap}
-.qi-longa .qi-cel{flex-basis:auto;min-width:calc(26px * var(--qi-g,1))}
-.qi-cel b{font-family:var(--kf-font-display);font-weight:900;font-size:13px;letter-spacing:-.02em;line-height:1.1}
-.qi-cel small{font-size:9.5px;font-weight:700;line-height:1.1}
+.qi-cel{--u:calc(100cqw / var(--qi-m));flex:1 1 0;min-width:0;display:grid;grid-template-rows:1fr 18px;color:var(--tinta);overflow:hidden;white-space:nowrap}
+.qi-longa .qi-cel{--u:28px;flex:none;width:calc(28px * var(--g,1))}
+.qi-cel + .qi-cel{border-left:1px solid var(--linha-2)}
+.qi-cel b{display:grid;place-items:center;background:var(--sup-2);font-family:var(--kf-font-display);font-weight:900;font-size:min(14px,(var(--u) * var(--g,1) - 4px) / (.7 * var(--n,2)));line-height:1}
+.qi-cel small{border-top:1px solid var(--linha-2);font-size:min(11px,(var(--u) * var(--g,1) - 4px) / 2.1);font-weight:700;line-height:17px;text-align:center}
 /* rótulo comprido num módulo só (ex.: BOMBA): de pé, como se escreve na etiqueta estreita (5.16.0) */
-.qi-cel b.qi-vert{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:0}
-.qi-geral{background:#16171A;color:#fff}
-.qi-dr{background:var(--am,#FFD21F);color:#16171A}
-.qi-reserva,.qi-livre{background:transparent;box-shadow:none;border:1.5px dashed var(--apoio);margin:0 -0.75px}
-.qi-livre{border-style:dotted;opacity:.55}
+.qi-vert{grid-template-rows:1fr}.qi-vert small{display:none}
+.qi-vert b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:min(12px,52px / (.7 * var(--n)))}
+.qi-geral b,.qi-r-geral{background:var(--tinta);color:var(--bg)}
+.qi-dr b,.qi-r-dr{background:var(--am);color:#16171A}
+.qi-reserva,.qi-livre{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--linha) 5px 6px)}
 /* o filtro de Documentos tem quatro nomes compridos: cada coluna na medida do seu nome, e a sobra dividida entre elas
    (5.16.0; em colunas iguais, "Orçamentos" passava 6 px da sua em 320 px e encostava em "Relatórios") */
 .busca + .kf-seg{grid-auto-columns:auto}
 .busca + .kf-seg button{padding-left:4px;padding-right:4px;font-size:14px}
 .qi-sel{outline:3px solid var(--kf-focus);outline-offset:-3px;z-index:1}
-.it-q.qi-rot{min-width:50px;font-size:13px;letter-spacing:-.01em}
-.qi-r-geral{background:#16171A;color:#fff}
-.qi-r-dr{background:var(--am,#FFD21F);color:#16171A}
-.qi-r-reserva{background:transparent;box-shadow:inset 0 0 0 1.5px var(--linha-2);color:var(--apoio)}
+.it-q.qi-rot{min-width:58px;padding:0 4px;letter-spacing:-.01em}
+.it-q.qi-r-reserva{background:transparent;box-shadow:inset 0 0 0 1.5px var(--linha-2);color:var(--apoio)}
 .qi-item .it-tx b.fraco{font-weight:500;color:var(--apoio)}
 .qi-item{align-items:center}
 .qi-pnl{padding-bottom:2px}
-.qi-pnl .pnl-cond > span{flex:1;min-width:0;font-size:14.5px;color:var(--apoio);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qi-pnl .pnl-cond > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qi-mover{display:flex;gap:8px}
 .qi-descr{display:flex;flex-direction:column;gap:10px}
 .qi-d-lin{display:flex;align-items:center;gap:10px}
 .qi-d-lin .kf-entrada{flex:1;min-width:0}
 .qi-mover .kf-btn{flex:1;gap:6px}
 .qi-mover .kf-i{width:18px;height:18px}
-@media (max-width:359px){.busca + .kf-seg button{font-size:12.5px;padding-left:2px;padding-right:2px}.qi-cel b{font-size:11px}}
+@media (max-width:359px){.busca + .kf-seg button{font-size:12.5px;padding-left:2px;padding-right:2px}}

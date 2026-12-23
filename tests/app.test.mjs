@@ -200,7 +200,7 @@ test('a hora como base: o caso da prima dá R$ 240 de mão de obra mais as idas,
   await p.click('#conteudo [data-somar], #pe-doc [data-prox="somar"]'); await p.click('.kf-dlg [data-ida="1"]'); await p.locator('#ln-k').waitFor();
   await p.click('.kf-dlg [data-salvar]'); assert.equal(await p.getAttribute('#ln-k', 'aria-invalid'), 'true');
   await p.fill('#ln-k', '16'); await p.click('.kf-dlg [data-salvar]'); await p.locator('#so-q').waitFor();
-  assert.match(await p.locator(`.kf-dlg .so-lin:has([data-soma="${idDj}"])`).innerText(), /Troca de disjuntor geral\s+R\$\s60,00 por unidade · 30 min/);
+  assert.match(await p.locator(`.kf-dlg .so-lin:has([data-soma="${idDj}"])`).innerText(), /Troca de disjuntor geral\s+R\$\s60,00 cada · 30 min/);
   await p.click(`.kf-dlg [data-soma="${idDj}"]`); await p.click('.kf-dlg [data-kf-fechar]'); await p.locator('.kf-dlg').waitFor({ state: 'detached' });
   assert.match(await p.locator('#conteudo .itens').innerText(), /Atendimento mínimo\s+Completa R\$\s100,00 por ida\s+R\$\s40,00/);
   assert.equal((await pe(p)).total, 'R$ 132,00', '60 + 40 do mínimo + 16 km × R$ 2,00');
@@ -251,8 +251,8 @@ test('5.2: painel fixo, um cartão por cômodo, Ver em lista, trilha só depois 
   assert.equal(await p.locator('#conteudo .tr-passos').count(), 0); assert.equal(await p.locator('#conteudo [data-vista]').count(), 0);
   await p.click('#conteudo [data-levantar]'); await p.click('.kf-dlg [data-cm="Sala"]'); await p.locator('.kf-dlg [data-com="Sala"]').waitFor();
   await p.click('.kf-dlg [data-soma="p-tomadas-2"]'); await p.click('.kf-dlg [data-kf-fechar]'); await p.locator('.kf-dlg').waitFor({ state: 'detached' });
-  // o cartão da Sala leva o código do circuito; a faísca corre nele, que foi onde o valor subiu
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#dc-car .sec-g')].map(h => h.dataset.cod)), ['C1', 'G']);
+  // um cartão por cômodo, e o Geral no fim; a faísca corre no da Sala, que foi onde o valor subiu
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#dc-car .cr')].map(c => c.dataset.g)), ['Sala', 'Geral']);
   await p.locator('#dc-car .cr[data-g="Sala"].faisca').waitFor({ timeout: 400 });
   assert.match(await p.locator('#pnl').innerText(), /R\$\s40,00/);
   // Ver em lista: todos os cômodos de uma vez, e volta aos cartões
@@ -450,10 +450,10 @@ test('primeiro orçamento depois de pular a abertura: cliente sem Pular, depois 
   // volta para a busca limpa, sem abrir o teclado (nenhuma caixa selecionada sozinha)
   await p.waitForTimeout(700); assert.equal(await p.inputValue('#so-q'), ''); assert.equal(await semCampoEmFoco(p), true, 'a busca não recebe o foco sozinha');
   const idT = await p.evaluate(() => precos.find(x => x.nome === 'Instalação de tomada 10 A').id);
-  assert.match(await p.locator('#so-conta').innerText(), /1 item no documento · R\$\s60,00/);
+  assert.match(await p.locator('#so-conta').innerText(), /1 item no orçamento\s+R\$\s60,00/);
   for (let i = 0; i < 2; i++) await p.click(`.kf-dlg [data-soma="${idT}"]`);
-  assert.match(await p.locator('#so-conta').innerText(), /3 itens no documento · R\$\s180,00/);
-  await p.click(`.kf-dlg [data-tira="${idT}"]`); assert.match(await p.locator('#so-conta').innerText(), /2 itens .* R\$\s120,00/);
+  assert.match(await p.locator('#so-conta').innerText(), /3 itens no orçamento\s+R\$\s180,00/);
+  await p.click(`.kf-dlg [data-tira="${idT}"]`); assert.match(await p.locator('#so-conta').innerText(), /2 itens no orçamento\s+R\$\s120,00/);
   await p.click(`.kf-dlg [data-soma="${idT}"]`);
   // pela busca: o banco sugere o que você ainda não tem
   await p.fill('#so-q', 'chuveiro'); assert.match(await p.locator('#so-corpo').innerText(), /Criar a partir do banco\s+Instalação de chuveiro/);
@@ -538,7 +538,7 @@ test('primeiro orçamento depois de pular a abertura: cliente sem Pular, depois 
   // o orçamento seguinte: nada é pedido de novo, e o serviço criado antes já está lá, com o preço; somar é um toque
   await p.click('#kf-nav-novo'); await p.locator('.kf-dlg [data-novo-tipo="orc"]').click(); await cliente(p, 'João Lima');
   toques = 0; await t('#pe-doc [data-prox]'); await p.locator('#so-q').waitFor();
-  assert.match(await p.locator('#so-corpo').innerText(), /Seus serviços · 2[\s\S]*Instalação de tomada 10 A\s+R\$\s60,00 por unidade · 30 min/);
+  assert.match(await p.locator('#so-corpo').innerText(), /Seus serviços · 2[\s\S]*Instalação de tomada 10 A\s+R\$\s60,00 cada · 30 min/);
   await t(`.kf-dlg [data-soma="${idT}"]`); await t('.kf-dlg [data-kf-fechar]'); await p.locator('.kf-dlg').waitFor({ state: 'detached' });
   assert.equal(toques, 3, 'somar um serviço já salvo: abrir, +, fechar');
   assert.equal((await pe(p)).total, 'R$ 60,00');
@@ -746,7 +746,7 @@ test('Ajustes: as oito guias comuns e as do app; os dados dos documentos, a chav
   await p.evaluate(() => { location.hash = '#/ajustes'; }); await p.locator('[data-kf-aj]').waitFor();
   const guias = await guiasAjustes(p);
   assert.deepEqual(guias.comuns, GUIAS_COMUNS);
-  assert.deepEqual(guias.produto, ['Cobrança', 'Pix', 'Documento novo', 'Animações e apresentação']);
+  assert.deepEqual(guias.produto, ['Hora e cobrança', 'Chave Pix', 'Padrões do documento', 'Animações e apresentação']);
   // Cobrança: deslocamento nas duas formas, mínimo por ida e as porcentagens da condição
   await p.evaluate(() => KitFacil.ajustes.abrir('cobranca')); await p.click('[data-aj-dm="km"]'); await p.locator('#aj-deslKm').waitFor();
   await digitar(p, '#aj-deslKm', '250'); await digitar(p, '#aj-minIda', '10000'); await p.fill('#aj-cond1', '30'); await p.locator('#aj-cond1').blur();
@@ -898,7 +898,7 @@ test('5.3.1: o aviso nunca cobre botão nem campo e some ao trocar de tela; a se
   await p.evaluate(() => ir('/docs')); await p.locator(`#conteudo [data-abrir="${id}"]`).waitFor();
   // Documentos: sem o raio de enfeite no cartão "Para receber"; rótulos sem caixa alta
   assert.equal(await p.locator('#conteudo .pn-raio').count(), 0);
-  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.pn-rot')).textTransform), 'none');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.painel .resumo dt')).textTransform), 'none');
   await p.locator(`#conteudo [data-abrir="${id}"]`).click(); await p.locator('#pe-doc').waitFor();
   await p.click('[data-voltar]'); assert.ok(await esperar(() => p.evaluate(() => rota().nome === 'docs')), 'veio de Documentos, volta a Documentos');
   // veio do Mais (documento novo criado lá): volta ao Início, não ao Mais
@@ -929,8 +929,8 @@ test('5.4.0: o Mais com Seu trabalho, Ajuda e Ajustes; cada atalho abre a guia c
   const a = await aparelho(amb); const p = a.page; await pronto(p);
   await p.evaluate(() => { ajustes.hora = 0; ajustes.pix = ''; ajustes.nome = ''; salvarAjustes(); ir('/mais'); }); await p.locator('#ms-t').waitFor();
   const txt = (await p.locator('#conteudo').innerText()).replace(/\s+/g, ' ');
-  assert.match(txt, /Seu trabalho Hora e cobrança .* Sem valor Chave Pix .* Falta Padrões do orçamento .* Seus dados e logotipo .* Falta Ajuda Ver o guia .* Abrir um exemplo .* Ajustes/);
-  // Hora e cobrança: abre a guia Cobrança; o voltar diz "Mais" e leva ao Mais
+  assert.match(txt, /Seu trabalho Hora e cobrança .* Sem valor Chave Pix .* Falta Padrões do documento .* Seus dados e logotipo .* Falta Ajuda Ver o guia .* Abrir um exemplo .* Ajustes/);
+  // Hora e cobrança: abre a guia de mesmo nome; o voltar diz "Mais" e leva ao Mais
   await p.click('[data-mais-aj="cobranca"]'); assert.ok(await esperar(() => p.evaluate(() => document.querySelector('[data-kf-aj]')?.dataset.ativa === 'cobranca')));
   const volta = p.locator('[data-kf-aj-sec="cobranca"] [data-kf-aj-voltar]');
   assert.equal((await volta.innerText()).trim(), 'Mais');
@@ -974,10 +974,11 @@ test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde c
   assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('qd-trava'), getComputedStyle(document.body).overflowY, getComputedStyle(document.querySelector('.qd')).touchAction]), [true, 'hidden', 'none']);
   const tampa = () => p.evaluate(() => { const b = document.querySelector('#qd-tampa'), r = b.getBoundingClientRect(); return [b.getAttribute('aria-label') + '|' + b.textContent.trim(), getComputedStyle(b).opacity === '0', document.querySelector('.qd').classList.contains('qd-tr'), getComputedStyle(document.querySelector('.qd-menu')).display, getComputedStyle(document.querySelector('#qd-porta')).display]; });
   assert.deepEqual(await tampa(), ['Fechar quadro|Fechar quadro', true, false, 'block', 'none']);
-  const alavancas = () => p.locator('.qd-alav').evaluateAll(el => el.map(e => getComputedStyle(e).transform));
+  // o valor da regra: não depende de o miolo de CSS estar à vista (ele some quando o 3D fica pronto)
+  const alavancas = () => p.locator('.qd-alav').evaluateAll(el => el.map(e => String(e.computedStyleMap().get('transform'))));
   await p.emulateMedia({ reducedMotion: 'reduce' });
   const emServico = await alavancas();
-  assert.equal(emServico.length, 6);
+  assert.equal(emServico.length, 6); assert.ok(emServico.every(t => /\b30deg\)$/.test(t)), `os seis aparelhos armados: ${emServico}`);
   await p.evaluate(() => document.querySelector('#qd-tampa').click()); assert.deepEqual(await tampa(), ['Abrir quadro|Abrir quadro', true, true, 'none', 'block']);
   assert.deepEqual(await alavancas(), emServico, 'fechar a tampa não desarma os aparelhos');
   assert.equal(await p.locator('.qd-lista').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'o menu não vaza pela tampa fechada');

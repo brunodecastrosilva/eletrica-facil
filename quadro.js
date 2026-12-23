@@ -403,12 +403,20 @@ const Quadro = (() => {
   const MOLA = 95, FREIO = 17.5;     // a mola que assenta a cena: chega em cerca de 0,6 s, quase sem passar do ponto
   const PUXA = 70;                   // quanto a cena cede, em px, quando o dedo puxa para um lado que não tem posição
   let t0 = 0, pulou = false, segura = false, aberto = false, trancado = false, vista = false; // trancado: a pessoa fechou o quadro; vista: a câmera está no quadro, não no menu
+  /* a entrada espera o miolo em 3D ficar pronto, com a porta ainda fechada (5.18.0). O preparo é pesado, e antes caía no
+     meio da porta abrindo: a cena travava. Atrás da porta fechada nada se vê, então o miolo de CSS nem é desenhado nesse
+     tempo. Se o 3D não ficar pronto em ESPERA_3D, ou falhar, a entrada toca com o miolo de CSS. */
+  const ESPERA_3D = 1800, FECHADO = 600;   // FECHADO: quanto do tempo de espera desconta do quadro fechado da entrada, em ms
+  let carrega = null, nasceu = 0;          // carrega: null, ainda não decidido; true, a entrada está esperando o 3D
+  const parado = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const sem3d = () => { try { return !!localStorage.getItem('eletricafacil.sem3d'); } catch { return false; } };
   function html({ nome = '', escuro = false, animar = true, guia = false } = {}) {
     const agora = Date.now();
-    if (!t0 && !segura) t0 = agora;
+    if (carrega === null) { nasceu = agora; carrega = animar && !guia && !pulou && !sem3d() && !parado(); }
+    if (!t0 && !segura && !carrega) t0 = agora;
     if (guia) trancado = false;
     const dt = t0 ? agora - t0 : 0, pronta = pulou || guia || trancado || dt > T_ENTRADA, m = modelo(String(nome || '').trim());
-    const cls = ['qd', escuro && 'qd-noite', !animar && 'qd-off', aberto && !trancado && 'qd-nb', trancado && 'qd-tr', vista && !trancado && 'qd-vq', pronta && 'qd-ja', segura && 'qd-espera'].filter(Boolean).join(' ');
+    const cls = ['qd', escuro && 'qd-noite', !animar && 'qd-off', aberto && !trancado && 'qd-nb', trancado && 'qd-tr', vista && !trancado && 'qd-vq', pronta && 'qd-ja', (segura || carrega) && !pronta && 'qd-espera', carrega && !pronta && 'qd-carrega'].filter(Boolean).join(' ');
     return `<div class="${cls}" style="--qd-ja:${(-dt / 1000).toFixed(2)}s"><div class="qd-cena">
       <div class="qd-palco" aria-hidden="true"><div class="qd-g qd-cam"><div class="qd-g qd-dedo"><div class="qd-g qd-gira">${escuro ? noite(m) : m}</div></div></div></div>
       ${menu()}
@@ -480,8 +488,24 @@ const Quadro = (() => {
   /* o miolo em WebGL (5.11.0): quadro3d.js é carregado depois da primeira pintura e toma o lugar das faces de CSS do
      miolo. Sem WebGL, sem os arquivos ou com a chave "eletricafacil.sem3d" no aparelho, fica o desenho em CSS. */
   let modulo3d = null;
-  const tresD = raiz => { try { if (localStorage.getItem('eletricafacil.sem3d')) return; } catch { /* sem armazenamento: segue */ }
-    (modulo3d ||= import('./quadro3d.js')).then(m => m.ligar(raiz), () => { modulo3d = null; }); };
+  function soltarEntrada() {   // o 3D está no lugar, falhou ou passou do tempo: a porta pode abrir
+    if (!carrega) return; carrega = false;
+    const raiz = document.querySelector('.qd'); if (!raiz) return;
+    raiz.classList.remove('qd-carrega'); if (segura || pulou) return;
+    const agora = Date.now(), ja = Math.min(agora - nasceu, FECHADO);
+    t0 = agora - ja; raiz.style.setProperty('--qd-ja', `${(-ja / 1000).toFixed(2)}s`); raiz.classList.remove('qd-espera');
+  }
+  const tresD = raiz => {
+    if (sem3d()) return;
+    if (carrega) setTimeout(soltarEntrada, Math.max(0, nasceu + ESPERA_3D - Date.now()));
+    (modulo3d ||= import('./quadro3d.js')).then(async m => {
+      if (!m.pronta()) {
+        if (!await m.preparar()) return;
+        const falta = t0 && !pulou && !parado() && !raiz.classList.contains('qd-off') ? t0 + T_ENTRADA - Date.now() : 0;
+        if (falta > 0) await new Promise(ok => setTimeout(ok, falta));   // ficou pronto com a cena andando: troca quando ela parar
+      }
+      m.ligar(raiz);
+    }, () => { modulo3d = null; }).then(soltarEntrada, soltarEntrada); };
   function ligar(tela, { novo } = {}) {
     const raiz = tela.querySelector('.qd'); if (!raiz) return;
     acertar(raiz);
@@ -490,7 +514,7 @@ const Quadro = (() => {
     bt.setAttribute('aria-expanded', String(aberto));
     porAlvos(raiz, A);
     // o primeiro toque, ou o foco do teclado no menu, pula a entrada: o desenho fica onde o toque acontece
-    const pular = () => { if (pulou) return; pulou = true; raiz.classList.add('qd-ja'); };
+    const pular = () => { if (pulou) return; pulou = true; carrega = false; raiz.classList.add('qd-ja'); raiz.classList.remove('qd-carrega', 'qd-espera'); };
     const abrir = sim => { aberto = !!sim; raiz.classList.toggle('qd-nb', aberto); bt.setAttribute('aria-expanded', String(aberto)); porAlvos(raiz, A); };
     raiz.addEventListener('pointerdown', pular, { passive: true });
     nav.addEventListener('focusin', pular);

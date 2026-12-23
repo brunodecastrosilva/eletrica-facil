@@ -25,7 +25,8 @@ os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
   Relatório: Rascunho → Enviado → Recebido. O botão do pé muda sozinho: Somar serviço, Enviar, Aprovou, Receber e
   Enviar recibo. Depois de aprovado, enviado (relatório) ou pago, mexer no documento pede um "sim" antes (5.12.0). Os três pontinhos guardam o resto: ver o PDF, duplicar, voltar uma etapa, o cliente recusou e excluir.
 - **Somar serviço.** Os seus serviços, agrupados por categoria, com o filtro pela ação e a busca. Cada toque no + soma
-  um; o − tira um. Os mais usados sobem para o alto. O que você ainda não tem nasce em **Novo serviço** (objeto, ação e
+  um; o − tira um. A busca fica no alto e a soma, no pé; a lista não sai do lugar enquanto a janela está aberta (5.18.0):
+  os mais usados sobem para o alto na próxima vez. O que você ainda não tem nasce em **Novo serviço** (objeto, ação e
   preço) e fica salvo nos seus Preços; a busca também sugere do banco do app. O que é só daquele documento entra como
   linha avulsa.
 - **Linha do documento.** Toque na linha para mudar a descrição, a quantidade, a unidade e o preço só naquele documento.
@@ -82,7 +83,8 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
   teto e no piso dela; os eletrodutos seguem por dentro da parede e não aparecem (5.6.1). Os aparelhos e os barramentos
   não têm rótulo (5.6.1). Cores dos condutores pela NBR 5410.
 - **A entrada (2,6 s, só quando o app abre).** 0,8 s com o quadro fechado; a porta abre; os aparelhos armam em fila; a
-  câmera chega perto do menu. Depois, nada acende: nem os cabos (5.8.1), nem os disjuntores e os números do menu (5.8.2). Voltar ao Início não repete a entrada. Na primeira vez, ela espera a apresentação sair.
+  câmera chega perto do menu. O desenho em 3D é preparado atrás da porta fechada (5.18.0): a entrada espera por ele até
+  1,8 s; se ele não ficar pronto, ela toca com o miolo em CSS e a troca acontece quando a cena para. Depois, nada acende: nem os cabos (5.8.1), nem os disjuntores e os números do menu (5.8.2). Voltar ao Início não repete a entrada. Na primeira vez, ela espera a apresentação sair.
 - **As etiquetas** seguem o modelo de etiquetas de quadro do Bruno: a de perigo na tampa (faixa zebrada, triângulo com o
   raio, "Perigo, risco de choque elétrico" e o eletricista responsável, que é o nome dos seus dados; sem nome, só o aviso (5.8.1)
   do app) e a identificação dos circuitos por dentro da tampa, que é o menu, só com as linhas (5.6.1: sem o nome, a
@@ -106,8 +108,8 @@ menu de entrada, como o menu principal de um jogo: não é painel, não tem cont
   parado.
 - **Conferido** (01/12/2026, Chrome): contraste de todos os textos medido na tela, no claro e no escuro, com o Novo
   recolhido e aberto (o mais apertado dá 5,05:1; o limite é 4,5:1); alvos de toque de 44 px ou mais de 320 × 568 a
-  1440 × 900; o menu responde com a porta fechada. Falta conferir num iPhone e num celular simples: com o WebGL, a cena guarda o three.js (552 KB) e um atlas de 1 MB,
-  e cerca de 800 elementos em CSS continuam na tela por baixo.
+  1440 × 900; o menu responde com a porta fechada. Falta conferir num iPhone e num celular simples: com o WebGL, a cena guarda o three.js (552 kB) e um atlas de 157 kB,
+  e cerca de 800 elementos em CSS continuam na página, sem ser desenhados.
 - **Por que as faces não escondem o verso.** Com `backface-visibility: hidden`, o Chrome deixava de desenhar a porta por
   alguns quadros quando a câmera cruzava o plano de uma face lateral. Sem ele, quem decide o que fica na frente é a
   profundidade, e o defeito some. As letras da cena são escritas 3 vezes maiores e encolhidas, para ficarem nítidas com
@@ -120,13 +122,13 @@ os preços saem da hora de quem usa.
 
 - **A sua hora.** Pedida na abertura (com Pular) e, para quem pulou, antes do primeiro serviço (5.3). Dois caminhos:
   digitar o valor ou "Descobrir minha hora" (quanto quer tirar por mês, mais os custos, dividido pelas horas cobradas).
-  Fica no alto de Preços e em Ajustes, Cobrança.
+  Fica no alto de Preços e em Ajustes, Hora e cobrança.
 - **Cada serviço guarda o tempo típico.** O preço é o tempo vezes a hora. Mudar o preço reescreve o tempo. Com a chave
   "Seguir a minha hora" desligada, o preço é fixo. Material e diária têm preço fixo.
 - **Diagnóstico por tempo e deslocamento por ida**, no fim de Somar serviço (o tempo nas rodas, 5.3.1). O deslocamento é fixo por ida ou por
-  quilômetro (Ajustes, Cobrança).
+  quilômetro (Ajustes, Hora e cobrança).
 - **Mínimo por ida.** Se a mão de obra fica abaixo do mínimo vezes o número de idas, entra a linha "Atendimento mínimo".
-  Começa desligado; o valor fica em Ajustes, Cobrança, e vale para os documentos novos.
+  Começa desligado; o valor fica em Ajustes, Hora e cobrança, e vale para os documentos novos.
 - **Condição do serviço.** Na linha: Normal, Difícil (+25%) ou Muito difícil (+50%), com as porcentagens em Ajustes.
 - **Desconto em porcentagem**, com nome, até 100% (cortesia: o documento é concluído sem cobrança). Não incide sobre material.
 - **Tempo real.** Depois do serviço, "Igual à tabela" num toque, ou o tempo nas rodas; com três anotações, o app sugere
@@ -179,8 +181,8 @@ de nome só se o nome ainda for o de fábrica; entram 2 serviços e 10 materiais
   deslocamento e material (com os valores escritos ao lado) e as condições numa linha só. Tocar na linha abre a janela
   **Condições** (serviço, pagamento, validade ou dia do serviço, prazo, garantia, desconto e observações). Em tela baixa
   (até 700 px de altura) o painel rola junto, para sobrar espaço.
-- **Um cartão por cômodo**, que se desliza para o lado, com o código do circuito (C1, C2…), o subtotal, as linhas, as peças
-  contadas e "Somar na Sala". Depois vêm Geral (diagnóstico, deslocamento, atendimento mínimo), Material (quando posto no
+- **Um cartão por cômodo**, que se desliza para o lado, com o subtotal, as linhas, as peças contadas e "Somar na Sala"
+  (o código C1, C2… saiu do cartão na 5.18.0: no quadro identificado, C1 é o circuito 1). Depois vêm Geral (diagnóstico, deslocamento, atendimento mínimo), Material (quando posto no
   orçamento) e "+ Cômodo". **Ver em lista**, no painel, mostra todos os cômodos de uma vez. Sem cômodos, um cartão só, com
   "Separar por cômodo".
 - **Uma ação só no pé**, amarela, e os três pontinhos. A trilha das etapas só aparece depois de enviar.
@@ -199,7 +201,7 @@ de nome só se o nome ainda for o de fábrica; entram 2 serviços e 10 materiais
 - **Somar serviço.** Os seus serviços primeiro, agrupados por categoria, os mais usados no alto, com o filtro pela ação
   e a busca. A busca sugere do banco o que você ainda não tem ("Criar a partir do banco"). "Novo serviço" no fim.
 - **Por tempo, por ida e por dia.** Diagnóstico pelo tempo; deslocamento e diária com − e +. O primeiro deslocamento e
-  a primeira diária pedem o valor, que fica em Ajustes, Cobrança.
+  a primeira diária pedem o valor, que fica em Ajustes, Hora e cobrança.
 - **Materiais.** Contados como antes. Em "Pôr no orçamento", o app pede o preço do que não tem e o guarda nos Preços.
 - **O que é pedido onde (Código, Art. 64-D):** na abertura, com Pular, os seus dados (nome e WhatsApp; empresa, cidade,
   CPF ou CNPJ, registro e e-mail, se quiser) e a sua hora; no primeiro orçamento, antes do primeiro serviço, o que
@@ -225,7 +227,7 @@ Sem a sincronização, os dados ficam só no aparelho; toque na **nuvem** no alt
 
 | Dado | Onde fica |
 |---|---|
-| Orçamentos, relatórios, dados dos clientes, preços, categorias e ajustes | neste aparelho (armazenamento do navegador, chaves `eletricafacil.docs`, `.precos`, `.cats` e `.ajustes`) |
+| Orçamentos, relatórios, quadros, dados dos clientes, preços, categorias e ajustes | neste aparelho (armazenamento do navegador, chaves `eletricafacil.docs`, `.quadros`, `.precos`, `.cats` e `.ajustes`) |
 | Os mesmos dados, com a sincronização ligada | gist secreto na conta GitHub do usuário, criptografado no aparelho (AES-256), no arquivo `eletrica-facil-4.json` |
 | Tema e apresentação vista | só neste aparelho (`eletricafacil.pref` e `eletricafacil.abertura`) |
 | Documentos e recibos em PDF | gerados no aparelho; só saem quando o usuário compartilha |
@@ -234,12 +236,12 @@ Sem a sincronização, os dados ficam só no aparelho; toque na **nuvem** no alt
 O app guarda dados pessoais dos clientes de quem usa (nome, telefone, endereço, CPF ou CNPJ).
 A guia **Ajustes → Privacidade e segurança** explica isso para quem usa o app.
 
-**Da versão 3 para a 4 nada é apagado.** O formato dos dados é novo (Regras do app, Art. 6º), mas o que a versão 3
-guardou continua no aparelho, nas chaves antigas (`eletricafacil.settings`, `.quotes`, `.prices`, `.tools`, `.checks` e
-`.jogo`); só não aparece no app. Na primeira abertura, a versão 4 traz de lá os dados que saem nos documentos (nome,
-empresa, telefone, e-mail, CPF ou CNPJ, registro, cidade, chave Pix e logotipo) e mantém a ligação da sincronização,
-que passa a usar um arquivo novo no gist; o arquivo da versão 3 (`eletrica-facil-3.json`) não é lido nem alterado.
-**Restaurar padrões de fábrica**, em Ajustes, apaga também esses dados antigos.
+**Da versão 3 para a 4.** O formato dos dados é novo (Regras do app, Art. 6º). Na primeira abertura, o app traz da
+versão 3 os dados que saem nos documentos (nome, empresa, telefone, e-mail, CPF ou CNPJ, registro, cidade, chave Pix e
+logotipo) e mantém a ligação da sincronização, que passa a usar um arquivo novo no gist; o arquivo da versão 3
+(`eletrica-facil-3.json`) não é lido nem alterado. O resto do que a versão 3 deixava no aparelho (`eletricafacil.settings`,
+`.quotes`, `.prices`, `.tools`, `.checks` e `.jogo`), que não aparecia no app, é apagado na abertura desde a 5.17.0
+(LGPD; decisão do Bruno).
 
 ## Para desenvolver
 
@@ -255,21 +257,26 @@ npm run verificar                 # Código do Projeto Fácil, segredos e versã
 ```
 
 Os testes simulam o GitHub (sincronização) e o Firebase (avaliações); nada toca nos dados reais.
-O modo sem internet (service worker) só funciona em `https`, ou seja, no endereço publicado.
+O modo sem internet (service worker) funciona em `https` e em `localhost`. Depois de mudar `quadro.js` ou `quadro.css`,
+`node ferramentas/quadro3d.mjs` refaz o desenho em 3D (pede o Playwright e o Python com o Pillow); um teste acusa quando
+falta. Fontes, estilos ou código novos entram na lista `APP` do `sw.js`.
 
 ## Interface
 
 - **Identidade (Código, Art. 56):** fundo neutro (`#F4F3EF` no claro, `#141518` no escuro), superfícies brancas ou
   grafite e tinta quase preta; o amarelo de alta tensão (`#FFD21F`) só no destaque: a ação principal, o item atual da
   navegação, o total aceso e o disjuntor. O que marca estado (chave, dia escolhido, chip escolhido, trilha) usa a tinta
-  no claro e o amarelo no escuro, para ter contraste. Janelas da cor da tela. Títulos e números grandes em Red Hat
-  Display; o texto em Atkinson Hyperlegible.
+  no claro e o amarelo no escuro, para ter contraste. Janelas da cor da tela. Títulos e dinheiro em Red Hat Display; o
+  texto em Atkinson Hyperlegible. As fontes são arquivos do app (`fonts/`, licença OFL; 5.18.0): nada vem do Google.
+- **Tamanhos de letra (5.18.0):** 34 e 28 nos títulos, 19 nos subtítulos, 17 e 16 no nome das linhas e no texto, 14 no
+  apoio e 12,5 no que é etiqueta (trilha, legenda, "de 3 documentos"). Só as miniaturas da apresentação e o rótulo da
+  navegação saem dessa escala.
 - **Botões cheios (Art. 66):** amarelo com letra `#16171A` e uma borda de baixo mais escura, que afunda no toque
   (contraste acima de 12:1). Vermelho só para excluir.
 - **Navegação (Art. 60):** Início, Documentos, o documento novo no centro, Preços e Mais. No tablet (a partir de 768 px)
   e no computador, o trilho lateral (5.3.1). No Início (5.6.0) não há barra nem trilho: o menu é a porta do quadro
   (Art. 59, parágrafo único).
-- **Mais (5.4.0):** "Seu trabalho" (Hora e cobrança, Chave Pix, Padrões do orçamento, Seus dados e logotipo, com o valor
+- **Mais (5.4.0):** "Seu trabalho" (Hora e cobrança, Chave Pix, Padrões do documento, Seus dados e logotipo, com o valor
   ou "Falta" à direita; cada uma abre a guia dos Ajustes, e a volta leva ao Mais), "Ajuda" (o guia e o exemplo) e, por
   último, Ajustes.
 - **Telas internas (Art. 64, parágrafo único):** o documento e a categoria de preços têm, no pé, uma faixa da cor da tela
@@ -279,36 +286,44 @@ O modo sem internet (service worker) só funciona em `https`, ou seja, no endere
   `node ferramentas/icones.mjs` (sem CDN). Onde há Pix, o ícone é um QR code (Regras do app, Art. 12). O ícone do app
   (o raio amarelo) é do app. Os ícones que vêm do Kit (nuvem, presente, balão, Mais e as guias comuns dos Ajustes)
   ainda são os desenhados do Kit; ver "Peças do Kit passadas por cima".
-- **Ajustes (Art. 62):** as oito guias comuns e quatro do app: Cobrança, Pix, Documento novo e Animações e
+- **Ajustes (Art. 62):** as oito guias comuns e quatro do app: Hora e cobrança, Chave Pix, Padrões do documento e Animações e
   apresentação. Os dados que
   saem nos documentos ficam como extra de Conta e perfil.
 - **Referências de design.** Princípios tirados de apps premiados e onde entram: a informação que importa fica na
   frente (Flighty, Apple Design Award 2023): Documentos abre com o que há para receber; mostrar só o passo atual
   (Crouton, Apple Design Award 2024): o botão do pé é o próximo passo; tema e paleta coesos e dados claros (Tide Guide,
   Apple Design Award 2026, Visuais e gráficos): duas cores e uma fonte de números em tudo; uso simples e começo fácil
-  (Moonlitt, Apple Design Award 2026, Interação): somar um serviço é um toque num bloco; nada só pela cor (Guitar Wiz,
+  (Moonlitt, Apple Design Award 2026, Interação): somar um serviço é um toque no +; nada só pela cor (Guitar Wiz,
   Apple Design Award 2026, Inclusão): toda etapa tem nome escrito.
 
 ## Estrutura
 
 | Arquivo | O que tem |
 |---|---|
-| `index.html` | a página, a política de segurança de conteúdo e a ordem dos arquivos |
+| `index.html` | a página, a política de segurança de conteúdo e a ordem dos arquivos (os scripts esperam a página, com `defer`) |
+| `tema.js` | o tema escolhido, posto antes da primeira pintura (é o único script que não espera) |
 | `estilo.css` | cores e peças do app; botões, campos, janelas e avisos são os do Kit |
+| `fonts/` | as três fontes, só com as letras do português, e a licença OFL |
 | `icones.js` | os ícones (Lucide), gerado a partir de `icones/lucide` por `ferramentas/icones.mjs` |
 | `icones/lucide/` | os SVG da Lucide usados no app e a licença ISC |
 | `motor.js` | utilidades, banco de fábrica (categorias, ações, objetos e unidades), dados, contas, sincronização, janelas e rotas |
 | `documento.js` | PDF do orçamento e do relatório, recibo, mensagem de WhatsApp, código do Pix e cópia de segurança |
 | `quadro.js`, `quadro.css` | o Início: o quadro de distribuição em 3D, as etiquetas, a entrada e a camada dos toques do menu |
+| `quadro3d.js`, `quadro3d/`, `vendor/` | o miolo do quadro em WebGL: o desenho, o modelo e as imagens geradas de `quadro.js`, e o three.js |
+| `ferramentas/` | geradores usados só no desenvolvimento: ícones, modelo 3D e o recorte do three.js |
 | `icons/perigo.png` | o triângulo com o raio da etiqueta de perigo (do modelo de etiquetas do Bruno) |
 | `telas.js` | Início (chama o quadro), Documentos, o documento e as suas janelas, Preços e Mais |
 | `circuitos.js` | o quadro identificado: a tela, as janelas e a folha em PDF (etiquetas, tampa e tabela); os dados ficam em `motor.js` |
 | `raio.js` | o raio (o desenho é o da versão 3) e a hora de cair |
 | `guia.js` | o roteiro do guia único |
 | `casca.js` | troca de tela, navegação, Ajustes, apresentação e cadastro, troca de dados do guia e arranque |
-| `sw.js`, `manifest.webmanifest`, `icons/` | uso sem internet e instalação |
-| `comum/` | Kit Fácil 0.9.1, igual nos quatro repositórios (não se altera aqui) |
-| `tests/` | testes do app e varredura de acessibilidade (axe, WCAG 2.2 AA, claro e escuro) |
+| `sw.js`, `manifest.webmanifest`, `icons/` | uso sem internet, abertura rápida e instalação |
+| `comum/` | Kit Fácil 0.9.5, igual nos quatro repositórios (não se altera aqui) |
+| `tests/` | testes do app, do service worker e varredura de acessibilidade (axe, WCAG 2.2 AA, claro e escuro) |
+
+**Como o app abre (5.18.0).** Na instalação, o `sw.js` guarda todos os arquivos de uma versão. A cada abertura, ele faz
+uma pergunta só à rede: o `package.json`, com a versão e a data da publicação. Igual ao que ele tem, ou sem resposta em
+1 s, o app abre inteiro da cópia. Se saiu versão nova, aquela abertura vem toda da rede e a cópia é refeita.
 
 As contas ficam em `motor.js` (`conta`, `cobrarAgora`, `proximo`): mão de obra, deslocamento e material somam
 separados, o mínimo por ida completa a mão de obra e o desconto em porcentagem não incide sobre material (ver "A hora
@@ -321,7 +336,7 @@ entrada; o que falta é o total menos o que já entrou. A etapa acompanha o que 
 |---|---|---|---|
 | GitHub (gist) | sincronização entre aparelhos | gratuito | nada no projeto; cada pessoa usa a própria conta |
 | Firebase (projeto `conta-facil-2c1f9`, compartilhado pelo projeto) | receber as avaliações | plano gratuito | publicar a regra de [`comum/regras-firestore-feedback.txt`](comum/regras-firestore-feedback.txt) |
-| Google Fonts, cdnjs | fontes, QR code e PDF | gratuito | nada |
+| cdnjs | QR code e PDF | gratuito | nada |
 
 O PDF usa o jsPDF 2.5.1 e o QR code usa o qrcode-generator 1.4.4, os dois pelo cdnjs, com versão fixa e impressão
 digital (SRI), baixados só quando a função é usada (Código, Art. 21).
@@ -375,6 +390,21 @@ digital (SRI), baixados só quando a função é usada (Código, Art. 21).
   passar só a tela em que se está; "Continuar" confere os dados e a hora (`casca.js`, `aberturaAbrir`). O pé da abertura
   fica preso ao pé da tela, e o título não mostra a moldura de foco (`estilo.css`). Na fila do Kit (Painel do Integrador): o Kit ter
   Pular tela a tela, pé preso e título sem moldura.
+
+- **Acertos da revisão da 5.18.0** (`estilo.css`, `casca.js` e `motor.js`; todos na fila do Kit, no Painel do Integrador):
+  - **Foco:** o Kit dá canto de 8 px a tudo o que recebe o foco, também ao campo tocado, que mudava de forma. Aqui o
+    contorno segue a forma de cada peça, só aparece para quem usa o teclado (depois de um toque, só nos campos de
+    escrever) e a janela, que recebe o foco ao abrir, fica sem moldura.
+  - **Janelas:** os botões do pé dividem a linha pelo tamanho do nome (o Kit pede 140 px de cada um, e em 320 px dois
+    botões quebravam); o X fica na altura do título; o conteúdo rola sem ser espremido (em tela baixa, uma caixa cortava
+    as próprias linhas).
+  - **Excluir:** o foco começa em Cancelar; o Kit o põe no botão vermelho.
+  - **Campo de escolha:** mesmo fundo e contorno do campo de escrever. **Quantidade:** o número ocupa a altura toda do
+    controle (o alvo tinha 22 px).
+  - **Ajustes:** títulos e nomes dos grupos na fonte de caráter, sem caixa alta; apoio das linhas com 14 px.
+  - **Barra de cima no computador:** a volta e o nome do documento acompanham a coluna do texto.
+  - **Chave Pix:** o Kit não conhece o CNPJ com letras e pode tomá-lo por um telefone; `chavePix` (`motor.js`) confere antes.
+  - **Troca de tela:** só o conteúdo e o pé entram; a barra de cima e a navegação ficam paradas.
 
 - **Ícones do Kit:** a nuvem, o presente, o balão, o Mais da navegação e as guias comuns dos Ajustes são desenhados no
   Kit (`comum/kit-facil.js`) e iguais nos quatro apps. O app não os troca, para não quebrar a família (Art. 3º).

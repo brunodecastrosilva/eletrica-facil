@@ -3,7 +3,7 @@
    - a informação que importa fica na frente e o resto sai do caminho (Flighty): Documentos abre com o que há para receber;
    - mostrar só o passo atual (Crouton): no documento, o botão do pé é sempre o próximo passo, e só ele;
    - tema e paleta coesos, dados claros (Tide Guide): fundo neutro e o amarelo só no destaque, números grandes numa fonte só;
-   - uso simples e intuitivo, começo fácil (Moonlitt): somar um serviço é um toque num bloco;
+   - uso simples e intuitivo, começo fácil (Moonlitt): somar um serviço é um toque no +;
    - nada só pela cor, letra e contraste que aguentam (Guitar Wiz): toda etapa tem nome escrito, não só cor. */
 'use strict';
 
@@ -11,15 +11,15 @@
 const barraTopo = () => `<header class="kf-barra barra-app"><div class="kf-barra-in"><div class="kf-marca">${MARCA}</div>${KitFacil.topo.html({ principal: true })}</div></header>`;
 const barraInterna = (titulo, sub = '') => `<header class="kf-barra barra-app"><div class="kf-barra-in"><button type="button" class="bt-ic" data-voltar aria-label="Voltar">${IC.voltar}</button><div class="barra-tt"><h1 class="barra-nome">${esc(titulo)}</h1>${sub ? `<span class="barra-sub">${esc(sub)}</span>` : ''}</div>${KitFacil.topo.html({ principal: false })}</div></header>`;
 const lin = (dado, icone, rotulo, valor, vazio = false) => `<button type="button" class="lin" ${dado}><span class="lin-ic">${icone}</span><span class="lin-tx"><small>${esc(rotulo)}</small><b${vazio ? ' class="fraco"' : ''}>${esc(valor)}</b></span>${IC.seta}</button>`;
-const trilhaMini = d => { const E = ETAPAS[d.tipo], i = E.indexOf(d.etapa); return `<span class="tm" aria-hidden="true">${E.map((e, k) => `<i${d.etapa !== 'recusado' && k <= i ? ' class="on"' : ''}></i>`).join('')}</span>`; };
+const trilhaMini = d => { const E = ETAPAS[d.tipo], i = E.indexOf(d.etapa); return `<span class="tm" aria-hidden="true">${E.map((e, k) => `<i${k <= i ? ' class="on"' : ''}></i>`).join('')}</span>`; };
+// o cartão diz quem, o quê e quanto; o que está em andamento traz também a trilha das etapas e o próximo passo (5.18.0)
 function cartaoDoc(d) {
-  const c = conta(d), px = proximo(d), resumo = d.titulo || d.linhas.slice(0, 2).map(l => l.nome).join(' · ') || 'Sem serviços ainda';
+  const c = conta(d), px = proximo(d), anda = emAndamento(d), resumo = d.titulo || d.linhas.slice(0, 2).map(l => l.nome).join(' · ') || 'Sem serviços ainda';
   return `<button type="button" class="doc" data-abrir="${esc(d.id)}">
-    <span class="doc-topo"><span class="doc-tipo t-${d.tipo}">${TIPO[d.tipo].nome} ${esc(numTxt(d))}</span><span class="doc-etapa e-${d.etapa}">${NOME_ETAPA[d.etapa]}</span></span>
+    <span class="doc-topo"><span class="doc-tipo">${TIPO[d.tipo].nome} ${esc(numTxt(d))}</span><span class="doc-etapa e-${d.etapa}">${NOME_ETAPA[d.etapa]}</span></span>
     <b class="doc-nome">${esc(d.cliente.nome || 'Sem cliente ainda')}</b>
-    <span class="doc-sub">${esc(resumo)}</span>
-    <span class="doc-pe">${trilhaMini(d)}<b class="doc-total num">${BRL(c.total)}</b></span>
-    <span class="doc-prox"><span>${paraReceber(d) && c.pago ? `Falta ${BRL(c.falta)}` : 'Próximo passo'}</span><b>${esc(px.rotulo)}</b>${IC.seta}</span>
+    <span class="doc-pe"><span class="doc-sub">${esc(resumo)}</span><b class="doc-total num">${BRL(c.total)}</b>${anda ? '' : IC.seta}</span>
+    ${anda ? `${trilhaMini(d)}<span class="doc-prox"><span>${paraReceber(d) && c.pago ? `Falta ${BRL(c.falta)}` : 'Próximo passo'}</span><b>${esc(px.rotulo)}</b>${IC.seta}</span>` : ''}
   </button>`;
 }
 const listaDocs = L => `<div class="docs">${L.map(cartaoDoc).join('')}</div>`;
@@ -31,7 +31,7 @@ const novoPorTipo = tipo => tipo === 'qdr' ? janelaNovoQuadro() : novoDocumento(
 function janelaNovo() {
   const op = (tipo, icone, titulo, texto) => `<button type="button" class="opcao" data-novo-tipo="${tipo}"><span class="op-ic">${icone}</span><span class="op-tx"><b>${titulo}</b><small>${texto}</small></span>${IC.seta}</button>`;
   janela({ titulo: 'Novo documento', sub: 'O que você vai fazer?',
-    corpo: `<div class="opcoes">${op('orc', IC.docs, 'Orçamento', 'Antes do serviço: o cliente aprova e você executa.')}${op('rel', IC.recibo, 'Relatório', 'Depois do serviço: para cobrar o que já foi feito.')}${op('qdr', PIC.quadro, 'Quadro', 'Etiquetas, advertência e tabela dos circuitos do quadro.')}</div>`,
+    corpo: `<div class="opcoes">${op('orc', IC.docs, 'Orçamento', 'Antes do serviço: o cliente aprova e você executa.')}${op('rel', IC.recibo, 'Relatório', 'Depois do serviço: para cobrar o que já foi feito.')}${op('qdr', PIC.quadro, 'Quadro', 'Etiquetas e tabela dos circuitos, para colar na caixa.')}</div>`,
     aoMontar: j => j.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b) seguir(() => novoPorTipo(b.dataset.novoTipo)); }) });
 }
 
@@ -70,39 +70,43 @@ function docsCorpo() {
 }
 function resumoDocs() {
   const P = painel(), linha = (r, v) => `<div><dt>${r}</dt><dd class="num">${v}</dd></div>`;
-  return `<section class="painel" aria-label="Resumo">
-        <span class="pn-rot">Para receber</span>
-        <b class="pn-num num">${BRL(P.receber)}</b>
-        <span class="pn-sub">${P.nReceber ? `de ${plural(P.nReceber, 'documento', 'documentos')}` : 'Nada para receber agora.'}</span>
-        <dl class="pn-lista">
+  return `<section class="painel" aria-label="Resumo"><dl class="resumo">
+          <div class="forte"><dt>Para receber${P.nReceber ? `<small>de ${plural(P.nReceber, 'documento', 'documentos')}</small>` : ''}</dt><dd class="num">${BRL(P.receber)}</dd></div>
           ${linha('Esperando resposta', P.nEsperando ? `${P.nEsperando} · ${BRL(P.esperando)}` : 'Nenhum')}
           ${linha('Aprovados, para fazer', P.aprovados || 'Nenhum')}
           ${linha('Recebido neste mês', BRL(P.recebidoMes))}
-        </dl>
-      </section>`;
+        </dl></section>`;
 }
 TELAS.docs = {
   html() {
     const temDoc = docs.some(d => !docVazio(d)), tem = temDoc || quadros.some(q => !quadroVazio(q));
     return `${barraTopo()}
     <main class="tela" id="conteudo">
-      ${KitFacil.ui.cabecalho({ titulo: 'Documentos', sub: 'Orçamentos, relatórios e quadros, com o que há para receber.' })}
+      ${KitFacil.ui.cabecalho({ titulo: 'Documentos', sub: 'Orçamentos, relatórios e quadros.' })}
       ${tem ? `${temDoc ? resumoDocs() : ''}
         <div class="busca"><span class="busca-ic">${IC.busca}</span><input id="dc-q" class="kf-entrada" type="search" value="${esc(buscaDocs)}" placeholder="Cliente, serviço ou quadro" aria-label="Buscar documento"></div>
         ${segmento('Filtrar documentos', 'filtro', [['todos', 'Todos'], ['orc', 'Orçamentos'], ['rel', 'Relatórios'], ['qdr', 'Quadros']], filtroDocs)}
-        <div id="dc-lista" aria-live="polite">${docsCorpo()}</div>`
+        <p class="kf-so-leitor" role="status" id="dc-st"></p>
+        <div id="dc-lista">${docsCorpo()}</div>`
       : KitFacil.ui.vazio({ titulo: 'Nenhum documento ainda', texto: 'Os orçamentos, os relatórios e os quadros que você fizer ficam guardados aqui. O + cria o primeiro.', icone: IC.docs,
           acao: '<button type="button" class="kf-btn kf-sec" data-exemplo>Abrir um exemplo</button>' })}
     </main>`;
   },
   ligar(el) {
+    // a busca e o filtro trocam só a lista: o controle não perde o foco, e o leitor de tela ouve quantos ficaram
+    const mostrar = () => {
+      $('#dc-lista', el).innerHTML = docsCorpo();
+      $$('[data-filtro]', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filtro === filtroDocs)));
+      const n = (filtroDocs === 'qdr' ? 0 : docsFiltrados().length) + quadrosFiltrados().length;
+      $('#dc-st', el).textContent = n ? plural(n, 'documento na lista', 'documentos na lista') : 'Nenhum documento na lista';
+    };
     el.addEventListener('click', e => {
       if (abrirDoc(el, e)) return;
       const bq = e.target.closest('[data-abrir-q]'); if (bq) return ir('/q/' + bq.dataset.abrirQ);
       if (e.target.closest('[data-exemplo]')) return criarExemplo();
-      const f = e.target.closest('[data-filtro]'); if (f) { filtroDocs = f.dataset.filtro; redesenhar(); }
+      const f = e.target.closest('[data-filtro]'); if (f) { filtroDocs = f.dataset.filtro; mostrar(); }
     });
-    $('#dc-q', el)?.addEventListener('input', e => { buscaDocs = e.target.value; const cx = $('#dc-lista', el); cx.innerHTML = docsCorpo(); });
+    $('#dc-q', el)?.addEventListener('input', e => { buscaDocs = e.target.value; mostrar(); });
   },
 };
 
@@ -123,9 +127,9 @@ function mexer(d, seguir) {
   const comCliente = d.etapa === 'recebido' || (d.tipo === 'orc' && d.etapa === 'aprovado') || (d.tipo === 'rel' && d.etapa === 'enviado');
   if (d.exemplo || !comCliente || liberados.has(chave)) return seguir();
   const [titulo, texto] = d.etapa === 'recebido'
-    ? ['Documento pago', `O cliente já pagou ${BRL(c.pago)} e tem recibo. Mudar agora muda o valor do que ele pagou; se o total ficar menor, o app mostra quanto foi a mais.`]
+    ? ['Documento pago', `O cliente já pagou ${BRL(c.pago)} e tem o recibo. Se o total ficar menor, o app mostra quanto foi pago a mais.`]
     : d.tipo === 'orc'
-      ? ['Orçamento aprovado', `O cliente aprovou ${BRL(c.total)}. Aprovado, o orçamento só muda com o que for combinado de novo com ele (CDC, art. 40, § 2º), e ele recebe o documento atualizado.`]
+      ? ['Orçamento aprovado', `O cliente aprovou ${BRL(c.total)}. A mudança depende de um novo acordo com ele (CDC, art. 40, § 2º), que recebe o documento atualizado.`]
       : ['Cobrança enviada', `O cliente já recebeu a cobrança de ${BRL(c.total)}. Mudar o valor pede um novo envio para ele.`];
   confirmar(titulo, texto, 'Mudar mesmo assim', () => { liberados.add(chave); seguir(); }, { perigo: false });
 }
@@ -134,13 +138,15 @@ const subLinha = l => l.tipo === 'diag' ? `${tempoTxt(l.min)} × ${BRL(l.pu)} a 
 // Com cômodos, as linhas aparecem agrupadas: cada cômodo com o seu subtotal, depois Geral e Material.
 function itensDoc(d, c) {
   if (!d.linhas.length) return '';
-  const minimo = c.minimo ? `<div class="item minimo"><span class="it-q" aria-hidden="true">${IC.raio}</span><span class="it-tx"><b>Atendimento mínimo</b><small>Completa ${BRL(d.minIda)} por ida</small></span><b class="it-v num">${BRL(c.minimo)}</b></div>` : '';
+  const minimo = minimoDoc(d, c);
   if (!d.comodos.length) return `<div class="cx itens">${d.linhas.map(itemDoc).join('')}${minimo}</div>`;
   return gruposDoc(d).map(g => { const L = d.linhas.filter(l => grupoDe(d, l) === g), m = g === 'Geral' ? minimo : '', ehCom = d.comodos.includes(g); if (!L.length && !m && !ehCom) return '';
-    const nome = ehCom ? `<button type="button" class="sec-g-bt" data-cmd="${esc(g)}" aria-label="${esc(g)}: renomear ou apagar"><span>${esc(g)}</span>${IC.lapis}</button>` : `<span>${esc(g)}</span>`;
-    return `<h3 class="sec-g">${nome}<b class="num">${BRL(soma(L.map(totalLinha)) + (m ? c.minimo : 0))}</b></h3>${L.length || m ? `<div class="cx itens">${L.map(itemDoc).join('')}${m}</div>` : `<p class="kf-ajuda">Nenhum serviço neste cômodo.</p>`}`; }).join('');
+    return `<h3 class="sec-g">${nomeGrupo(d, g)}<b class="num">${BRL(soma(L.map(totalLinha)) + (m ? c.minimo : 0))}</b></h3>${L.length || m ? `<div class="cx itens">${L.map(itemDoc).join('')}${m}</div>` : `<p class="kf-ajuda">Nenhum serviço neste cômodo.</p>`}`; }).join('');
 }
-const itemDoc = l => `<button type="button" class="item" data-linha="${esc(l.id)}"><span class="it-q num" aria-hidden="true">${l.tipo === 'diag' ? tempoTxt(l.min) : l.q}</span><span class="it-tx"><b>${esc(l.nome)}</b><small>${esc(subLinha(l))}</small></span><b class="it-v num">${BRL(totalLinha(l))}</b></button>`;
+const minimoDoc = (d, c) => c.minimo ? `<div class="item minimo"><span class="it-q" aria-hidden="true">${IC.raio}</span><span class="it-tx"><b>Atendimento mínimo</b><small>Completa ${BRL(d.minIda)} por ida</small></span><b class="it-v num">${BRL(c.minimo)}</b></div>` : '';
+// o cômodo tem o lápis, que abre renomear ou apagar; Geral e Material são só o nome
+const nomeGrupo = (d, g) => d.comodos.includes(g) ? `<button type="button" class="sec-g-bt" data-cmd="${esc(g)}" aria-label="${esc(g)}: renomear ou apagar"><span>${esc(g)}</span>${IC.lapis}</button>` : `<span>${esc(g)}</span>`;
+const itemDoc = l => `<button type="button" class="item" data-linha="${esc(l.id)}"><span class="it-tx"><b>${esc(l.nome)}</b><small>${esc(subLinha(l))}</small></span><b class="it-v num">${BRL(totalLinha(l))}</b>${IC.seta}</button>`;
 // serviços da tabela que seguem a hora: são os que podem ter o tempo real anotado
 const anotaveis = d => d.linhas.filter(l => !l.tipo && l.pid).map(l => precos.find(p => p.id === l.pid)).filter((p, i, a) => p && !p.fixo && a.indexOf(p) === i);
 const mediaReal = p => p.reais.length ? Math.max(5, Math.round(soma(p.reais) / p.reais.length / 5) * 5) : 0;
@@ -201,13 +207,12 @@ let vistaLista = false;                 // "Ver em lista": todos os cômodos de 
 const rolCar = new Map(), subAnt = new Map();   // onde o carrossel estava e os subtotais da última vez, por documento
 let animEnvio = '';                     // o documento que acabou de sair: o disjuntor arma ao lado do total
 const reduzMov = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-// o código do cartão, como o circuito no quadro: C1, C2…; G para Geral e M para Material
-const codCom = (d, g) => d.comodos.includes(g) ? 'C' + (d.comodos.indexOf(g) + 1) : g === 'Geral' ? 'G' : g === 'Material' ? 'M' : '';
 const noCom = g => `n${artigo(g)} ${g}`;
-const condLinha = (d, c) => { const rel = d.tipo === 'rel';
-  return [pagCurto(d), rel ? (d.feito ? `feito em ${dataCurta(d.feito)}` : 'falta o dia do serviço') : `válido até ${dataCurta(validoAte(d))}`,
-    rel ? '' : d.inicio && d.dias ? `início ${dataCurta(d.inicio)}, ${plural(d.dias, 'dia', 'dias')}` : 'falta o prazo',
-    `garantia de ${garCurta(d)}`].filter(Boolean).join(' · '); };
+// a linha das condições; o que falta para enviar vem em negrito, porque é o que trava o próximo passo
+const condLinha = d => { const rel = d.tipo === 'rel', falta = t => `<b>${t}</b>`;
+  return [esc(pagCurto(d)), rel ? (d.feito ? `feito em ${dataCurta(d.feito)}` : falta('falta o dia do serviço')) : `válido até ${dataCurta(validoAte(d))}`,
+    rel ? '' : d.inicio && d.dias ? `início ${dataCurta(d.inicio)}, ${plural(d.dias, 'dia', 'dias')}` : falta('falta o prazo'),
+    `garantia de ${esc(garCurta(d))}`].filter(Boolean).join(' · '); };
 const DISJUNTOR = '<svg class="dj" viewBox="0 0 34 48" aria-hidden="true" focusable="false"><rect class="dj-cx" x="2" y="2" width="30" height="44" rx="5"/><rect class="dj-al" x="11" y="23" width="12" height="18" rx="3"/></svg>';
 function painelDoc(d, c, px) {
   const E = ETAPAS[d.tipo], i = E.indexOf(d.etapa), falta = c.pago && c.falta, enviado = d.etapa !== 'rascunho';
@@ -224,35 +229,33 @@ function painelDoc(d, c, px) {
     ${c.sub ? `<div class="pnl-med" aria-hidden="true">${partes.filter(x => x[2] > 0).map(([k, , v]) => `<span class="m-${k}" data-v="${v}"></span>`).join('')}</div>` : ''}
     <dl class="pnl-leg">${leg}</dl>
     ${extra.length ? `<p class="pnl-extra num">${extra.join(' · ')}</p>` : ''}
-    <button type="button" class="pnl-cond" data-cond aria-label="Condições: ${esc(condLinha(d, c))}"><span>${esc(condLinha(d, c))}</span>${IC.seta}</button>
+    <button type="button" class="pnl-cond" data-cond><span><span class="kf-so-leitor">Condições: </span>${condLinha(d)}</span>${IC.seta}</button>
     <p class="${enviado ? 'tr-frase' : 'kf-so-leitor'}" role="status">${esc(px.frase)}</p>
   </section>`;
 }
-const minimoDoc = (d, c) => c.minimo ? `<div class="item minimo"><span class="it-q" aria-hidden="true">${IC.raio}</span><span class="it-tx"><b>Atendimento mínimo</b><small>Completa ${BRL(d.minIda)} por ida</small></span><b class="it-v num">${BRL(c.minimo)}</b></div>` : '';
 function cartaoGrupo(d, c, g) {
   const L = d.linhas.filter(l => grupoDe(d, l) === g), ehCom = d.comodos.includes(g), m = g === 'Geral' ? minimoDoc(d, c) : '';
   const nMat = ehCom ? soma(d.mats.filter(x => x.com === g).map(x => x.q)) : 0;
-  const nome = ehCom ? `<button type="button" class="sec-g-bt" data-cmd="${esc(g)}" aria-label="${esc(g)}: renomear ou apagar"><span>${esc(g)}</span>${IC.lapis}</button>` : `<span>${esc(g)}</span>`;
   const somar = ehCom ? `<button type="button" class="cr-somar" data-somar-com="${esc(g)}">${IC.soma}<span>Somar ${esc(noCom(g))}</span></button>`
     : g === 'Geral' ? `<button type="button" class="cr-somar" data-somar-com="">${IC.soma}<span>Diagnóstico e idas</span></button>` : '';
   const vazio = ehCom ? 'Nenhum serviço neste cômodo.' : g === 'Geral' ? 'Diagnóstico, deslocamento e o que não é de um cômodo.' : '';
-  return `<article class="cr" data-g="${esc(g)}"><h3 class="sec-g" data-cod="${codCom(d, g)}">${nome}<b class="num cr-sub">${BRL(soma(L.map(totalLinha)) + (m ? c.minimo : 0))}</b></h3>
+  return `<article class="cr" data-g="${esc(g)}"><h3 class="sec-g">${nomeGrupo(d, g)}<b class="num cr-sub">${BRL(soma(L.map(totalLinha)) + (m ? c.minimo : 0))}</b></h3>
     ${L.length || m ? `<div class="cx itens">${L.map(itemDoc).join('')}${m}</div>` : `<p class="kf-ajuda cr-vazio">${vazio}</p>`}
     ${nMat ? `<button type="button" class="cr-mat" data-mats-com>${IC.caixa}<span>${plural(nMat, 'peça contada', 'peças contadas')}</span>${IC.seta}</button>` : ''}
     ${somar}</article>`;
 }
 function servicosDoc(d, c) {
-  const rel = d.tipo === 'rel', n = d.linhas.length, cab = `<span class="sec-n">· ${n}</span>`;
-  if (!d.comodos.length) return `<section aria-labelledby="dc-it"><article class="cr cr-un"><h2 class="sec" id="dc-it">${rel ? 'O que foi feito' : 'Serviços'}${n ? ' ' + cab : ''}</h2>
+  const rel = d.tipo === 'rel', n = d.linhas.length, titulo = `<h2 class="sec" id="dc-it">Cômodos <span class="sec-n">· ${d.comodos.length} e Geral</span></h2>`;
+  if (!d.comodos.length) return `<section aria-labelledby="dc-it"><article class="cr cr-un"><h2 class="sec" id="dc-it">${rel ? 'O que foi feito' : 'Serviços'}${n ? ` <span class="sec-n">· ${n}</span>` : ''}</h2>
       ${itensDoc(d, c) || `<p class="kf-ajuda cr-vazio">Os serviços da sua tabela entram aqui. Cada toque no + soma um.</p>`}
       ${proximo(d).id === 'somar' ? '' : `<button type="button" class="cr-somar" data-somar>${IC.soma}<span>Somar serviço</span></button>`}</article>
       <button type="button" class="kf-btn kf-link cr-separar" data-levantar>Separar por cômodo</button></section>`;
-  if (vistaLista) return `<section aria-labelledby="dc-it"><h2 class="sec" id="dc-it">Todos os cômodos${n ? ' ' + cab : ''}</h2>
-      ${itensDoc(d, c)}${KitFacil.ui.adicionar({ rotulo: 'Somar serviço', attrs: 'data-somar' })}${KitFacil.ui.adicionar({ rotulo: 'Cômodo', attrs: 'data-levantar' })}</section>`;
+  if (vistaLista) return `<section aria-labelledby="dc-it">${titulo}
+      ${itensDoc(d, c)}${KitFacil.ui.adicionar({ rotulo: 'Somar serviço', attrs: 'data-somar' })}${KitFacil.ui.adicionar({ rotulo: 'Novo cômodo', attrs: 'data-levantar' })}</section>`;
   const G = gruposDoc(d).filter(g => g !== 'Material' || d.linhas.some(l => grupoDe(d, l) === g));
-  return `<section class="crs" aria-labelledby="dc-it"><div class="crs-cab"><h2 class="sec" id="dc-it">Cômodos <span class="sec-n">· ${d.comodos.length} e Geral</span></h2><span class="crs-dica" aria-hidden="true">deslize</span></div>
+  return `<section class="crs" aria-labelledby="dc-it"><div class="crs-cab">${titulo}<span class="crs-dica" aria-hidden="true">deslize</span></div>
     <div class="crs-palco"><button type="button" class="crs-seta ant" data-crs="-1" aria-label="Cômodo anterior">${IC.voltar}</button>
-    <div class="crs-fila" id="dc-car">${G.map(g => cartaoGrupo(d, c, g)).join('')}<button type="button" class="cr-novo" data-levantar>${IC.soma}<span>Cômodo</span></button></div>
+    <div class="crs-fila" id="dc-car">${G.map(g => cartaoGrupo(d, c, g)).join('')}<button type="button" class="cr-novo" data-levantar>${IC.soma}<span>Novo cômodo</span></button></div>
     <button type="button" class="crs-seta prox" data-crs="1" aria-label="Próximo cômodo">${IC.seta}</button></div>
     <div class="crs-pontos" aria-hidden="true">${G.concat('+').map((g, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div></section>`;
 }
@@ -291,7 +294,7 @@ TELAS.doc = {
       if ((b = t.closest('[data-j]'))) return b.dataset.j === 'tempo' ? janelaTempo(d) : b.dataset.j === 'mats' ? janelaMats(d) : mexer(d, () => b.dataset.j === 'cliente' ? janelaCliente(d) : janelaCond(d, b.dataset.j));
       if ((b = t.closest('[data-recibo]'))) return janelaRecibo(d, b.dataset.recibo);
       if (t.closest('[data-menu]')) return janelaMenu(d);
-      if ((b = t.closest('[data-prox]'))) return avancar(d, b.dataset.prox);
+      if ((b = t.closest('[data-prox]'))) return avancar(d, b.dataset.prox, b);
     });
     $$('.pnl-med span', el).forEach(s => { s.style.flexGrow = s.dataset.v; });
     // o carrossel volta para onde estava, e os pontinhos acompanham o cartão à vista
@@ -315,7 +318,7 @@ TELAS.doc = {
       if (a) {
         const x = a.offsetLeft - fila.offsetLeft - 16;
         if (x < fila.scrollLeft || x + a.offsetWidth > fila.scrollLeft + fila.clientWidth) { fila.scrollTo({ left: Math.max(0, x), behavior: reduzMov() ? 'auto' : 'smooth' }); }
-        if (!reduzMov()) { a.classList.add('faisca'); setTimeout(() => a.classList.remove('faisca'), 520); }
+        if (!reduzMov()) { a.style.setProperty('--cr-w', a.offsetWidth + 'px'); a.classList.add('faisca'); setTimeout(() => a.classList.remove('faisca'), 520); }
       }
     }
   },
@@ -338,7 +341,7 @@ function janelaCondicoes(d) {
     aoMontar: j => j.addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (!b) return; seguir(() => janelaCond(d, b.dataset.j)); }) });
 }
 // o botão do pé: o próximo passo do documento
-function avancar(d, passo) {
+function avancar(d, passo, botao = null) {
   if (passo === 'somar') return janelaSomar(d);
   if (passo === 'enviar') {
     // a lei pede o cliente identificado e, no orçamento, as datas de início e término (CDC, art. 40)
@@ -350,7 +353,7 @@ function avancar(d, passo) {
   }
   if (passo === 'receber') return janelaReceber(d);
   if (passo === 'recibo') return janelaRecibo(d);
-  if (passo === 'pdf') return gerarPDF(null, () => montarPDF(d), nomeArquivo(TIPO[d.tipo].arquivo, d));
+  if (passo === 'pdf') return gerarPDF(botao, () => montarPDF(d), nomeArquivo(TIPO[d.tipo].arquivo, d));
   const antes = d.etapa, quando = d.aprovadoEm;
   if (passo === 'aprovou') { d.etapa = 'aprovado'; d.aprovadoEm = Date.now(); }
   else if (passo === 'concluir') d.etapa = 'recebido';
@@ -370,7 +373,7 @@ function marcarEnviado(d) {
 const camposCliente = c => `${campo('cl-nome', 'Nome do cliente', entrada('cl-nome', c.nome, 'autocapitalize="words" placeholder="Ex.: Mariana Souza"'))}
       ${campo('cl-fone', 'Telefone (WhatsApp)', entrada('cl-fone', c.fone ? fone(c.fone) : '', 'inputmode="tel" placeholder="(11) 90000-0000"'))}
       ${campo('cl-end', 'Endereço do serviço', entrada('cl-end', c.end, 'placeholder="Rua, número, bairro e cidade"'))}
-      ${campo('cl-doc', 'CPF ou CNPJ', entrada('cl-doc', c.doc ? cpfCnpj(c.doc) : '', 'inputmode="numeric" placeholder="Sai no recibo"'))}`;
+      ${campo('cl-doc', 'CPF ou CNPJ', entrada('cl-doc', c.doc ? cpfCnpj(c.doc) : '', 'autocapitalize="characters" autocomplete="off" placeholder="Sai no recibo"'))}`;
 function lerCliente(j) {
   const c = { nome: $('#cl-nome', j).value.trim(), fone: foneGuardar($('#cl-fone', j).value), end: $('#cl-end', j).value.trim(), doc: $('#cl-doc', j).value.trim() };
   const falta = [[c.nome.length < 2, '#cl-nome', 'o nome'], [c.fone.replace(/\D/g, '').length < 10, '#cl-fone', 'o telefone com DDD'], [c.end.length < 3, '#cl-end', 'o endereço do serviço']].filter(x => x[0]);
@@ -389,10 +392,11 @@ function janelaCliente(d) {
     pe: '<button type="button" class="kf-btn kf-pri" data-salvar>Salvar</button>',
     aoMontar: j => { $('[data-salvar]', j).onclick = () => { const c = lerCliente(j); if (!c) return; d.cliente = c; tocarDoc(d); fecharJanela(); redesenhar(); }; } });
 }
-const VAL_OP = [[10, '10 dias'], [15, '15 dias'], [30, '30 dias'], [60, '60 dias']], PRAZO_OP = [[1, '1 dia'], [2, '2 dias'], [3, '3 dias'], [5, '5 dias'], [10, '10 dias']];
+const VAL_OP = [[10, '10 dias'], [15, '15 dias'], [30, '30 dias'], [60, '60 dias']], PRAZO_OP = [1, 2, 3, 5, 10];
 const blocoGarantia = (sel, attr) => `<p class="kf-ajuda">${esc(GAR_LEI)}</p><div class="kf-campo"><span class="kf-rotulo">Garantia a mais, por sua conta</span><div class="escolhas">${GAR_AD.map(([k, l]) => KitFacil.ui.escolha({ rotulo: l, on: sel === k, attrs: `${attr}="${k}"` })).join('')}</div></div>`;
 function janelaCond(d, qual) {
   const rel = d.tipo === 'rel';
+  let outroDia = d.dias > 0 && !PRAZO_OP.includes(d.dias);   // o campo do número de dias, aberto por "Outro"
   const corpo = () => {
     const c = conta(d);
     if (qual === 'titulo') return campo('cd-t', rel ? 'Qual serviço foi feito?' : 'Qual é o serviço?', entrada('cd-t', d.titulo, 'placeholder="Ex.: Reforma elétrica da cozinha"'), 'Aparece no alto do documento e na lista.');
@@ -400,19 +404,18 @@ function janelaCond(d, qual) {
       ${d.pag === 'entrada' ? `<div class="kf-campo"><span class="kf-rotulo">Quanto de entrada</span>${segmento('Quanto de entrada', 'ep', [30, 40, 50, 60, 70].map(n => [n, n + '%']), d.entradaPct)}</div>` : ''}
       <p class="kf-ajuda" role="status">${esc(pagTxt(d, c))}</p>`;
     if (qual === 'validade') return `<div class="kf-campo"><span class="kf-rotulo">O orçamento vale por</span>${segmento('Validade', 'val', VAL_OP, d.validade)}</div><p class="kf-ajuda" role="status">Vale até ${dataBR(validoAte(d))}.</p>`;
-    if (qual === 'prazo') { const outro = d.dias && !PRAZO_OP.some(o => o[0] === d.dias);
-      return `${campo('cd-i', 'Início previsto', `<input id="cd-i" class="kf-entrada" type="date" value="${d.inicio ? dataISO(d.inicio) : ''}" min="${dataISO()}">`)}
-      <div class="kf-campo"><span class="kf-rotulo">Quantos dias de serviço</span>${segmento('Quantos dias de serviço', 'pz', [...PRAZO_OP, ['x', 'Outro']], outro ? 'x' : d.dias)}</div>
-      ${outro || d.diasOutro ? campo('cd-pzn', 'Número de dias', `<input id="cd-pzn" class="kf-entrada" type="text" inputmode="numeric" maxlength="3" value="${d.dias || ''}" placeholder="Ex.: 20">`) : ''}
-      <p class="kf-ajuda" role="status">${d.inicio && d.dias ? esc(prazoTxt(d)) : 'O orçamento só é enviado com o início e o prazo: a lei pede as datas de início e término (CDC, art. 40).'}</p>`; }
+    if (qual === 'prazo') return `${campo('cd-i', 'Início previsto', `<input id="cd-i" class="kf-entrada" type="date" value="${d.inicio ? dataISO(d.inicio) : ''}" min="${dataISO()}">`)}
+      <div class="kf-campo"><span class="kf-rotulo">Quantos dias de serviço</span>${segmento('Quantos dias de serviço', 'pz', [...PRAZO_OP.map(n => [n, n]), ['x', 'Outro']], outroDia ? 'x' : d.dias)}</div>
+      ${outroDia ? campo('cd-pzn', 'Número de dias', `<input id="cd-pzn" class="kf-entrada" type="text" inputmode="numeric" maxlength="3" value="${d.dias || ''}" placeholder="Ex.: 20">`) : ''}
+      <p class="kf-ajuda" role="status">${d.inicio && d.dias ? esc(prazoTxt(d)) : 'A lei pede as datas de início e término no orçamento (CDC, art. 40).'}</p>`;
     if (qual === 'garantia') return blocoGarantia(d.garAd, 'data-gar');
-    if (qual === 'feito') return campo('cd-f', 'Dia em que o serviço foi feito', `<input id="cd-f" class="kf-entrada" type="date" value="${dataISO(d.feito || Date.now())}" max="${dataISO()}">`);
+    if (qual === 'feito') return campo('cd-f', 'Dia em que o serviço foi feito', `<input id="cd-f" class="kf-entrada" type="date" value="${d.feito ? dataISO(d.feito) : ''}" max="${dataISO()}">`);
     if (qual === 'desc') return `${campo('cd-dn', 'Nome que aparece no documento', entrada('cd-dn', d.descNome, 'placeholder="Ex.: Desconto de família"'))}
       <div class="kf-campo"><span class="kf-rotulo">Quanto</span>${segmento('Quanto de desconto', 'dp', [[0, 'Sem'], [10, '10%'], [25, '25%'], [50, '50%'], [100, '100%']], d.descPct)}</div>
       ${campo('cd-dp', 'Outra porcentagem', `<input id="cd-dp" class="kf-entrada" type="text" inputmode="numeric" maxlength="3" value="${d.descPct || ''}" placeholder="De 1 a 100">`)}
       <dl class="resumo"><div><dt>Valor do serviço</dt><dd class="num">${BRL(c.sub)}</dd></div>${c.desc ? `<div><dt>${esc(descTxt(d))}</dt><dd class="num">− ${BRL(c.desc)}</dd></div>` : ''}<div class="forte"><dt>Total</dt><dd class="num">${BRL(c.total)}</dd></div></dl>
       <p class="kf-ajuda" role="status">${d.descPct === 100 ? 'Com 100%, o documento sai como cortesia e não pede pagamento.' : c.mat ? 'O desconto não incide sobre o material.' : 'O cliente vê o valor cheio e a linha do desconto.'}</p>`;
-    return campo('cd-o', 'Observações', `<textarea id="cd-o" class="kf-entrada" rows="5" placeholder="Ex.: Material por conta do cliente.">${esc(d.obs)}</textarea>`, 'Saem no fim do documento.');
+    return campo('cd-o', 'O que mais o cliente precisa saber', `<textarea id="cd-o" class="kf-entrada" rows="5" placeholder="Ex.: Material por conta do cliente.">${esc(d.obs)}</textarea>`, 'Sai no fim do documento.');
   };
   const T = { titulo: rel ? 'Serviço executado' : 'Serviço', pag: 'Pagamento', validade: 'Validade', prazo: 'Prazo do serviço', garantia: 'Garantia', feito: 'Dia do serviço', desc: 'Desconto', obs: 'Observações' };
   const comSalvar = ['titulo', 'desc', 'obs'].includes(qual);
@@ -421,8 +424,7 @@ function janelaCond(d, qual) {
     aoMontar: j => {
       // redesenha o corpo e devolve o foco ao mesmo controle: sem isso ele caía no body e o Esc deixava de fechar a janela
       const refaz = alvo => {
-        const a = alvo || document.activeElement; let sel = '';
-        if (a && j.contains(a)) { if (a.id) sel = '#' + CSS.escape(a.id); else { const at = [...a.attributes].find(x => x.name.startsWith('data-')); if (at) sel = `[${at.name}="${CSS.escape(at.value)}"]`; } }
+        const a = alvo || document.activeElement, sel = a && j.contains(a) ? marcaDe(a) : '';
         const cx = $('#cd-corpo', j); cx.innerHTML = corpo(); prepararCampos(cx);
         const f = sel && $(sel, cx); if (f) f.focus({ preventScroll: true }); else (j.closest('.kf-dlg') || j).focus?.({ preventScroll: true });
       };
@@ -432,7 +434,7 @@ function janelaCond(d, qual) {
         else if ((b = t.closest('[data-ep]'))) d.entradaPct = +b.dataset.ep;
         else if ((b = t.closest('[data-val]'))) d.validade = +b.dataset.val;
         else if ((b = t.closest('[data-gar]'))) d.garAd = +b.dataset.gar;
-        else if ((b = t.closest('[data-pz]'))) { if (b.dataset.pz === 'x') { d.diasOutro = true; d.dias = 0; } else { delete d.diasOutro; d.dias = +b.dataset.pz; } }
+        else if ((b = t.closest('[data-pz]'))) { outroDia = b.dataset.pz === 'x'; if (!outroDia) d.dias = +b.dataset.pz; }
         else if ((b = t.closest('[data-dp]'))) { d.descNome = $('#cd-dn', j).value.trim(); d.descPct = +b.dataset.dp; d.desc = 0; }
         else if (t.closest('[data-salvar]')) {
           if (qual === 'titulo') d.titulo = $('#cd-t', j).value.trim();
@@ -447,7 +449,8 @@ function janelaCond(d, qual) {
     } });
 }
 function janelaLinha(d, l, tipoNovo = '', com = '', depois = null) {
-  const nova = !l, tipo = l ? l.tipo : tipoNovo;
+  const nova = !l, tipo = l ? l.tipo : tipoNovo, esteDoc = TIPO[d.tipo].nome.toLowerCase();
+  let semPreco = false;   // o app já avisou que falta o preço: tocar de novo guarda com R$ 0,00
   const x = l || (tipo === 'diag' ? { nome: 'Diagnóstico do defeito', min: 60, pu: HORA() } : tipo === 'desl' ? { nome: 'Deslocamento', q: 1, pu: ajustes.deslIda, km: 0, vkm: ajustes.deslKm } : { nome: '', un: 'un', q: 1, pu: 0, cond: 0, motivo: '' });
   const porKm = tipo === 'desl' && (l ? l.km > 0 : ajustes.deslModo === 'km');
   let cond = x.cond || 0;
@@ -465,8 +468,8 @@ function janelaLinha(d, l, tipoNovo = '', com = '', depois = null) {
       ${tipo === 'mat' ? '' : `<div class="kf-campo"><span class="kf-rotulo">Condição do serviço</span><div id="ln-cd">${segCond()}</div><p class="kf-ajuda" id="ln-cs" role="status"></p></div>
       ${d.comodos.length && tipo !== 'mat' ? campo('ln-cm', 'Cômodo', selCom(d, 'ln-cm', l ? l.com : com)) : ''}
       ${campo('ln-m', 'Motivo para o cliente', entrada('ln-m', x.motivo || '', 'placeholder="Ex.: forro baixo"'))}`}`;
-  janela({ titulo: tipo === 'diag' ? 'Diagnóstico por tempo' : tipo === 'desl' ? 'Deslocamento' : nova ? 'Linha só neste documento' : 'Linha do documento',
-    sub: tipo === 'diag' ? 'Para o defeito que você ainda não conhece: dá para cobrar pelo tempo.' : tipo === 'desl' ? (nova && !(porKm ? ajustes.deslKm : ajustes.deslIda) ? 'Uma linha própria, por ida. O valor fica guardado em Ajustes, Cobrança.' : 'Uma linha própria do documento, por ida.') : nova ? 'Vale só neste documento. Para guardar nos seus Preços, há o Novo serviço.' : 'Vale só neste documento. O preço de sempre fica em Preços.',
+  janela({ titulo: tipo === 'diag' ? 'Diagnóstico por tempo' : tipo === 'desl' ? 'Deslocamento' : nova ? `Item só deste ${esteDoc}` : `Item do ${esteDoc}`,
+    sub: tipo === 'diag' ? 'Para o defeito que você ainda não conhece: dá para cobrar pelo tempo.' : tipo === 'desl' ? (nova && !(porKm ? ajustes.deslKm : ajustes.deslIda) ? 'Cobrado por ida. O valor fica guardado nos Ajustes.' : 'Cobrado por ida, à parte dos serviços.') : nova ? 'Não entra nos seus Preços. Para isso, há o Novo serviço.' : 'A mudança vale só aqui. O preço de sempre fica em Preços.',
     corpo, pe: `${nova ? '' : '<button type="button" class="kf-btn kf-perigo" data-tirar>Remover</button>'}<button type="button" class="kf-btn kf-pri" data-salvar>${nova ? 'Somar' : 'Salvar'}</button>`,
     aoMontar: j => {
       const cs = $('#ln-cs', j); if (cs) { cs.textContent = fraseCond(); $('#ln-p', j).addEventListener('input', () => { cs.textContent = fraseCond(); }); }
@@ -480,7 +483,8 @@ function janelaLinha(d, l, tipoNovo = '', com = '', depois = null) {
           else { v = { nome: x.nome, q, km: 0, pu: lerDinheiro($('#ln-p', j)) }; if (!v.pu) { KitFacil.apontar($('#ln-p', j)); return aviso('Escreva o valor por ida.'); } if (!ajustes.deslIda) { ajustes.deslIda = v.pu; salvarAjustes(); } }
         } else {
           const nome = $('#ln-n', j).value.trim(), base = lerDinheiro($('#ln-p', j));
-          if (!nome) { KitFacil.apontar($('#ln-n', j)); return aviso('Escreva a descrição da linha.'); }
+          if (!nome) { KitFacil.apontar($('#ln-n', j)); return aviso('Escreva a descrição do item.'); }
+          if (!base && !semPreco) { semPreco = true; KitFacil.apontar($('#ln-p', j)); return aviso(`Falta o preço. ${nova ? 'Somar' : 'Salvar'} de novo guarda com R$ 0,00.`); }
           v = { nome, q, un: $('#ln-u', j).value, pu: tipo === 'mat' ? base : Math.round(base * (100 + condPct(cond)) / 100) };
           if (tipo !== 'mat' && $('#ln-cm', j)) v.com = $('#ln-cm', j).value;
           if (tipo !== 'mat') Object.assign(v, { base, cond, motivo: $('#ln-m', j).value.trim() });
@@ -490,12 +494,12 @@ function janelaLinha(d, l, tipoNovo = '', com = '', depois = null) {
       };
       $('[data-tirar]', j)?.addEventListener('click', () => {
         const i = d.linhas.indexOf(l); d.linhas.splice(i, 1); mudouDoc(d); fecharJanela(); redesenhar();
-        aviso('Linha removida.', { label: 'Desfazer', run: () => { d.linhas.splice(i, 0, l); mudouDoc(d); redesenhar(); } });
+        aviso('Item removido.', { label: 'Desfazer', run: () => { d.linhas.splice(i, 0, l); mudouDoc(d); redesenhar(); } });
       });
     } });
 }
 
-/* ---------- Somar: a lista de preços em blocos; cada toque soma um. No levantamento, cômodo por cômodo, com materiais ---------- */
+/* ---------- Somar: a lista de preços; cada toque no + soma um. No levantamento, cômodo por cômodo, com materiais ---------- */
 // O cômodo novo ganha número quando repete: o "Quarto" que já existia vira "Quarto 1" e o novo, "Quarto 2".
 function novoComodo(d, base) {
   base = txt(base).slice(0, 36); if (!base) return '';
@@ -533,12 +537,14 @@ function janelaSomar(d, com0, aba0) {
   let com = d.comodos.includes(com0) ? com0 : d.comodos.length ? d.comodos[d.comodos.length - 1] : '';
   const noCom = l => !d.comodos.length || l.com === com;
   const qtd = p => soma(d.linhas.filter(l => l.pid === p.id && noCom(l)).map(l => l.q));
-  const linha = p => { const n = qtd(p); return `<div class="so-lin${n ? ' tem' : ''}"><span class="so-tx"><b>${esc(p.nome)}</b><small>${BRL(precoDe(p))} por ${unNome(p.un)}${p.fixo ? '' : ' · ' + tempoTxt(p.min)}</small></span>
+  const linha = p => { const n = qtd(p); return `<div class="so-lin${n ? ' tem' : ''}"><span class="so-tx"><b>${esc(p.nome)}</b><small>${BRL(precoDe(p))} ${p.un === 'un' ? 'cada' : 'por ' + unNome(p.un)}${p.fixo ? '' : ' · ' + tempoTxt(p.min)}</small></span>
       ${n ? `<button type="button" class="so-bt" data-tira="${esc(p.id)}" aria-label="Tirar um: ${esc(p.nome)}">${IC.menos}</button><b class="so-n num" aria-label="${n} no documento">${n}</b>` : ''}
       <button type="button" class="so-bt mais" data-soma="${esc(p.id)}" aria-label="Somar um: ${esc(p.nome)}">${IC.soma}</button></div>`; };
   const lista = L => `<div class="so-lista">${L.map(linha).join('')}</div>`;
-  // os mais usados sobem para o alto de cada categoria
-  const ordem = L => [...L].sort((a, b) => (ajustes.usos[b.id] || 0) - (ajustes.usos[a.id] || 0) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  // os mais usados sobem para o alto de cada categoria. A ordem é a de quando a janela abriu: contando cada toque, o serviço
+  // tocado trocava de lugar debaixo do dedo, e o toque seguinte somava outro (5.18.0)
+  const usos0 = { ...ajustes.usos }, usou = id => usos0[id] || 0, esteDoc = TIPO[d.tipo].nome.toLowerCase();
+  const ordem = L => [...L].sort((a, b) => usou(b.id) - usou(a.id) || a.nome.localeCompare(b.nome, 'pt-BR'));
   const servicos = () => precos.filter(p => p.cat !== CAT_MATERIAL);
   const agrupado = L => catsOrdem().filter(c => c.id !== CAT_MATERIAL).map(c => { const M = ordem(L.filter(p => p.cat === c.id)); return M.length ? `<h3 class="sec so-gr"><span class="bl-ic p" aria-hidden="true">${picDe(c.icone)}</span>${esc(c.nome)}</h3>${lista(M)}` : ''; }).join('');
   const diag = () => d.linhas.find(l => l.tipo === 'diag'), desl = () => d.linhas.find(l => l.tipo === 'desl'), dia = () => d.linhas.find(l => l.pid === 'diaria' && noComG(l));
@@ -547,20 +553,21 @@ function janelaSomar(d, com0, aba0) {
   // para o cômodo vazio: repetir o último cômodo que já tem alguma coisa
   const fonte = () => com && vazio(com) ? [...d.comodos].reverse().find(c => c !== com && !vazio(c)) : '';
   // o que não se cobra por serviço fica junto: o diagnóstico, pelo tempo; o deslocamento, por ida; a diária, por dia
-  const maisMenos = (dado, n, rot, valor, sub) => `<div class="cx"><div class="so-lin so-ic${n ? ' tem' : ''}"><span class="lin-ic">${dado === 'ida' ? IC.visita : IC.dia}</span><span class="so-tx"><b>${rot}</b><small>${sub}</small></span>
+  const maisMenos = (dado, n, rot, valor, sub) => `<div class="cx"><div class="so-lin so-ic${n ? ' tem' : ''}"><span class="lin-ic">${dado === 'ida' ? PIC.visita : IC.dia}</span><span class="so-tx"><b>${rot}</b><small>${sub}</small></span>
         ${n ? `<button type="button" class="so-bt" data-${dado}="-1" aria-label="Tirar uma: ${rot}">${IC.menos}</button><b class="so-n num" aria-label="${n}">${n}</b>` : ''}
         <button type="button" class="so-bt mais" data-${dado}="1" aria-label="Somar uma: ${rot}">${IC.soma}</button></div></div>`;
   const porTempo = () => { const g = diag(), i = desl(), y = dia(); return `<h3 class="sec">Por tempo, por ida e por dia</h3>
-      <div class="cx tp"><div class="tp-l"><span class="lin-ic">${IC.relogio}</span><span class="lin-tx"><b>Diagnóstico do defeito</b><small>${g ? `${tempoTxt(g.min)} × ${BRL(g.pu)} a hora` : 'Pelo tempo que levou'}</small></span>${g ? `<b class="num">${BRL(totalLinha(g))}</b>` : `<button type="button" class="so-bt mais" data-diag-mais aria-label="Somar o diagnóstico, ${tempoTxt(ultimoDiag())}">${IC.soma}</button>`}</div>
+      <div class="cx"><div class="so-lin so-ic${g ? ' tem' : ''}"><span class="lin-ic">${IC.relogio}</span><span class="so-tx"><b>Diagnóstico do defeito</b><small>${g ? `${tempoTxt(g.min)} × ${BRL(g.pu)} a hora` : 'Pelo tempo que levou'}</small></span>${g ? `<b class="num">${BRL(totalLinha(g))}</b>` : `<button type="button" class="so-bt mais" data-diag-mais aria-label="Somar o diagnóstico, ${tempoTxt(ultimoDiag())}">${IC.soma}</button>`}</div>
         ${g ? `<div class="tp-roda">${rodaTempo('so-dg', g.min, 'Tempo do diagnóstico')}<button type="button" class="so-bt" data-diag-tira aria-label="Tirar o diagnóstico">${IC.menos}</button></div>` : ''}</div>
       ${maisMenos('ida', i ? i.q : 0, 'Deslocamento', 0, i ? `${i.q} ${unTxt(i.q, 'ida')} · ${BRL(totalLinha(i))}` : ajustes.deslModo === 'km' ? (ajustes.deslKm ? `${BRL(ajustes.deslKm)} por km` : 'Por km, valor a definir') : ajustes.deslIda ? `${BRL(ajustes.deslIda)} por ida` : 'Por ida, valor a definir')}
       ${maisMenos('dia', y ? y.q : 0, 'Diária', 0, y ? `${plural(y.q, 'diária', 'diárias')} · ${BRL(totalLinha(y))}` : ajustes.diaria ? `${BRL(ajustes.diaria)} por dia` : 'Por dia, valor a definir')}`; };
-  const conta2 = () => { if (aba === 'mat') { const n = soma(d.mats.map(m => m.q)); return n ? `${plural(n, 'peça contada', 'peças contadas')}. A lista fica no documento.` : 'O material se conta como o serviço: um toque no + por peça.'; }
-    const c = conta(d), n = soma(d.linhas.map(l => l.q)); return d.linhas.length ? `${plural(n, 'item', 'itens')} no documento · <b class="num">${BRL(c.sub)}</b>` : servicos().length ? 'Cada toque no + soma um.' : 'O seu primeiro serviço nasce em Novo serviço.'; };
+  // o pé da janela: quanto já há no documento, sempre à vista, e a volta para ele
+  const conta2 = () => { if (aba === 'mat') { const n = soma(d.mats.map(m => m.q)); return n ? `<small>Na lista de materiais</small><b class="num">${plural(n, 'peça', 'peças')}</b>` : '<small>Cada toque no + conta uma peça.</small>'; }
+    const n = soma(d.linhas.map(l => l.q)); return d.linhas.length ? `<small>${plural(n, 'item', 'itens')} no ${esteDoc}</small><b class="num">${BRL(conta(d).sub)}</b>` : `<small>${servicos().length ? 'Cada toque no + soma um.' : 'O primeiro nasce em Novo serviço.'}</small>`; };
   const topo = () => `${d.comodos.length ? `<div class="chips" role="group" aria-label="Cômodo">${d.comodos.map(c => `<button type="button" class="chip" data-com="${esc(c)}" aria-pressed="${c === com}">${esc(c)}</button>`).join('')}<button type="button" class="chip" data-com-novo>+ Cômodo</button></div>` : ''}
     ${segmento('Somar', 'aba', [['serv', 'Serviços'], ['mat', 'Materiais']], aba)}
     ${fonte() ? `<button type="button" class="kf-btn kf-sec" data-repetir>Repetir ${artigo(fonte())} ${esc(fonte())}</button>` : ''}`;
-  const matLin = m => `<div class="so-lin tem"><button type="button" class="so-tx mt-nome" data-mt="${esc(m.id)}"><b>${esc(m.nome)}</b><small>${esc([m.comp, m.quem !== d.quem ? (m.quem === 'cli' ? 'o cliente compra' : 'eu levo') : ''].filter(Boolean).join(' · ') || 'Complemento (ex.: 20 A, curva C)')}</small></button>
+  const matLin = m => `<div class="so-lin tem"><button type="button" class="so-tx mt-nome" data-mt="${esc(m.id)}"><b>${esc(m.nome)}</b><small>${esc([m.comp, m.quem !== d.quem ? (m.quem === 'cli' ? 'o cliente compra' : 'eu levo') : ''].filter(Boolean).join(' · ') || 'Complemento, como 20 A')}</small></button>
       <button type="button" class="so-bt" data-mtm="${esc(m.id)}" aria-label="Tirar um: ${esc(m.nome)}">${IC.menos}</button><b class="so-n num" aria-label="${m.q} contados">${m.q}</b>
       <button type="button" class="so-bt mais" data-mtp="${esc(m.id)}" aria-label="Somar um: ${esc(m.nome)}">${IC.soma}</button></div>`;
   // materiais: os que você já tem com preço e os do banco, sem preço (o preço é pedido quando o material vai para o orçamento)
@@ -568,12 +575,12 @@ function janelaSomar(d, com0, aba0) {
     return [...meus.map(p => ({ k: 'p:' + p.id, nome: p.nome, un: p.un, p })), ...objetosDe(CAT_MATERIAL).filter(o => !tem.has(dobra(o.nome))).map(o => ({ k: 'b:' + o.nome, nome: o.nome, un: o.un }))]; };
   const corpoMat = () => {
     const q = dobra(busca), aqui = d.mats.filter(m => !d.comodos.length || m.com === com);
-    const T = materiaisTodos().filter(m => !q || dobra(m.nome).includes(q)).sort((a, b) => (ajustes.usos[b.p ? b.p.id : ''] || 0) - (ajustes.usos[a.p ? a.p.id : ''] || 0));
+    const T = materiaisTodos().filter(m => !q || dobra(m.nome).includes(q)).sort((a, b) => usou(b.p ? b.p.id : '') - usou(a.p ? a.p.id : ''));
     return `<div class="kf-campo"><span class="kf-rotulo">Quem compra o que você contar agora</span>${segmento('Quem compra', 'qc', [['eu', 'Eu levo'], ['cli', 'O cliente compra']], quemC)}
-        <p class="kf-ajuda">Neste orçamento: ${d.quem === 'cli' ? 'o cliente compra' : 'eu levo'}.${quemC !== d.quem ? ' Aqui é a exceção.' : ''}</p></div>
+        ${quemC !== d.quem ? `<p class="kf-ajuda">É a exceção: neste orçamento, ${d.quem === 'cli' ? 'o cliente compra' : 'você leva'} o material.</p>` : ''}</div>
       ${aqui.length ? `<h3 class="sec">${d.comodos.length ? 'Neste cômodo' : 'Contados'}</h3><div class="so-lista">${aqui.map(matLin).join('')}</div>` : ''}
       <h3 class="sec">${q ? 'Materiais encontrados' : 'Todos os materiais'}</h3>
-      ${T.length ? `<div class="so-lista">${T.map(m => `<div class="so-lin"><span class="so-tx"><b>${esc(m.nome)}</b><small>${m.p ? `${BRL(m.p.preco)} por ${unNome(m.un)}` : `${maiuscula(unNome(m.un))} · sem preço ainda`}</small></span><button type="button" class="so-bt mais" data-mts="${esc(m.k)}" aria-label="Contar um: ${esc(m.nome)}">${IC.soma}</button></div>`).join('')}</div>` : `<p class="kf-ajuda">Nenhum material com esse nome.</p>`}
+      ${T.length ? `<div class="so-lista">${T.map(m => `<div class="so-lin"><span class="so-tx"><b>${esc(m.nome)}</b><small>${m.p ? `${BRL(m.p.preco)} ${m.un === 'un' ? 'cada' : 'por ' + unNome(m.un)}` : `${maiuscula(unNome(m.un))} · sem preço ainda`}</small></span><button type="button" class="so-bt mais" data-mts="${esc(m.k)}" aria-label="Contar um: ${esc(m.nome)}">${IC.soma}</button></div>`).join('')}</div>` : `<p class="kf-ajuda">Nenhum material com esse nome.</p>`}
       ${q ? `<button type="button" class="kf-btn kf-sec" data-mnovo>Contar "${esc(busca.trim())}"</button>` : ''}`;
   };
   // sugestões do banco para o que foi buscado: objeto e ação que ainda não estão nos seus Preços
@@ -593,30 +600,44 @@ function janelaSomar(d, com0, aba0) {
       return `${topo()}${L.length ? `<h3 class="sec">Nos seus preços</h3>${lista(L)}` : ''}
         ${G.length ? `<h3 class="sec">Criar a partir do banco</h3><div class="so-lista">${G.map(g => `<button type="button" class="so-lin so-sug" data-sug="${esc(`${g.cat}|${g.acao}|${g.obj}`)}"><span class="so-tx"><b>${esc(g.nome)}</b><small>Novo · você dá o preço</small></span>${IC.seta}</button>`).join('')}</div>` : ''}
         ${!L.length && !G.length ? '<p class="kf-ajuda">Nada com esse nome nos seus preços nem no banco.</p>' : ''}
-        ${novoBt(`Novo serviço: "${busca.trim().slice(0, 40)}"`)}${KitFacil.ui.adicionar({ rotulo: 'Linha só neste documento', attrs: 'data-avulsa' })}`;
+        ${novoBt(`Novo serviço: "${busca.trim().slice(0, 40)}"`)}${KitFacil.ui.adicionar({ rotulo: `Item só deste ${esteDoc}`, attrs: 'data-avulsa' })}`;
     }
     const A = ACOES.filter(a => S.some(p => p.acao === a[0])), L = acf ? S.filter(p => p.acao === acf) : S;
     const N = d.comodos.length ? [...new Set(d.linhas.filter(l => !l.tipo && l.pid && l.pid !== 'diaria').map(l => l.pid))].map(id => precos.find(p => p.id === id)).filter(Boolean) : [];
-    return `${topo()}${N.length ? `<h3 class="sec">Neste documento</h3>${lista(N)}` : ''}
+    return `${topo()}${N.length ? `<h3 class="sec">Neste ${esteDoc}</h3>${lista(N)}` : ''}
       <h3 class="sec">Seus serviços${S.length ? ` <span class="sec-n">· ${S.length}</span>` : ''}</h3>
       ${A.length > 1 ? `<div class="chips" role="group" aria-label="Filtrar pela ação"><button type="button" class="chip" data-acf="" aria-pressed="${!acf}">Todas</button>${A.map(a => `<button type="button" class="chip" data-acf="${a[0]}" aria-pressed="${acf === a[0]}">${a[1]}</button>`).join('')}</div>` : ''}
-      ${S.length ? agrupado(L) : '<p class="kf-ajuda">Você ainda não tem serviços salvos. O primeiro nasce em Novo serviço, com o objeto, a ação e o preço, e fica nos seus Preços para os próximos orçamentos.</p>'}
+      ${S.length ? agrupado(L) : '<p class="kf-ajuda">Você ainda não tem serviços salvos. O que nasce em Novo serviço fica nos seus Preços, pronto para os próximos.</p>'}
       ${novoBt('Novo serviço')}
       ${porTempo()}
-      ${KitFacil.ui.adicionar({ rotulo: 'Linha só neste documento', attrs: 'data-avulsa' })}`;
+      ${KitFacil.ui.adicionar({ rotulo: `Item só deste ${esteDoc}`, attrs: 'data-avulsa' })}`;
   };
   const sai = () => { salvarAjustes(); redesenhar(); };   // quem chama abre a janela seguinte no lugar desta (troca do Kit)
   // serviço novo, criado aqui: fica nos seus Preços e já entra no documento; a janela de somar volta
   const criar = o => { const c0 = com; sai(); janelaItem(null, { ...o, doc: d, aoSalvar: p => { somarItem(d, p, d.comodos.length ? c0 : ''); janelaSomar(d, c0, 'serv'); aviso(`${p.nome}: salvo nos seus Preços e somado.`); }, aoFechar: () => janelaSomar(d, c0, 'serv') }); };
   janela({ titulo: com ? com : 'Somar serviço', contexto: com ? 'Levantamento · ' + nomeDoc(d) : '', alta: true, aoFechar: () => { salvarAjustes(); redesenhar(); },
-    corpo: `<div class="busca"><span class="busca-ic">${IC.busca}</span><input id="so-q" class="kf-entrada" type="search" placeholder="Buscar serviço ou material" aria-label="Buscar nos seus preços e no banco"></div>
-      <p class="so-conta" id="so-conta" role="status">${conta2()}</p><div id="so-corpo" class="pilha">${corpo()}</div>`,
+    corpo: `<div class="busca so-busca"><span class="busca-ic">${IC.busca}</span><input id="so-q" class="kf-entrada" type="search" placeholder="Buscar serviço ou material" aria-label="Buscar nos seus preços e no banco"></div>
+      <div id="so-corpo" class="pilha">${corpo()}</div>`,
+    pe: `<p class="so-conta" id="so-conta" role="status">${conta2()}</p><button type="button" class="kf-btn kf-pri" data-pronto>Ver o ${esteDoc}</button>`,
     aoMontar: j => {
-      const refaz = foco => { $('#so-corpo', j).innerHTML = corpo(); $('#so-conta', j).innerHTML = conta2(); const tt = $('.kf-dlg-titulo, h2', j); if (tt && com) tt.textContent = com; if (foco) $(foco, j)?.focus({ preventScroll: true }); };
-      $('#so-q', j).addEventListener('input', e => { busca = e.target.value; refaz(); });
-      j.addEventListener('change', e => { if (e.target.id !== 'so-dg') return; const g = diag(); if (g) { g.min = +e.target.value; mudouDoc(d); refaz('#so-dg'); } });
+      /* A lista não anda debaixo do dedo (5.18.0): o que entra ou sai acima do botão tocado é descontado na rolagem. O mesmo
+         serviço pode aparecer duas vezes (Neste documento e Seus serviços): contar do fim para o começo acha o que foi tocado. */
+      let toque = null;
+      const rol = $('.kf-dlg-corpo', j);
+      const refaz = foco => {
+        const linha = toque && (toque.closest('.so-lin,.tp') || toque), A = foco ? $$(foco, j) : [], k = linha ? A.findIndex(x => linha.contains(x)) : -1, y = k < 0 ? 0 : A[k].getBoundingClientRect().top;
+        trocarMiolo($('#so-corpo', j), corpo()); $('#so-conta', j).innerHTML = conta2(); const tt = $('h2', j); if (tt && com) tt.textContent = com;
+        if (!foco) return;
+        const N = $$(foco, j), mesmo = k < 0 ? null : N[N.length - A.length + k];
+        (mesmo || N[0])?.focus({ preventScroll: true });
+        if (mesmo) rol.scrollTop += mesmo.getBoundingClientRect().top - y;
+      };
+      const escolhido = $('[data-com][aria-pressed="true"]', j); if (escolhido) requestAnimationFrame(() => { const f = escolhido.parentElement; f.scrollLeft = Math.max(0, escolhido.offsetLeft - f.offsetLeft - (f.clientWidth - escolhido.offsetWidth) / 2); });
+      $('#so-q', j).addEventListener('input', e => { busca = e.target.value; toque = null; refaz(); rol.scrollTop = 0; });
+      j.addEventListener('change', e => { if (e.target.id !== 'so-dg') return; const g = diag(); if (g) { g.min = +e.target.value; mudouDoc(d); toque = null; refaz('#so-dg'); } });
       j.addEventListener('click', e => {
-        const t = e.target; let b;
+        const t = e.target; let b; toque = t.closest('button');
+        if (t.closest('[data-pronto]')) return fecharJanela();
         if ((b = t.closest('[data-aba]'))) { aba = b.dataset.aba; return refaz(`[data-aba="${aba}"]`); }
         if ((b = t.closest('[data-com]'))) { com = b.dataset.com; return refaz(`[data-com="${CSS.escape(com)}"]`); }
         if (t.closest('[data-com-novo]')) { const a = aba; sai(); return janelaComodo(d, nome => janelaSomar(d, nome, a)); }
@@ -680,15 +701,15 @@ function somarItem(d, p, cm) {
   if (l) l.q = Math.min(9999, l.q + 1); else d.linhas.push(acertaLinha({ pid: p.id, tipo: p.cat === CAT_MATERIAL ? 'mat' : '', nome: p.nome, un: p.un, q: 1, pu: v, com: cm }));
   usar(p.id); mudouDoc(d);
 }
-// o valor da diária: nenhum vem de fábrica; o que você digitar fica em Ajustes, Cobrança
+// o valor da diária: nenhum vem de fábrica; o que você digitar fica em Ajustes, Hora e cobrança
 function janelaDiaria(depois) {
-  janela({ titulo: 'Quanto é a sua diária?', sub: 'Para obra longa, um valor fechado por dia. Fica guardado em Ajustes, Cobrança.',
+  janela({ titulo: 'Quanto é a sua diária?', sub: 'Para obra longa, um valor fechado por dia. Fica guardado nos Ajustes.',
     corpo: campo('dr-v', 'Valor da diária', campoDinheiro('dr-v', ajustes.diaria)), pe: '<button type="button" class="kf-btn kf-pri" data-salvar>Salvar</button>',
     aoMontar: j => { $('[data-salvar]', j).onclick = () => { const v = lerDinheiro($('#dr-v', j)); if (!v) { KitFacil.apontar($('#dr-v', j)); return aviso('Escreva o valor da diária.'); } ajustes.diaria = v; salvarAjustes(); seguir(depois); }; } });
 }
 // Os seus dados que saem na proposta. Pedidos na abertura (com Pular) e, para quem pulou, antes do primeiro serviço.
 const CAMPOS_ELE = [['nome', 'Seu nome', 'Ex.: Carlos Pereira', 'autocapitalize="words" autocomplete="name"'], ['fone', 'WhatsApp', '(11) 90000-0000', 'inputmode="tel" autocomplete="tel"'],
-  ['empresa', 'Nome da empresa', 'Ex.: Pereira Elétrica', 'autocapitalize="words"'], ['cidade', 'Cidade', 'Ex.: São Paulo', 'autocapitalize="words"'], ['doc', 'CPF ou CNPJ', 'Sai no recibo', 'inputmode="numeric"'],
+  ['empresa', 'Nome da empresa', 'Ex.: Pereira Elétrica', 'autocapitalize="words"'], ['cidade', 'Cidade', 'Ex.: São Paulo', 'autocapitalize="words"'], ['doc', 'CPF ou CNPJ', 'Sai no recibo', 'autocapitalize="characters" autocomplete="off"'],
   ['registro', 'Registro profissional', 'Ex.: CREA ou CFT', ''], ['email', 'E-mail', 'Ex.: voce@email.com', 'autocapitalize="off" inputmode="email" autocomplete="email"']];
 const camposEletricista = (o, pre = 'el') => CAMPOS_ELE.map(([k, rot, dica, attrs], i) => `${i === 2 ? '<p class="kf-ajuda el-mais">Também saem na proposta e no recibo:</p>' : ''}${campo(`${pre}-${k}`, rot, `<input id="${pre}-${k}" class="kf-entrada" data-el="${k}" type="text" value="${esc(k === 'fone' ? fone(o[k]) : k === 'doc' ? cpfCnpj(o[k]) : o[k] || '')}" placeholder="${esc(dica)}" maxlength="80" ${attrs}>`)}`).join('');
 // lê os campos; devolve o que falta do obrigatório (nome e WhatsApp)
@@ -710,8 +731,8 @@ const selCom = (d, id, atual) => `<select id="${id}" class="kf-entrada">${[...d.
 // O cômodo: renomear (vale para todas as linhas e materiais dele) ou apagar com o que tem dentro, com Desfazer.
 function janelaCmd(d, nome) {
   const nL = d.linhas.filter(l => l.com === nome).length, nM = soma(d.mats.filter(m => m.com === nome).map(m => m.q));
-  janela({ titulo: nome, contexto: 'Cômodo · ' + nomeDoc(d), sub: `${plural(nL, 'linha', 'linhas')} e ${plural(nM, 'peça contada', 'peças contadas')}.`,
-    corpo: campo('cmd-n', 'Nome do cômodo', entrada('cmd-n', nome, 'maxlength="36"'), 'O nome novo vale para tudo o que está nele, no documento, no PDF e na mensagem.'),
+  janela({ titulo: nome, contexto: 'Cômodo · ' + nomeDoc(d), sub: `${plural(nL, 'item', 'itens')} e ${plural(nM, 'peça contada', 'peças contadas')}.`,
+    corpo: campo('cmd-n', 'Nome do cômodo', entrada('cmd-n', nome, 'maxlength="36"'), 'Vale no documento, no PDF e na mensagem.'),
     pe: '<button type="button" class="kf-btn kf-perigo" data-apagar>Apagar cômodo</button><button type="button" class="kf-btn kf-pri" data-salvar>Salvar</button>',
     aoMontar: j => {
       $('[data-salvar]', j).onclick = () => {
@@ -721,7 +742,7 @@ function janelaCmd(d, nome) {
         if (novo !== nome) { d.comodos[d.comodos.indexOf(nome)] = novo; d.linhas.forEach(l => { if (l.com === nome) l.com = novo; }); d.mats.forEach(m => { if (m.com === nome) m.com = novo; }); mudouDoc(d); }
         fecharJanela(); redesenhar();
       };
-      $('[data-apagar]', j).onclick = () => confirmar(`Apagar ${nome}?`, `${nL || nM ? `Saem junto ${plural(nL, 'linha', 'linhas')} e ${plural(nM, 'peça contada', 'peças contadas')}.` : 'O cômodo está vazio.'}`, 'Apagar cômodo', () => {
+      $('[data-apagar]', j).onclick = () => confirmar(`Apagar ${nome}?`, `${nL || nM ? `Saem junto ${plural(nL, 'item', 'itens')} e ${plural(nM, 'peça contada', 'peças contadas')}.` : 'O cômodo está vazio.'}`, 'Apagar cômodo', () => {
         const antes = { comodos: clone(d.comodos), linhas: clone(d.linhas), mats: clone(d.mats) };
         d.comodos = d.comodos.filter(c => c !== nome); d.linhas = d.linhas.filter(l => l.com !== nome); d.mats = d.mats.filter(m => m.com !== nome);
         mudouDoc(d); redesenhar();
@@ -745,10 +766,10 @@ function janelaMat(d, m, depois) {
 }
 // material que não estava na lista: com o preço, fica nos seus Preços para as próximas visitas; sem preço, só é contado aqui
 function janelaMatNovo(nome, depois) {
-  janela({ titulo: 'Material novo', sub: 'Não estava na lista. Com o preço, ele fica nos seus Preços.',
+  janela({ titulo: 'Material novo', sub: 'Com o preço, ele fica guardado nos seus Preços.',
     corpo: `${campo('mn-n', 'Nome', entrada('mn-n', nome, 'maxlength="80"'))}
       ${campo('mn-u', 'Contado por', `<select id="mn-u" class="kf-entrada">${UNIDADES.filter(u => !['h', 'ida', 'dia'].includes(u[0])).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>`)}
-      ${campo('mn-p', 'Preço de cada, se já souber', campoDinheiro('mn-p', 0), 'Sem o preço, o app pede quando o material for para o orçamento.')}`,
+      ${campo('mn-p', 'Preço de cada', campoDinheiro('mn-p', 0))}`,
     pe: '<button type="button" class="kf-btn kf-pri" data-salvar>Contar 1</button>',
     aoMontar: j => { $('[data-salvar]', j).onclick = () => {
       const n = $('#mn-n', j).value.trim().slice(0, 80); if (!n) { KitFacil.apontar($('#mn-n', j)); return aviso('Escreva o nome do material.'); }
@@ -759,7 +780,7 @@ function janelaMatNovo(nome, depois) {
     }; } });
 }
 function janelaPrecoMats(d, faltam, depois) {
-  janela({ titulo: 'Quanto custa cada um?', sub: 'O banco do app não traz preço de material. O que você digitar fica nos seus Preços.', contexto: nomeDoc(d),
+  janela({ titulo: 'Quanto custa cada um?', sub: 'O que você digitar fica guardado nos seus Preços.', contexto: nomeDoc(d),
     corpo: faltam.map((m, i) => campo('pm-' + i, esc(`${m.nome} · ${m.q} ${unTxt(m.q, m.un)}`), campoDinheiro('pm-' + i, 0), `Preço por ${unNome(m.un)}.`)).join(''),
     pe: '<button type="button" class="kf-btn kf-pri" data-salvar>Salvar e pôr no orçamento</button>',
     aoMontar: j => { $('[data-salvar]', j).onclick = () => {
@@ -844,7 +865,7 @@ function janelaReceber(d) {
     corpo: `${ajustes.pix ? `<div class="pix-cx" id="rc-pix"><div class="kf-qr kf-qr-g" id="rc-qr" role="img" aria-label="QR code do Pix"><span class="kf-carregando">Preparando o QR code…</span></div>
         <button type="button" class="kf-btn kf-sec" data-copia>${IC.copia}Copiar Pix copia e cola</button></div>`
       : KitFacil.ui.faixa({ tipo: 'dica', html: 'Com a sua chave Pix cadastrada, aqui aparece o QR code do valor.', acao: '<button type="button" class="kf-btn kf-sec" data-aj-pix>Cadastrar chave Pix</button>' })}
-      ${campo('rc-v', 'Valor recebido', campoDinheiro('rc-v', cob.v), cob.que === 'a entrada' ? `A entrada é de ${BRL(c.entrada)}.` : '')}
+      ${campo('rc-v', 'Valor recebido', campoDinheiro('rc-v', cob.v), cob.que !== 'a entrada' ? '' : c.pago ? `Completa a entrada, de ${BRL(c.entrada)}.` : `A entrada é de ${BRL(c.entrada)}.`)}
       <div class="kf-campo"><span class="kf-rotulo">Como recebeu</span><div id="rc-meio">${segmento('Como recebeu', 'meio', [['Pix', 'Pix'], ['Dinheiro', 'Dinheiro'], ['Cartão', 'Cartão']], meio)}</div></div>`,
     pe: '<button type="button" class="kf-btn kf-pri" data-recebi>Recebi</button>',
     aoMontar: j => {
@@ -891,16 +912,16 @@ function janelaMenu(d) {
   const op = (dado, icone, titulo, texto, perigo) => `<button type="button" class="opcao${perigo ? ' perigo' : ''}" ${dado}><span class="op-ic">${icone}</span><span class="op-tx"><b>${titulo}</b><small>${texto}</small></span>${IC.seta}</button>`;
   janela({ titulo: 'Mais opções', sub: nomeDoc(d),
     corpo: `<div class="opcoes">
-      ${op('data-m="pdf"', IC.ver, 'Ver o PDF', 'Como o cliente recebe, sem marcar como enviado.')}
+      ${op('data-m="pdf"', IC.ver, 'Ver o PDF', 'Como o cliente recebe.')}
       ${op('data-m="copia"', IC.copia, 'Duplicar', 'Um documento novo com os mesmos serviços.')}
-      ${d.exemplo ? '' : op('data-m="quadro"', PIC.quadro, quadros.some(q => q.doc === d.id) ? 'Abrir o quadro' : 'Identificar o quadro', 'Etiquetas, advertência e tabela dos circuitos, com este cliente e endereço.')}
+      ${d.exemplo ? '' : op('data-m="quadro"', PIC.quadro, quadros.some(q => q.doc === d.id) ? 'Abrir o quadro' : 'Identificar o quadro', 'Etiquetas e tabela dos circuitos.')}
       ${i > 0 ? op('data-m="volta"', IC.desfazer, 'Voltar uma etapa', `De ${NOME_ETAPA[d.etapa]} para ${NOME_ETAPA[E[i - 1]]}.`) : ''}
       ${d.tipo === 'orc' && d.etapa === 'enviado' ? op('data-m="recusa"', IC.recusa, 'O cliente recusou', 'O orçamento sai da lista de espera.') : ''}
       </div><button type="button" class="kf-btn kf-perigo kf-cheio" data-m="excluir">${IC.lixo}Excluir documento</button>`,
     aoMontar: j => j.addEventListener('click', async e => {
       const b = e.target.closest('[data-m]'); if (!b) return;
       const m = b.dataset.m;
-      if (m === 'pdf') { if (await gerarPDF(null, () => montarPDF(d), nomeArquivo(TIPO[d.tipo].arquivo, d))) fecharJanela(); return; }
+      if (m === 'pdf') { if (await gerarPDF(b, () => montarPDF(d), nomeArquivo(TIPO[d.tipo].arquivo, d))) fecharJanela(); return; }
       seguir(() => {   // a opção seguinte entra no lugar desta janela (troca do Kit) ou troca de tela
         if (m === 'quadro') { const q = quadros.find(x => x.doc === d.id); return q ? ir('/q/' + q.id) : janelaNovoQuadro({ cliente: d.cliente, doc: d.id }); }
         if (m === 'copia') {
@@ -936,13 +957,13 @@ TELAS.precos = {
     const C = catsNaTabela(); if (filtroPreco !== 'todas' && !C.some(c => c.id === filtroPreco)) filtroPreco = 'todas';
     return `${barraTopo()}
     <main class="tela prc-tela" id="conteudo">
-      ${KitFacil.ui.cabecalho({ titulo: 'Preços', sub: 'Os seus serviços e materiais, com o seu preço.' })}
+      ${KitFacil.ui.cabecalho({ titulo: 'Preços', sub: 'Os seus serviços e materiais.' })}
       ${painelHora()}
       ${precos.length ? `<div class="busca"><span class="busca-ic">${IC.busca}</span><input id="pr-q" class="kf-entrada" type="search" value="${esc(buscaPreco)}" placeholder="Buscar serviço ou material" aria-label="Buscar na tabela de preços"></div>
       <div class="chips" role="group" aria-label="Filtrar por categoria">${[['todas', 'Todas'], ...C.map(c => [c.id, c.nome])].map(([id, n]) => `<button type="button" class="chip" data-fcat="${esc(id)}" aria-pressed="${filtroPreco === id}">${esc(n)}</button>`).join('')}</div>
       <p class="kf-so-leitor" role="status" id="pr-st"></p>` : KitFacil.ui.vazio({ titulo: 'Sua tabela começa vazia', icone: IC.raio, texto: 'O app não traz preço de fábrica. Cada serviço que você cria, aqui ou no orçamento, fica guardado com o seu preço.' })}
       <div id="pr-lista">${C.map(secaoPreco).join('')}</div>
-      <p class="kf-ajuda prc-nada" id="pr-nada" hidden>Nenhum item com esse nome aqui. Em Todas, a busca olha a tabela inteira.</p>
+      <p class="kf-ajuda prc-nada" id="pr-nada" hidden></p>
       ${KitFacil.ui.adicionar({ rotulo: 'Novo serviço ou material', attrs: 'data-novo-preco' })}
       ${KitFacil.ui.adicionar({ rotulo: 'Nova categoria', attrs: 'data-nova-cat' })}
     </main>`;
@@ -959,6 +980,7 @@ TELAS.precos = {
       });
       $$('[data-fcat]', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fcat === filtroPreco)));
       $('#pr-nada', el).hidden = !(q && !n);
+      $('#pr-nada', el).textContent = filtroPreco === 'todas' ? 'Nenhum item com esse nome.' : 'Nenhum item com esse nome nesta categoria. A busca em Todas olha a tabela inteira.';
       $('#pr-st', el).textContent = q || filtroPreco !== 'todas' ? plural(n, 'item na tabela', 'itens na tabela') : '';
     };
     filtrar();
@@ -1003,10 +1025,10 @@ function janelaItem(p, o = {}) {
   const objsVistos = () => { const L = objs(); if (todos || L.length <= OBJ_VISTOS) return L; const V = L.slice(0, OBJ_VISTOS); const e = L.find(b => b.nome === x.obj); return e && !V.includes(e) ? [...V, e] : V; };
   const stTempo = () => `${tempoTxt(x.min)} × ${BRL(HORA())} a hora = <b class="num">${BRL(precoDe({ ...x, fixo: false }))}</b>. Mudou a hora, o preço acompanha.`;
   const corpo = () => `${resumo ? `<div class="it-resumo lin"><span class="lin-tx"><b>${esc(x.nome || maiuscula(x.obj))}</b><small>${esc((C0.find(c => c.id === x.cat) || {}).nome || '')}</small></span><button type="button" class="kf-btn kf-sec kf-p" data-it-mudar>Mudar</button></div>` : `<div class="kf-campo"><span class="kf-rotulo" id="it-cl">Categoria</span><div class="chips" role="group" aria-labelledby="it-cl">${C0.map(c => `<button type="button" class="chip" data-it-cat="${esc(c.id)}" aria-pressed="${c.id === x.cat}">${esc(c.nome)}</button>`).join('')}</div></div>
-      <div class="kf-campo"><span class="kf-rotulo" id="it-ol">${mat() ? 'Material' : 'Objeto'}</span><div class="escolhas" role="group" aria-labelledby="it-ol">${objsVistos().map(b => KitFacil.ui.escolha({ rotulo: b.nome, on: !outro && b.nome === x.obj, attrs: `data-it-obj="${esc(b.nome)}"` })).join('')}${objs().length > OBJ_VISTOS && !todos ? KitFacil.ui.escolha({ rotulo: `Ver todos (${objs().length})`, on: false, attrs: 'data-it-todos' }) : ''}${KitFacil.ui.escolha({ rotulo: mat() ? 'Outro material' : 'Outro objeto', on: outro, attrs: 'data-it-outro' })}</div></div>
-      ${outro ? campo('it-on', mat() ? 'Nome do material' : 'Nome do objeto', entrada('it-on', x.obj, `placeholder="${mat() ? 'Ex.: Cabo flexível 16 mm²' : 'Ex.: tomada de sobrepor dupla'}" maxlength="60"`)) : ''}
+      <div class="kf-campo"><span class="kf-rotulo" id="it-ol">${mat() ? 'Material' : 'Objeto'}</span><div class="escolhas" role="group" aria-labelledby="it-ol">${objsVistos().map(b => KitFacil.ui.escolha({ rotulo: maiuscula(b.nome), on: !outro && b.nome === x.obj, attrs: `data-it-obj="${esc(b.nome)}"` })).join('')}${objs().length > OBJ_VISTOS && !todos ? KitFacil.ui.escolha({ rotulo: `Ver todos (${objs().length})`, on: false, attrs: 'data-it-todos' }) : ''}${KitFacil.ui.escolha({ rotulo: mat() ? 'Outro material' : 'Outro objeto', on: outro, attrs: 'data-it-outro' })}</div></div>
+      ${outro ? campo('it-on', mat() ? 'Nome do material' : 'Nome do objeto', entrada('it-on', x.obj, `placeholder="${mat() ? 'Ex.: Cabo flexível 16 mm²' : 'Ex.: Tomada de sobrepor dupla'}" maxlength="60"`)) : ''}
       ${mat() ? '' : `<div class="kf-campo"><span class="kf-rotulo" id="it-al">Ação</span><div class="escolhas" role="group" aria-labelledby="it-al">${[...acoesDe(x.cat, x.acao), ['', 'Sem ação']].map(([k, n]) => KitFacil.ui.escolha({ rotulo: n, on: k === x.acao, attrs: `data-it-acao="${k}"` })).join('')}</div></div>`}
-      ${campo('it-n', mat() ? 'Nome do material' : 'Nome do serviço', entrada('it-n', x.nome, 'placeholder="Ex.: Troca de tomada 10 A" maxlength="80"'), mat() ? '' : 'Se monta com o objeto e a ação. Pode mudar.')}`}
+      ${campo('it-n', mat() ? 'Nome do material' : 'Nome do serviço', entrada('it-n', x.nome, 'placeholder="Ex.: Troca de tomada 10 A" maxlength="80"'), mat() ? '' : 'Vem do objeto e da ação, e dá para mudar.')}`}
       ${resumo ? `<input id="it-n" type="hidden" value="${esc(x.nome)}">` : ''}
       ${campo('it-u', mat() ? 'Vendido por' : 'Cobrado por', `<select id="it-u" class="kf-entrada">${UNIDADES.filter(u => !['ida', 'h'].includes(u[0])).map(([k, n]) => `<option value="${k}"${k === x.un ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}
       ${mat() ? campo('it-p', 'Preço de cada', campoDinheiro('it-p', x.preco))
@@ -1075,7 +1097,9 @@ function janelaItem(p, o = {}) {
     } });
 }
 /* ---------- A hora: a base de todos os preços. Dois caminhos: digitar o valor ou descobrir pela conta do mês ---------- */
-const painelHora = () => `<section class="painel hora-pn" aria-label="A sua hora"><span class="pn-rot">A sua hora</span><b class="pn-num num">${ajustes.hora ? BRL(ajustes.hora) : 'Sem valor'}</b><span class="pn-sub">${ajustes.hora ? 'Mudou a hora, mudam os preços dados pelo tempo.' : 'Os preços dados pelo tempo são o tempo vezes a sua hora.'}</span><button type="button" class="pn-bt" data-hora>${ajustes.hora ? 'Mudar' : 'Informar a minha hora'}</button></section>`;
+const painelHora = () => `<section class="painel hora-pn" aria-label="A sua hora"><span class="pn-t"><span class="pn-rot">A sua hora</span><b class="pn-num num">${ajustes.hora ? BRL(ajustes.hora) : 'Sem valor'}</b></span><button type="button" class="kf-btn kf-sec" data-hora>${ajustes.hora ? 'Mudar' : 'Informar a hora'}</button><p class="kf-ajuda">${ajustes.hora ? 'Mudou a hora, mudam os preços dados pelo tempo.' : 'Os preços dados pelo tempo são o tempo vezes a sua hora.'}</p></section>`;
+// o que falta na conta da hora: o que tirar por mês, as horas cobradas ou os dois (os custos podem ser zero)
+const faltaNaConta = (tirar, custos, horas) => { const t = !(tirar + custos), h = !horas; return { tirar: t, horas: h, texto: t && h ? 'Faltam quanto tirar por mês e as horas cobradas.' : t ? 'Falta quanto você quer tirar por mês.' : 'Faltam as horas que você cobra por mês.' }; };
 function janelaHora(depois, contexto = '') {
   let modo = 'digitar', v = ajustes.hora, T = ajustes.hTirar, C = ajustes.hCustos, Hh = ajustes.hHoras;
   const daConta = () => Hh > 0 ? Math.round((T + C) / Hh) : 0, atual = () => modo === 'conta' ? daConta() : v;
@@ -1087,7 +1111,7 @@ function janelaHora(depois, contexto = '') {
       ${campo('hr-h', 'Horas que você cobra por mês', `<input id="hr-h" class="kf-entrada" type="text" inputmode="numeric" maxlength="3" value="${Hh || ''}" placeholder="Ex.: 60">`, 'Só as horas cobradas, sem trânsito nem orçamento.')}
       <dl class="resumo"><div class="forte"><dt>A sua hora dá</dt><dd class="num" id="hr-r">${BRL(daConta())}</dd></div></dl>`}
     <p class="kf-ajuda" id="hr-ex" role="status">${esc(exemplo())}</p>`;
-  janela({ titulo: 'Quanto vale a sua hora?', sub: 'É a base de todos os seus preços. Você muda quando quiser, em Preços.', contexto,
+  janela({ titulo: 'Quanto vale a sua hora?', sub: 'É a base dos seus preços. Dá para mudar em Preços.', contexto,
     corpo: `<div id="hr-corpo" class="pilha">${corpo()}</div>`, pe: '<button type="button" class="kf-btn kf-pri" data-salvar>Salvar</button>',
     aoMontar: j => {
       const ler = () => { if (modo === 'digitar') v = lerDinheiro($('#hr-v', j)); else { T = lerDinheiro($('#hr-t', j)); C = lerDinheiro($('#hr-c', j)); Hh = Math.max(0, Math.min(744, parseInt($('#hr-h', j).value, 10) || 0)); } };
@@ -1097,7 +1121,8 @@ function janelaHora(depois, contexto = '') {
         if (b) { ler(); modo = b.dataset.hm; const cx = $('#hr-corpo', j); cx.innerHTML = corpo(); prepararCampos(cx); return $(`[data-hm="${modo}"]`, j)?.focus({ preventScroll: true }); }
         if (!e.target.closest('[data-salvar]')) return;
         ler(); const h = atual();
-        if (!h) { KitFacil.apontar($(modo === 'digitar' ? '#hr-v' : '#hr-h', j)); return aviso(modo === 'digitar' ? 'Escreva o valor da sua hora.' : 'Preencha os três números da conta.'); }
+        if (!h && modo === 'digitar') { KitFacil.apontar($('#hr-v', j)); return aviso('Escreva o valor da sua hora.'); }
+        if (!h) { const f = faltaNaConta(T, C, Hh); if (f.tirar) KitFacil.apontar($('#hr-t', j)); if (f.horas) KitFacil.apontar($('#hr-h', j)); return aviso(f.texto); }
         ajustes.hora = h; if (modo === 'conta') { ajustes.hTirar = T; ajustes.hCustos = C; ajustes.hHoras = Hh; }
         salvarAjustes();
         if (depois) seguir(depois); else { fecharJanela(true); redesenhar(); aviso(`A sua hora agora é ${BRL(h)}.`); }
@@ -1108,7 +1133,7 @@ function janelaHora(depois, contexto = '') {
 function janelaTempo(d) {
   if (d.tempoOk) return aviso('O tempo deste documento já foi anotado.');
   const P = anotaveis(d);
-  janela({ titulo: 'Quanto tempo levou?', sub: 'Não muda este documento. Serve para a sua tabela ficar com os seus tempos.', contexto: nomeDoc(d),
+  janela({ titulo: 'Quanto tempo levou?', sub: 'Acerta os tempos da sua tabela. Este documento não muda.', contexto: nomeDoc(d),
     // as rodas começam no último tempo anotado naquele serviço, ou no tempo da tabela
     corpo: P.map((p, i) => campo('tr-' + i, esc(p.nome), rodaTempo('tr-' + i, p.reais.length ? p.reais[p.reais.length - 1] : p.min, `Tempo de ${p.nome}`), `A tabela diz ${tempoTxt(p.min)}, cada.`)).join(''),
     pe: '<button type="button" class="kf-btn kf-sec" data-igual>Igual à tabela</button><button type="button" class="kf-btn kf-pri" data-salvar>Salvar</button>',
@@ -1127,14 +1152,14 @@ function janelaCat(c) {
   const grade = () => Object.keys(PIC).map(k => `<button type="button" class="ic-op" data-ic="${k}" aria-pressed="${k === icone}" aria-label="${esc(PIC_NOMES[k])}">${PIC[k]}</button>`).join('');
   janela({ titulo: nova ? 'Nova categoria' : 'Editar categoria',
     corpo: `${campo('ct-n', 'Nome da categoria', entrada('ct-n', c ? c.nome : '', 'placeholder="Ex.: Ar-condicionado"'))}
-      <div class="kf-campo"><span class="kf-rotulo" id="ct-il">Ícone da categoria em Somar serviço</span><div class="ic-grade" id="ct-ic" role="group" aria-labelledby="ct-il">${grade()}</div></div>`,
+      <div class="kf-campo"><span class="kf-rotulo" id="ct-il">Ícone da categoria</span><div class="ic-grade" id="ct-ic" role="group" aria-labelledby="ct-il">${grade()}</div></div>`,
     pe: `${nova ? '' : '<button type="button" class="kf-btn kf-perigo" data-tirar>Excluir</button>'}<button type="button" class="kf-btn kf-pri" data-salvar>Salvar</button>`,
     aoMontar: j => {
       j.addEventListener('click', e => { const b = e.target.closest('[data-ic]'); if (!b) return; icone = b.dataset.ic; $('#ct-ic', j).innerHTML = grade(); $(`[data-ic="${icone}"]`, j)?.focus({ preventScroll: true }); });
       $('[data-salvar]', j).onclick = () => {
         const nome = $('#ct-n', j).value.trim();
         if (!nome) { KitFacil.apontar($('#ct-n', j)); return aviso('Escreva o nome da categoria.'); }
-        if (nova) { const n = { id: 'c-' + uid(), nome, icone }; cats.push(n); salvarPrecos(); fecharJanela(true); filtroPreco = n.id; redesenhar(); return aviso('Categoria criada. Cadastre os preços dela.'); }
+        if (nova) { const n = { id: 'c-' + uid(), nome, icone }; cats.push(n); salvarPrecos(); fecharJanela(true); filtroPreco = n.id; redesenhar(); return aviso(`Categoria ${nome} criada.`); }
         c.nome = nome; c.icone = icone; salvarPrecos(); fecharJanela(); redesenhar();
       };
       $('[data-tirar]', j)?.addEventListener('click', () => {
@@ -1155,16 +1180,16 @@ const linhaMais = ({ titulo, texto, icone, valor = '', attrs }) => `<button type
 TELAS.mais = {
   html: () => `${barraTopo()}
     <main class="tela" id="conteudo">
-      ${KitFacil.ui.cabecalho({ titulo: 'Mais', sub: 'Os atalhos do seu trabalho, a ajuda e os ajustes.' })}
+      ${KitFacil.ui.cabecalho({ titulo: 'Mais', sub: 'Atalhos, ajuda e ajustes.' })}
       <section class="mais-sec" aria-labelledby="ms-t"><h2 class="sec" id="ms-t">Seu trabalho</h2><div class="kf-mais">
-        ${linhaMais({ titulo: 'Hora e cobrança', texto: 'Deslocamento, diária, mínimo e condições', icone: ic(ICONES_AJ.cobranca), valor: ajustes.hora ? BRL(ajustes.hora) : 'Sem valor', attrs: 'data-mais-aj="cobranca"' })}
-        ${linhaMais({ titulo: 'Chave Pix', texto: 'O QR code do valor no documento e no recibo', icone: ic(ICONES_AJ.pix), valor: ajustes.pix.trim() ? '' : 'Falta', attrs: 'data-mais-aj="pix"' })}
-        ${linhaMais({ titulo: 'Padrões do orçamento', texto: 'Validade, garantia, pagamento e observações', icone: ic(ICONES_AJ.padrao), attrs: 'data-mais-aj="padrao"' })}
-        ${linhaMais({ titulo: 'Seus dados e logotipo', texto: 'Saem no alto da proposta e do recibo', icone: IC.pessoa, valor: dadosOk() ? '' : 'Falta', attrs: 'data-mais-aj="conta"' })}
+        ${linhaMais({ titulo: 'Hora e cobrança', texto: 'Deslocamento e diária', icone: ic(ICONES_AJ.cobranca), valor: ajustes.hora ? BRL(ajustes.hora) : 'Sem valor', attrs: 'data-mais-aj="cobranca"' })}
+        ${linhaMais({ titulo: 'Chave Pix', texto: 'QR code nos documentos', icone: ic(ICONES_AJ.pix), valor: ajustes.pix.trim() ? '' : 'Falta', attrs: 'data-mais-aj="pix"' })}
+        ${linhaMais({ titulo: 'Padrões do documento', texto: 'Validade, garantia e pagamento', icone: ic(ICONES_AJ.padrao), attrs: 'data-mais-aj="padrao"' })}
+        ${linhaMais({ titulo: 'Seus dados e logotipo', texto: 'No alto da proposta e do recibo', icone: IC.pessoa, valor: dadosOk() ? '' : 'Falta', attrs: 'data-mais-aj="conta"' })}
       </div></section>
       <section class="mais-sec" aria-labelledby="mh-t"><h2 class="sec" id="mh-t">Ajuda</h2><div class="kf-mais">
-        ${linhaMais({ titulo: 'Ver o guia', texto: 'O app mostra cada passo, do orçamento ao recibo', icone: IC.guia, attrs: 'data-kf-ir="guia"' })}
-        ${linhaMais({ titulo: 'Abrir um exemplo', texto: 'Um orçamento pronto, para você mexer à vontade', icone: IC.exemplo, attrs: 'data-kf-ir="exemplo"' })}
+        ${linhaMais({ titulo: 'Ver o guia', texto: 'Cada passo, do orçamento ao recibo', icone: IC.guia, attrs: 'data-kf-ir="guia"' })}
+        ${linhaMais({ titulo: 'Abrir um exemplo', texto: 'Um orçamento pronto para testar', icone: IC.exemplo, attrs: 'data-kf-ir="exemplo"' })}
       </div></section>
       ${KitFacil.nav.mais({ linhas: [] })}
     </main>`,

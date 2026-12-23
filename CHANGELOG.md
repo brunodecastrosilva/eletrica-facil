@@ -3,6 +3,50 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.18.0 · 2026-12-23
+
+Revisão do app inteiro, tela por tela e janela por janela (pedido do Bruno: "corrigir tudo o que tá ruim no app").
+
+**Abertura e fluidez**
+
+- **Abre quase na hora.** Cada arquivo perguntava à internet se tinha mudado, e só depois a tela aparecia: mais de 20
+  idas e vindas a cada abertura. Agora é uma pergunta só, com 1 s de prazo, e o resto vem da cópia do aparelho. Num 4G
+  lento simulado, o app instalado passou de 2,5 s para 0,3 s. Na primeira visita, a tela aparece em 0,9 s (eram 3,6 s).
+- **Versão nova inteira.** Logo depois de uma publicação, o navegador podia juntar a página nova com arquivos antigos.
+  Agora cada abertura vem toda de um lugar só, e a cópia do aparelho é sempre de uma versão só.
+- **O quadro do Início entra sem travar.** O desenho em 3D era preparado no meio da porta abrindo, e a cena parava por
+  meio segundo, ou mais num celular simples. Agora o preparo acontece atrás da porta fechada.
+- **Troca de tela.** Só o conteúdo se move; a barra de cima e a navegação ficam paradas.
+- **As fontes vêm no próprio app** e não são mais pedidas ao Google. O tema escuro vale desde a primeira pintura.
+
+**Defeitos**
+
+- **Somar serviço** mostrava a palavra "undefined" no lugar do ícone do Deslocamento, e a lista trocava de ordem e
+  pulava debaixo do dedo. Agora a linha tocada fica onde estava, a busca fica no alto e a soma, no pé da janela.
+- **Condições** em celular de tela baixa: as últimas opções ficavam cortadas, sem como chegar nelas.
+- **Entrada paga em parte:** a tela, o PDF e a mensagem chamavam de "entrada" só o que faltava dela.
+- **CNPJ com letras,** que a Receita emite desde 31/07/2026: entra no cadastro, nos documentos e na chave Pix. Antes o
+  campo só abria o teclado de números, e a chave podia ser tomada por um telefone.
+- **Guia:** os seus quadros apareciam no meio do exemplo.
+- **Teclado:** ao excluir, o foco começa em Cancelar, não no botão vermelho; e, depois de cada ação, ele volta ao mesmo
+  lugar, em vez de recomeçar do alto da tela.
+
+**Desenho**
+
+- **Documentos, Preços e Mais** mais curtos: o resumo em linhas, o cartão com quem, o quê e quanto, e a trilha das etapas
+  só no que está em andamento; a sua hora numa linha só.
+- **Uma letra para cada papel.** Os textos de apoio tinham oito tamanhos, de 12 a 15,5 px; agora são dois, 14 e 12,5 px,
+  e o dinheiro sai sempre na mesma fonte.
+- **Campos e botões:** o campo de escolha tem o contorno do de escrever; os botões do pé cabem numa linha também em
+  320 px; o X fica na altura do título; toda linha responde ao toque; o contorno do foco segue a forma de cada peça e só
+  aparece para quem usa o teclado.
+- **Quadro identificado:** na fileira, a letra tem o tamanho do módulo (eram 9,5 px) e o que sobra fica riscado. No
+  orçamento, o cartão do cômodo perdeu o código C1, C2…, que no quadro é o número do circuito.
+- **PDF** nas cores do app (era azul-marinho), com os valores na mesma coluna e "CPF" ou "CNPJ" antes do número.
+
+**Textos:** os nomes dos Ajustes são os mesmos do Mais ("Hora e cobrança", "Chave Pix", "Padrões do documento"), e as
+frases ficaram mais curtas.
+
 ## 5.17.1 · 2026-12-08
 
 Kit Fácil 0.9.5: junta os três "0.9.4" publicados no mesmo dia (Conta Fácil 1.14.13, Elétrica Fácil 5.17.0 e Guitarra Fácil 0.13.0) e fica igual nos quatro apps. Para quem usa, o que muda além do que já veio na versão anterior:

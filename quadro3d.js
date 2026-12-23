@@ -13,18 +13,25 @@ import * as T from './vendor/three.min.js';
 const AQUI = new URL('.', import.meta.url);
 let tela = null, R = null, cena = null, camera = null, raizM = null, atual = null, chave = '', rodando = false, perdeu = false;
 
+/* o preparo é feito aos pedaços (5.18.0): entre um e outro, o aparelho desenha a tela e atende o toque. Num celular lento,
+   montar os cabos, compilar e desenhar pela primeira vez, tudo de uma vez, prendia a tela por quase um segundo */
+const respira = () => new Promise(ok => setTimeout(ok, 0));
+
+const Atributo = Object.getPrototypeOf(T.Float32BufferAttribute);   // o BufferAttribute do three.js
 const junta = geos => {   // várias malhas numa só
-  const pos = [], nor = [], idx = []; let base = 0;
-  for (const g of geos) { const p = g.getAttribute('position'), n = g.getAttribute('normal'), i = g.getIndex();
-    for (let k = 0; k < p.count; k++) { pos.push(p.getX(k), p.getY(k), p.getZ(k)); nor.push(n.getX(k), n.getY(k), n.getZ(k)); }
-    for (let k = 0; k < i.count; k++) idx.push(base + i.getX(k)); base += p.count; g.dispose(); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g;
+  let nv = 0, ni = 0, v = 0, i = 0; for (const g of geos) { nv += g.getAttribute('position').count; ni += g.getIndex().count; }
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), idx = new Uint32Array(ni);
+  for (const g of geos) { const p = g.getAttribute('position'), x = g.getIndex().array;
+    pos.set(p.array, v * 3); nor.set(g.getAttribute('normal').array, v * 3); for (let k = 0; k < x.length; k++) idx[i + k] = x[k] + v;
+    v += p.count; i += x.length; g.dispose(); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new Atributo(pos, 3)); g.setAttribute('normal', new Atributo(nor, 3)); g.setIndex(new Atributo(idx, 1)); return g;
 };
 
 async function carregar() {
   const [modelo, img] = await Promise.all([
     fetch(new URL('quadro3d/modelo.json', AQUI)).then(r => { if (!r.ok) throw new Error('modelo'); return r.json(); }),
-    new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('atlas')); i.src = new URL('quadro3d/atlas.webp', AQUI).href; })]);
+    new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => erro(new Error('atlas')); i.src = new URL('quadro3d/atlas.webp', AQUI).href; }).then(i => i.decode().then(() => i, () => i))]);
+  await respira();
   tela = document.createElement('canvas'); tela.className = 'qd-tela3d'; tela.setAttribute('aria-hidden', 'true');
   R = new T.WebGLRenderer({ canvas: tela, antialias: true, alpha: true, powerPreference: 'low-power' }); R.setClearColor(0, 0);
   tela.addEventListener('webglcontextlost', e => { e.preventDefault(); perdeu = true; atual?.raiz.classList.remove('qd-3d'); });   // sem a placa de vídeo, volta o desenho em CSS
@@ -40,14 +47,18 @@ async function carregar() {
   grupos.forEach((G, t) => { if (!G.idx.length) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(G.pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(G.uv, 2)); g.setIndex(G.idx);
     const m = new T.Mesh(g, new T.MeshBasicMaterial(t ? { map: tex, side: T.DoubleSide, transparent: true, premultipliedAlpha: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 } : { map: tex, side: T.DoubleSide }));
     m.frustumCulled = false; m.renderOrder = t; raizM.add(m); });
+  await respira();
   // os cabos: tubos, com a curva lisa; as luvas e os anilhos, tubinhos
-  const porCor = new Map();
-  for (const t of modelo.tubos) { const P = t.pts.map(q => new T.Vector3(q[0], q[1], q[2])); let g;
+  const porCor = new Map(); let t0 = performance.now();
+  for (const t of modelo.tubos) { if (performance.now() - t0 > 6) { await respira(); t0 = performance.now(); }
+    const P = t.pts.map(q => new T.Vector3(q[0], q[1], q[2])); let g;
     if (P.length === 2) { const c = P[1].distanceTo(P[0]); g = new T.CylinderGeometry(t.r, t.r, c, 14); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), P[1].clone().sub(P[0]).normalize())); g.translate((P[0].x + P[1].x) / 2, (P[0].y + P[1].y) / 2, (P[0].z + P[1].z) / 2); }
     else g = new T.TubeGeometry(new T.CatmullRomCurve3(P, false, 'centripetal'), Math.min(400, P.length * 3), t.r, 10, false);
     (porCor.get(t.cor) || porCor.set(t.cor, []).get(t.cor)).push(g); }
   for (const [cor, geos] of porCor) { const m = new T.Mesh(junta(geos), new T.MeshStandardMaterial({ color: cor, roughness: .42, metalness: 0, side: T.DoubleSide })); m.frustumCulled = false; raizM.add(m); }
-  return true;
+  // a compilação e o envio das fotos à placa de vídeo vêm antes do primeiro desenho, que assim sai rápido
+  await respira(); await R.compileAsync(cena, camera).catch(() => null);
+  R.initTexture(tex); await respira();
 }
 
 let pronto = null, carregado = false;
@@ -91,14 +102,18 @@ function acordar() { parados = 0; if (!rodando && atual) { rodando = true; reque
 if (window.visualViewport) visualViewport.addEventListener('resize', acordar);
 document.addEventListener('visibilitychange', acordar);
 
-/* chamado por quadro.js a cada vez que o Início é montado */
+export const pronta = () => carregado;
+/* busca os arquivos e prepara a cena, uma vez só; diz se deu certo */
+export const preparar = () => (pronto ||= carregar().then(() => (carregado = true), () => false));
+
+/* chamado por quadro.js a cada vez que o Início é montado, com a cena já preparada */
 export function ligar(raiz) {
+  if (!carregado) return;
   const palco = raiz.querySelector('.qd-palco'); if (!palco) return;
-  const poe = () => { if (!raiz.isConnected) return; palco.prepend(tela); atual = { raiz, palco, cad: ['.qd-cam', '.qd-dedo', '.qd-gira'].map(s => palco.querySelector(s)) }; chave = '';
-    if (!perdeu) raiz.classList.add('qd-3d'); desenha(palco, area(palco)); acordar();
-    if (!raiz._qd3dVigia) { raiz._qd3dVigia = true;
-      new MutationObserver(acordar).observe(raiz, { attributes: true, attributeFilter: ['style', 'class'], subtree: true });
-      ['animationstart', 'transitionrun', 'pointerdown', 'pointermove'].forEach(t => raiz.addEventListener(t, acordar, { passive: true })); } };
-  if (carregado) return poe();
-  (pronto ||= carregar().then(() => { carregado = true; }, () => { carregado = false; })).then(() => { if (carregado) poe(); });
+  if (!raiz.isConnected) return;
+  palco.prepend(tela); atual = { raiz, palco, cad: ['.qd-cam', '.qd-dedo', '.qd-gira'].map(s => palco.querySelector(s)) }; chave = '';
+  if (!perdeu) raiz.classList.add('qd-3d'); desenha(palco, area(palco)); acordar();
+  if (raiz._qd3dVigia) return; raiz._qd3dVigia = true;
+  new MutationObserver(acordar).observe(raiz, { attributes: true, attributeFilter: ['style', 'class'], subtree: true });
+  ['animationstart', 'transitionrun', 'pointerdown', 'pointermove'].forEach(t => raiz.addEventListener(t, acordar, { passive: true }));
 }

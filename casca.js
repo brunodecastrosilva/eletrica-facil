@@ -49,16 +49,28 @@ function desenhar(o = {}) {
   prepararCampos(app);
   T.ligar(app, r);
   if (!o.manter) window.scrollTo(0, modoNav === 'volta' && principal ? (rolagem[r.chave] || 0) : 0);
-  if (r.chave !== chaveAtual) { KitFacil.movimento.entrar(app, { de: 'tela' }); document.title = `${TITULOS[r.nome]} · Elétrica Fácil`; }
+  // só o conteúdo e o pé entram: a barra de cima e a navegação ficam paradas, sem piscar a cada troca de tela (5.18.0)
+  if (r.chave !== chaveAtual) { marcaFoco = ''; $$(':scope > main, :scope > .pe-tela', app).forEach(x => KitFacil.movimento.entrar(x, { de: 'tela' })); document.title = `${TITULOS[r.nome]} · Elétrica Fácil`; }
   chaveAtual = r.chave;
   aoRolar();
 }
+/* O foco volta ao mesmo controle depois que a tela é redesenhada (5.18.0): sem isso ele caía no corpo da página, e o
+   teclado e o leitor de tela recomeçavam do alto a cada toque. Um campo de texto só o recebe de volta se estava nele:
+   ninguém tem o teclado aberto sem pedir. */
+let marcaFoco = '';
+document.addEventListener('focusin', e => { const a = $('#app'); if (a && a.contains(e.target)) marcaFoco = marcaDe(e.target); });
 function redesenhar() {
-  const y = window.scrollY, f = document.activeElement && document.activeElement.id;
+  const y = window.scrollY, a = document.activeElement, estava = !!a && $('#app').contains(a);
   desenhar({ manter: true });
   window.scrollTo(0, y);
-  if (f) { const el = document.getElementById(f); if (el && el.matches('input,textarea')) el.focus({ preventScroll: true }); }
+  if (!marcaFoco || KitFacil.dialogo.aberto() || (!estava && a && a !== document.body)) return;
+  const el = $(marcaFoco, $('#app')); if (el && (estava || !el.matches('input,textarea,select'))) el.focus({ preventScroll: true });
 }
+/* o contorno do foco é de quem usa o teclado. No iPhone, tocar num botão não lhe dá o foco; quando o app o devolvia ao
+   controle redesenhado, o contorno aparecia depois de cada toque (5.18.0, estilo.css) */
+const porToque = v => document.documentElement.toggleAttribute('data-toque', v);
+addEventListener('pointerdown', () => porToque(true), { capture: true, passive: true });
+addEventListener('keydown', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) porToque(false); }, true);
 function aoRolar() { const b = $('.barra-app'); if (b) b.classList.toggle('kf-rolou', window.scrollY > 4); }
 window.addEventListener('scroll', aoRolar, { passive: true });
 
@@ -207,31 +219,31 @@ TELAS.ajustes = {
             ${f('empresa', 'Nome da empresa', 'Ex.: Silva Elétrica', 'autocapitalize="words"')}
             ${f('fone', 'WhatsApp', '(11) 90000-0000', 'inputmode="tel"')}
             ${f('email', 'E-mail', 'Ex.: voce@email.com', 'autocapitalize="off" inputmode="email"')}
-            ${f('doc', 'CPF ou CNPJ', 'Sai no recibo', 'inputmode="numeric"')}
+            ${f('doc', 'CPF ou CNPJ', 'Sai no recibo', 'autocapitalize="characters" autocomplete="off"')}
             ${f('registro', 'Registro profissional', 'Ex.: CREA ou CFT')}
             ${f('cidade', 'Cidade', 'Ex.: São Paulo', 'autocapitalize="words"')}`),
         },
         produto: [
-          { id: 'cobranca', titulo: 'Cobrança', icone: ICONES_AJ.cobranca, resumo: S.cobranca, html: bloco('A sua hora', `<p class="kf-ajuda">É a base dos preços: cada serviço guarda um tempo, e o preço é o tempo vezes a hora.</p>
-              <dl class="resumo"><div class="forte"><dt>A sua hora</dt><dd class="num">${s.hora ? BRL(s.hora) : 'Sem valor'}</dd></div></dl>
+          { id: 'cobranca', titulo: 'Hora e cobrança', icone: ICONES_AJ.cobranca, resumo: S.cobranca, html: bloco('A sua hora', `<p class="kf-ajuda">É a base dos preços: cada serviço guarda um tempo, e o preço é o tempo vezes a hora.</p>
+              <dl class="resumo"><div class="forte"><dt>Valor por hora</dt><dd class="num">${s.hora ? BRL(s.hora) : 'Sem valor'}</dd></div></dl>
               <button type="button" class="kf-btn kf-sec" id="aj-hora">${s.hora ? 'Mudar a minha hora' : 'Informar a minha hora'}</button>`)
             + bloco('Deslocamento', `<p class="kf-ajuda">Sai numa linha própria do documento, por ida.</p>
               <div class="kf-campo"><span class="kf-rotulo">Como você cobra</span>${segmento('Como você cobra o deslocamento', 'aj-dm', [['fixo', 'Fixo por ida'], ['km', 'Por quilômetro']], s.deslModo)}</div>
               ${s.deslModo === 'km' ? campo('aj-deslKm', 'Valor por km', campoDinheiro('aj-deslKm', s.deslKm, 'data-ajd="deslKm"'), 'Você informa a distância, ida e volta, em cada documento.') : campo('aj-deslIda', 'Valor por ida', campoDinheiro('aj-deslIda', s.deslIda, 'data-ajd="deslIda"'))}`)
             + bloco('Diária', `${campo('aj-diaria', 'Valor da diária', campoDinheiro('aj-diaria', s.diaria, 'data-ajd="diaria"'), 'Para obra longa: um valor fechado por dia, em Somar serviço. Com R$ 0,00, o app pergunta na primeira vez.')}`)
             + bloco('Mínimo por ida', `${campo('aj-minIda', 'Mão de obra mínima por ida', campoDinheiro('aj-minIda', s.minIda, 'data-ajd="minIda"'), 'Se os serviços somarem menos, entra a linha "Atendimento mínimo" com a diferença. Com R$ 0,00, não há mínimo. Vale para os documentos novos.')}`)
-            + bloco('Condição do serviço', `<p class="kf-ajuda">Quanto somar ao preço quando o serviço é mais difícil que o normal. Você escolhe em cada linha.</p>
+            + bloco('Condição do serviço', `<p class="kf-ajuda">Quanto somar ao preço quando o serviço é mais difícil que o normal. Você escolhe em cada item.</p>
               ${campo('aj-cond1', 'Difícil, em %', `<input id="aj-cond1" class="kf-entrada" data-ajn="cond1" type="text" inputmode="numeric" maxlength="3" value="${s.cond1}">`)}
               ${campo('aj-cond2', 'Muito difícil, em %', `<input id="aj-cond2" class="kf-entrada" data-ajn="cond2" type="text" inputmode="numeric" maxlength="3" value="${s.cond2}">`)}`) },
-          { id: 'pix', titulo: 'Pix', icone: ICONES_AJ.pix, resumo: S.pix, html: bloco('Chave Pix', `<p class="kf-ajuda">Com a chave, o documento sai com o QR code do valor, e a tela de receber mostra o código para o cliente pagar.</p>
+          { id: 'pix', titulo: 'Chave Pix', icone: ICONES_AJ.pix, resumo: S.pix, html: bloco('QR code nos documentos', `<p class="kf-ajuda">Com a chave, o documento sai com o QR code do valor, e a tela de receber mostra o código para o cliente pagar.</p>
             ${f('pix', 'Chave Pix', 'CPF, celular, e-mail ou chave aleatória', 'autocapitalize="off" spellcheck="false"')}`) },
-          { id: 'padrao', titulo: 'Documento novo', icone: ICONES_AJ.padrao, resumo: S.padrao, html: bloco('Como começa todo documento novo', `<p class="kf-ajuda">Dá para mudar em cada documento.</p>
+          { id: 'padrao', titulo: 'Padrões do documento', icone: ICONES_AJ.padrao, resumo: S.padrao, html: bloco('Como começa todo documento novo', `<p class="kf-ajuda">Dá para mudar em cada documento.</p>
             <div class="kf-campo"><span class="kf-rotulo">Validade do orçamento</span>${segmento('Validade do orçamento', 'aj-val', VAL_OP, s.validade)}</div>
             ${blocoGarantia(s.garAd, 'data-aj-gar')}
             <div class="kf-campo"><span class="kf-rotulo">Pagamento</span>${segmento('Pagamento', 'aj-pag', [['vista', 'À vista'], ['entrada', 'Entrada'], ['combinar', 'A combinar']], s.pag)}</div>
             ${s.pag === 'entrada' ? `<div class="kf-campo"><span class="kf-rotulo">Quanto de entrada</span>${segmento('Quanto de entrada', 'aj-ep', [30, 40, 50, 60, 70].map(n => [n, n + '%']), s.entradaPct)}</div>` : ''}
             ${campo('aj-obs', 'Observações que sempre vão no documento', `<textarea id="aj-obs" class="kf-entrada" data-aj="obs" rows="4" placeholder="Ex.: Não inclui reparos de alvenaria, gesso ou pintura.">${esc(s.obs)}</textarea>`)}`) },
-          { id: 'raio', titulo: 'Animações e apresentação', icone: ICONES_AJ.raio, resumo: S.raio, html: bloco('O quadro do Início', `<label class="aj-chave"><span class="aj-chave-tx"><b>Animar o quadro</b><small>A porta abre quando o app abre, e a corrente passa pelos circuitos. É enfeite: o menu responde desde o primeiro instante.</small></span>${KitFacil.ui.chave({ attrs: 'id="aj-cena"', on: ajustes.cena !== false })}</label>
+          { id: 'raio', titulo: 'Animações e apresentação', icone: ICONES_AJ.raio, resumo: S.raio, html: bloco('O quadro do Início', `<label class="aj-chave"><span class="aj-chave-tx"><b>Animar o quadro</b><small>A porta se abre quando o app abre. O menu responde desde o primeiro instante.</small></span>${KitFacil.ui.chave({ attrs: 'id="aj-cena"', on: ajustes.cena !== false })}</label>
               ${semMovimento() ? '<p class="kf-ajuda">Seu aparelho pede menos movimento, então o quadro já fica parado.</p>' : ''}`)
             + bloco('Um raio de vez em quando', `<label class="aj-chave"><span class="aj-chave-tx"><b>Soltar raios</b><small>Cai sozinho, de tempos em tempos. É enfeite: não recebe toque e some em um segundo.</small></span>${KitFacil.ui.chave({ attrs: 'id="aj-raio"', on: Raio.ligado() })}</label>
               <button type="button" class="kf-btn kf-sec" id="aj-raio-ver">Soltar um raio agora</button>
@@ -256,7 +268,7 @@ TELAS.ajustes = {
       i.addEventListener('input', () => { ajustes[k] = k === 'fone' ? foneGuardar(i.value) : i.tagName === 'INPUT' ? i.value.trim() : i.value; clearTimeout(t); t = setTimeout(() => { salvarAjustes(); pintarResumos(); }, 300); });
       i.addEventListener('change', () => {
         clearTimeout(t);
-        if (k === 'pix' && ajustes.pix) { ajustes.pix = KitFacil.pix.chave(ajustes.pix); i.value = ajustes.pix; }
+        if (k === 'pix' && ajustes.pix) { ajustes.pix = chavePix(ajustes.pix); i.value = ajustes.pix; }
         if (k === 'fone') i.value = fone(ajustes.fone);
         if (k === 'doc') i.value = cpfCnpj(ajustes.doc);
         salvarAjustes(); pintarResumos(); aviso('Salvo.');
@@ -355,7 +367,9 @@ function aberturaAbrir({ rever = false } = {}) {
         if (!prox) return;
         if (passar) { passar = false; return; }
         if ($('#ab-dados', el)) { const f = lerEletricista(el, el0); if (f.length) { e.stopImmediatePropagation(); f.forEach(x => KitFacil.apontar($(x[1], el))); falta(el, `Falta ${f.map(x => x[2]).join(' e ')}. Ou toque em Pular.`); } else guardarDados(); return; }
-        if ($('#ab-hora', el)) { lerHora(el); if (!hora()) { e.stopImmediatePropagation(); KitFacil.apontar($(h.modo === 'digitar' ? '#ab-hv' : '#ab-hh', el)); falta(el, h.modo === 'digitar' ? 'Escreva o valor da sua hora. Ou toque em Pular.' : 'Preencha os três números da conta. Ou toque em Pular.'); } else guardarHora(); }
+        if ($('#ab-hora', el)) { lerHora(el); if (hora()) return guardarHora(); e.stopImmediatePropagation();
+          if (h.modo === 'digitar') { KitFacil.apontar($('#ab-hv', el)); return falta(el, 'Escreva o valor da sua hora. Ou toque em Pular.'); }
+          const f = faltaNaConta(h.T, h.C, h.H); if (f.tirar) KitFacil.apontar($('#ab-ht', el)); if (f.horas) KitFacil.apontar($('#ab-hh', el)); falta(el, `${f.texto} Ou toque em Pular.`); }
       }, true);
       // Enter num campo: o Kit passaria a tela sem conferir; aqui ele aperta o botão de continuar
       window.addEventListener('keydown', function enter(e) { if (!document.body.contains(el)) return window.removeEventListener('keydown', enter, true); if (e.key === 'Enter' && e.target.matches && e.target.matches('.ab-cad input')) { e.preventDefault(); e.stopImmediatePropagation(); $('#kf-ab-prox', el).click(); } }, true);
@@ -374,8 +388,8 @@ function aberturaAbrir({ rever = false } = {}) {
    e, em guia.js, o roteiro. */
 const guiaAtivo = () => KitFacil.guia.emDemonstracao();
 let dadosReais = null;
-const guiaFoto = () => JSON.stringify({ docs, cats, precos, ajustes, hash: location.hash, filtroDocs, buscaDocs });
-function guiaPor(o) { docs = o.docs; cats = o.cats; precos = o.precos; ajustes = o.ajustes; filtroDocs = o.filtroDocs || 'todos'; buscaDocs = o.buscaDocs || ''; }
+const guiaFoto = () => JSON.stringify({ docs, quadros, cats, precos, ajustes, hash: location.hash, filtroDocs, buscaDocs });
+function guiaPor(o) { docs = o.docs; quadros = o.quadros || []; cats = o.cats; precos = o.precos; ajustes = o.ajustes; filtroDocs = o.filtroDocs || 'todos'; buscaDocs = o.buscaDocs || ''; }
 function guiaLimparTela() { fecharJanela(true); $$('.kf-toast').forEach(e => { e.hidden = true; }); }
 function guiaIniciar() {
   if (guiaAtivo() || aberturaAtiva()) return;
@@ -384,7 +398,7 @@ function guiaIniciar() {
     comecar: () => {
       fecharJanela(true);
       // os dados de verdade ficam guardados na memória; a demonstração começa do zero e nada dela é gravado
-      dadosReais = { docs, cats, precos, ajustes, filtroDocs, buscaDocs };
+      dadosReais = { docs, quadros, cats, precos, ajustes, filtroDocs, buscaDocs };
       semSalvar = true;
       const s = semente();
       guiaPor({ docs: [], cats: s.cats, precos: s.precos, ajustes: acertaAjustes({ nome: 'Carlos Pereira', fone: '11987654321', cidade: 'São Paulo', pix: 'carlos@exemplo.com.br', raio: ajustes.raio, hora: HORA_EXEMPLO, deslIda: 2000, tab: 7 }) });

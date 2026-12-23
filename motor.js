@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '5.17.1';
+const VERSAO = '5.18.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -38,12 +38,19 @@ function foneDigitando(s) {
   if (d.length === 11) return `(${d.slice(0, 2)}) ${r.slice(0, 5)}-${r.slice(5)}`;
   return `(${d.slice(0, 2)}) ${r.length > 4 ? `${r.slice(0, 4)}-${r.slice(4)}` : r}`;
 }
+// o CNPJ sem pontuação: desde 31/07/2026 a Receita também emite com letras nas doze primeiras posições (5.18.0)
+const cnpjDe = s => { const c = String(s || '').toUpperCase().replace(/[\s./-]/g, ''); return /^[0-9A-Z]{12}\d{2}$/.test(c) ? c : ''; };
 function cpfCnpj(s) {
-  const d = soDigitos(s);
+  const d = soDigitos(s), c = cnpjDe(s);
+  if (c) return c.replace(/(.{2})(.{3})(.{3})(.{4})(.{2})/, '$1.$2.$3/$4-$5');
   if (d.length === 11) return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-  if (d.length === 14) return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
   return String(s || '').trim();
 }
+// nos documentos, o número sai com o nome dele: "CPF 123.456.789-09"
+const docFiscal = s => (cnpjDe(s) ? 'CNPJ ' : soDigitos(s).length === 11 ? 'CPF ' : '') + cpfCnpj(s);
+// a chave Pix como o Banco Central pede. O Kit não conhece o CNPJ com letras: com 10 ou 11 números no meio delas, ele o
+// tomaria por um telefone, e o pagamento iria para outra pessoa
+const chavePix = k => { const c = cnpjDe(k); return /[A-Z]/.test(c) ? c : KitFacil.pix.chave(k); };
 const primeiroNome = s => String(s || '').trim().split(/\s+/)[0] || '';
 const semMovimento = () => KitFacil.movimento.reduzido();
 const vibrar = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
@@ -353,141 +360,15 @@ const qdTensao = i => i.tensao ? i.tensao + ' V' : '';
 const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').length; return `${plural(q.fileiras.length, 'fileira', 'fileiras')} de ${q.mods} módulos · ${n ? plural(n, 'circuito', 'circuitos') : 'nenhum circuito'}`; };
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
-const NOVIDADES = [{ versao: '5.17.1', itens: ['As guias que não cabem na tela mostram, esmaecidas na borda, que dá para rolar. O resto do Kit dos quatro apps ficou igual.'] }, { versao: '5.17.0', itens: [
-  'Com sinal fraco, o app abre na hora com a cópia guardada no celular, sem ficar esperando a internet.',
-  'Num quadro com dois DR, as etiquetas saem DR1 e DR2, para saber qual desligar.',
-  'Os botões de quantidade e de escolha ficaram do tamanho certo para o dedo também nos celulares pequenos.',
-  'No Android, o botão voltar fecha a janela aberta, sem sair da tela.',
-  'O desenho do quadro no Início ficou seis vezes mais leve para baixar.',
-  'Os dados escondidos da versão 3 do app, que não apareciam em lugar nenhum, foram apagados do celular.'] }, { versao: '5.16.1', itens: ['Os botões de escolha lado a lado ficaram mais altos (44 px), mais fáceis de acertar com o dedo.'] }, { versao: '5.16.0', itens: [
-  'Uma janela que leva a outra agora troca de lugar com ela num movimento só, sem uma descer enquanto a outra sobe.',
-  'Instalado, o app guarda o PDF e o QR code do Pix já na primeira visita: funcionam na obra, sem internet.',
-  'Quadro: dois circuitos nunca saem com o mesmo rótulo na etiqueta.',
-  'Documentos: o filtro cabe inteiro em telas pequenas, e os ícones das categorias em Somar serviço ficaram maiores.',
-] }, { versao: '5.15.1', itens: [
-  'Início: a porta do quadro voltou para a esquerda. Arrastar para a direita fecha; para a esquerda, abre.',
-] }, { versao: '5.15.0', itens: [
-  'Início: o quadro inteiro, com a porta aberta, cabe na tela e fica no meio dela.',
-  'Início: o movimento acompanha o dedo o tempo todo e assenta sem tranco ao soltar.',
-] }, { versao: '5.14.0', itens: [
-  'Quadro: as descrições de todos os circuitos numa tela só, uma linha por circuito.',
-  'Quadro: dá para escolher o rótulo do circuito e mudar um aparelho de fileira.',
-  'Folha do quadro: módulo de 18 ou 17,5 mm, altura da etiqueta de 9 a 18 mm e uma régua de 100 mm para conferir a impressão.',
-  'O guia mostra o Quadro, e o ícone do app ganhou o atalho Novo quadro.',
-] }, { versao: '5.13.0', itens: [
-  'Novo: o Quadro. Você diz quantos módulos tem cada fileira e o que há em cada posição, e o app guarda a identificação do quadro.',
-  'A folha do quadro sai em PDF: as etiquetas de cada fileira em tamanho real, a Advertência e o Perigo da tampa e a tabela de circuitos.',
-  'O quadro pode nascer de um orçamento (Mais opções, Identificar o quadro), com o cliente e o endereço, ou sozinho, pelo Novo.',
-  'Os quadros ficam em Documentos, com filtro próprio, e entram na cópia de segurança e na sincronização.',
-] }, { versao: '5.12.0', itens: [
-  'Documento aprovado ou pago não muda mais sem aviso: o app pergunta antes, e o pago pede para reabrir.',
-  'Se o cliente pagou mais do que o novo total, o documento mostra quanto foi a mais.',
-  'Cada recibo tem o seu número (0001-1, 0001-2) e diz quanto falta ou que o valor está quitado.',
-  'Em Novo serviço, cada categoria mostra só as ações que fazem sentido para ela.',
-] }, { versao: '5.10.2', itens: [
-  'Disjuntores, diferencial e DPS do quadro redesenhados pelas fotos dos fabricantes.',
-] }, { versao: '5.10.1', itens: [
-  'Aparelhos do quadro mais fiéis: bocas e marcas dos bornes, botão de teste, pente com tampas e um conector de alimentação.',
-] }, { versao: '5.10.0', itens: [
-  'Os cabos do quadro do Início foram refeitos: curvas contínuas, chicotes lado a lado e leque na chegada aos barramentos.',
-] }, { versao: '5.9.7', itens: [
-  'No quadro do Início: aparelhos com a impressão de fábrica, pente com dentes, terminais com volume e anilhos nos circuitos.',
-  'O botão de fechar o quadro subiu para o canto de cima.',
-] }, { versao: '5.9.6', itens: [
-  'O quadro do Início fica onde você o arrasta, e parou de balançar sozinho.',
-  'Nenhum cabo atravessa outro: agora um teste confere isso a cada versão.',
-] }, { versao: '5.9.5', itens: [
-  'No quadro do Início, os cabos fazem as curvas sem os círculos, e os barramentos ficam parafusados no corpo do quadro.',
-] }, { versao: '5.9.4', itens: [
-  'O quadro do Início ficou leve de novo, e nenhum cabo ocupa o lugar de outro.',
-] }, { versao: '5.9.0', itens: [
-  'No quadro do Início, os cabos ganharam profundidade de verdade: avançam e recuam, e os barramentos ficam na frente.',
-  'O menu ficou mais limpo: sem os números, com as linhas iguais e textos mais fáceis de ler.',
-  'Arrastar o quadro só mexe para os lados.',
-] }, { versao: '5.8.2', itens: [
-  'No quadro do Início, os disjuntores não acendem mais de tempos em tempos.',
-] }, { versao: '5.8.1', itens: [
-  'No quadro do Início, os cabos entram nas bocas dos eletrodutos e os terminais encostam nos bornes e nos barramentos.',
-  'Os cabos de cada tipo correm numa linha só, e a etiqueta da porta ficou mais curta.',
-] }, { versao: '5.8.0', itens: [
-  'O quadro do Início foi reorganizado: disjuntor geral, diferencial e DPS em cima, e os circuitos embaixo.',
-  'Nenhum cabo passa por trás dos aparelhos: todos vão pelas laterais, e os barramentos ficam embaixo.',
-] }, { versao: '5.7.0', itens: [
-  'O quadro do Início foi remontado como um quadro de verdade: cabos em chicote, com terminal ilhós, e barramentos parafusáveis.',
-  'A alimentação entra por baixo e os circuitos saem por cima.',
-] }, { versao: '5.6.5', itens: [
-  'No quadro do Início, os cabos ficaram na bitola certa: 10 mm² no ramal principal e 2,5 mm² nos circuitos.',
-  'Os cabos chegam aos barramentos com terminal olhal.',
-] }, { versao: '5.6.4', itens: [
-  'O quadro do Início ganhou o disjuntor geral, antes do interruptor diferencial.',
-  'O neutro passa pelo barramento de proteção antes do diferencial, e os barramentos ficaram como os de um quadro de verdade.',
-] }, { versao: '5.6.3', itens: [
-  'Os aparelhos do quadro ficaram nas medidas reais: disjuntores, interruptor diferencial e DPS.',
-  'A ligação do quadro foi revista, em esquema TN-S, com o barramento de proteção como BEP.',
-] }, { versao: '5.6.2', itens: [
-  'O quadro do Início fecha e abre pelo botão Fechar, no canto de baixo da tela.',
-  'Os fios entram e saem pelas bocas dos eletrodutos, e o quadro ficou sem rótulos.',
-  'O Início não rola mais.',
-] }, { versao: '5.6.0', itens: [
-  'O Início agora é um quadro de distribuição: a porta abre, e a identificação dos circuitos é o menu.',
-  'Novo, Documentos, Preços e Mais ficam na porta do quadro. O Início não tem mais a barra de baixo.',
-  'O que há para receber e os documentos em andamento passaram para Documentos.',
-  'As animações do quadro se desligam em Ajustes, em Animações e apresentação.',
-] }, { versao: '5.5.2', itens: [
-  'Textos revistos: o app mostra o que dá para fazer, sem dar ordens.',
-] }, { versao: '5.5.1', itens: [
-  'A primeira tela diz que o cliente pode pagar por Pix, e o QR code do desenho ficou nítido.',
-] }, { versao: '5.5.0', itens: [
-  'Primeiro uso novo: a proposta que o cliente recebe, os seus dados, a sua hora e o convite para fazer o guia.',
-  'O telefone toma forma enquanto você digita.',
-  'O botão de continuar fica sempre à vista, também nos seus dados.',
-] }, { versao: '5.4.0', itens: [
-  'O Mais ganhou atalhos para o seu trabalho: hora e cobrança, chave Pix, padrões do orçamento e seus dados.',
-  'Cada atalho mostra o que falta, e a volta leva de novo ao Mais.',
-] }, { versao: '5.3.1', itens: [
-  'O tempo agora se escolhe em rodas, horas e minutos, igual em todas as telas.',
-  'O aviso não cobre mais botões nem campos, e some quando você troca de tela.',
-  'Novo serviço mostra 8 objetos e "Ver todos"; a fila de categorias mostra que rola.',
-  'No tablet, o menu fica do lado, como no computador.',
-  'A seta de um documento volta a Documentos, se você veio de lá, ou ao Início.',
-] }, { versao: '5.3.0', itens: [
-  'Os preços agora são só seus: o app não traz nenhum preço nem tempo de fábrica.',
-  'Novo serviço em poucos toques: escolha o objeto e a ação, e dê o preço em reais ou pelo tempo.',
-  'O serviço que você cria no orçamento fica salvo nos seus Preços, para a próxima vez.',
-  'Na primeira vez, o app pede os seus dados e a sua hora. Dá para pular e informar no primeiro orçamento.',
-] }, { versao: '5.2.1', itens: [
-  'Preços virou uma tabela: busque, filtre pela categoria e veja todos os preços de uma vez.',
-  'Ícones novos e mais claros em todo o app.',
-  'Uma ação só em cada lugar: o + da barra de baixo cria o documento.',
-] }, { versao: '5.2.0', itens: [
-  'Cara nova: fundo neutro e o amarelo só no que importa, no claro e no escuro.',
-  'No documento, o total fica sempre no alto, com a divisão entre mão de obra, deslocamento e material.',
-  'Cada cômodo é um cartão: deslize para o lado ou toque em Ver em lista.',
-] }, { versao: '5.1.1', itens: [
-  'Garantia conforme a lei: os 90 dias do Código de Defesa do Consumidor saem sempre no documento; você escolhe só a garantia a mais.',
-  'O orçamento traz o início e o término previstos do serviço, como pede a lei.',
-  'O documento começa pelo cliente: nome, telefone e endereço do serviço.',
-] }, { versao: '5.1.0', itens: [
-  'Levantamento por cômodo: na visita, some o que há para fazer, cômodo por cômodo.',
-  'Conte o material no cômodo e saia com a lista de compras.',
-  'Lista de materiais com o que você leva e o que o cliente compra.',
-  'Ação e objeto no cadastro: o nome se monta sozinho e o filtro acha rápido.',
-  'O cliente vê o orçamento separado por cômodo.',
-] }, { versao: '5.0.0', itens: [
-  'A sua hora é a base dos preços: diga quanto vale, ou descubra pela conta do mês.',
-  'Cada serviço guarda o tempo típico. Mudou a hora, os preços acompanham.',
-  'Diagnóstico por tempo, deslocamento por ida e valor mínimo por ida entram no documento.',
-  'Condição do serviço num toque: normal, difícil ou muito difícil.',
-  'Desconto em porcentagem, com nome: o cliente vê o valor cheio e o desconto.',
-  'Anote o tempo real depois do serviço e a tabela passa a ter os seus tempos.',
-] }, { versao: '4.0.0', itens: [
-  'Elétrica Fácil recomeçou enxuto: o app agora faz uma coisa, o orçamento de serviços de elétrica, do pedido ao recibo.',
-  'Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito.',
-  'O botão do pé é sempre o próximo passo: Enviar, Aprovou, Receber e Enviar recibo.',
-  'Preços em blocos por categoria, com ícones. Toque no bloco e mude o preço na hora.',
-  'Visual novo, com o amarelo na frente, e ícones desenhados para o app.',
-  'O raio agora cai sozinho, de vez em quando. Dá para desligar em Ajustes.',
-  'Saíram as conquistas, a Obra, o estoque e as ferramentas. Os dados da versão anterior continuam guardados no aparelho, mas não aparecem aqui.',
+// só as da versão atual: é o que o Kit mostra. As anteriores estão no CHANGELOG.md
+const NOVIDADES = [{ versao: '5.18.0', itens: [
+  'O app instalado abre quase na hora, mesmo com sinal fraco.',
+  'O quadro do Início entra sem travar.',
+  'Somar serviço: a busca fica no alto, o total no pé, e a lista não pula mais debaixo do dedo.',
+  'Condições: em celular pequeno, as últimas opções não ficam mais cortadas.',
+  'Documentos, Preços e Mais ficaram mais curtos e fáceis de ler.',
+  'O PDF está nas cores do app, com os valores alinhados.',
+  'O CNPJ com letras, novo na Receita, vale no cadastro e na chave Pix.',
 ] }];
 // quem ainda vai ver a apresentação não recebe a janela de Novidades do Kit por cima dela
 if (String(LS.get('abertura', '')) !== '1' && !(navigator.webdriver && !window.EF_TESTE_ABERTURA)) { try { localStorage.setItem('kitfacil.eletrica-facil.visto', JSON.stringify(VERSAO)); } catch {} }
@@ -725,7 +606,7 @@ function proximo(d) {
   if (d.etapa === 'enviado' && d.tipo === 'orc') return { id: 'aprovou', rotulo: 'Aprovou', frase: 'Esperando a resposta do cliente.' };
   if (d.tipo === 'rel') return { id: 'receber', rotulo: 'Receber', frase: 'Cobrança enviada. O pagamento entra em Receber.' };
   // com entrada, ela é paga na aprovação: a frase não manda esperar o fim do serviço
-  if (d.pag === 'entrada' && c.pago < c.entrada) return { id: 'receber', rotulo: 'Receber', frase: `Aprovado. A entrada, de ${BRL(c.entrada - c.pago)}, já pode entrar em Receber.` };
+  if (d.pag === 'entrada' && c.pago < c.entrada) return { id: 'receber', rotulo: 'Receber', frase: c.pago ? `Aprovado. Falta ${BRL(c.entrada - c.pago)} da entrada.` : `Aprovado. A entrada, de ${BRL(c.entrada)}, já pode entrar em Receber.` };
   if (d.pag === 'entrada') return { id: 'receber', rotulo: 'Receber', frase: 'Entrada recebida. Depois do serviço, o restante entra em Receber.' };
   return { id: 'receber', rotulo: 'Receber', frase: 'Aprovado. Depois do serviço, o pagamento entra em Receber.' };
 }
@@ -762,10 +643,16 @@ function criarExemplo() {
 // os seus dados que saem na proposta: o nome e o WhatsApp bastam para o documento sair
 const dadosOk = () => ajustes.nome.trim().length >= 2 && soDigitos(ajustes.fone).length >= 10;
 const usar = pid => { if (!pid) return; ajustes.usos = { ...ajustes.usos, [pid]: (ajustes.usos[pid] || 0) + 1 }; };
-const maisUsados = (n = 6) => Object.entries(ajustes.usos).sort((a, b) => b[1] - a[1]).map(([id]) => precos.find(p => p.id === id)).filter(Boolean).slice(0, n);
 
 /* ================= avisos, janelas e campos: são os do Kit Fácil (Código, Art. 68) ================= */
 function aviso(msg, acao) { KitFacil.avisar(msg, acao); }
+// o seletor que acha o mesmo controle depois que a tela ou a janela é redesenhada: o id ou o primeiro data-* dele
+const marcaDe = e => { if (!e || !e.attributes) return ''; if (e.id) return '#' + CSS.escape(e.id); const a = [...e.attributes].find(x => x.name.startsWith('data-')); return a ? `[${a.name}="${CSS.escape(a.value)}"]` : ''; };
+// troca o miolo de uma janela sem perder a posição das filas que rolam para o lado (categorias, cômodos, ações)
+function trocarMiolo(cx, html) {
+  const X = new Map($$('.chips', cx).map(f => [f.getAttribute('aria-label'), f.scrollLeft]));
+  cx.innerHTML = html; $$('.chips', cx).forEach(f => { f.scrollLeft = X.get(f.getAttribute('aria-label')) || 0; });
+}
 function prepararCampos(raiz) { KitFacil.campo.preparar(raiz); KitFacil.escolha.ligar(raiz); KitFacil.data.ligar(raiz); }
 function janela({ titulo, sub = '', contexto = '', corpo, pe = '', alta = false, larga = false, aoMontar, aoFechar }) {
   return KitFacil.dialogo.abrir({ titulo, sub, contexto, corpo, pe, classe: [alta && 'kf-alto', larga && 'kf-largo'].filter(Boolean).join(' '),
@@ -778,7 +665,11 @@ function fecharJanela(calado) { KitFacil.dialogo.fechar(calado); }
    § 3º); se ele troca de tela, a troca de tela fecha a janela; se não faz nem um nem outro, a janela fecha depois dele. */
 const janelaAberta = () => [...document.querySelectorAll('.kf-ov')].filter(o => !o.closest('#kf-saidas')).pop() || null;
 function seguir(passo) { const antes = janelaAberta(), r = passo(); if (antes && antes.isConnected) fecharJanela(true); return r; }
-function confirmar(titulo, texto, ok, aoConfirmar, { perigo = true, desfaz = '' } = {}) { KitFacil.dialogo.confirmar({ titulo, texto, ok, perigo, desfaz, aoConfirmar }); }
+function confirmar(titulo, texto, ok, aoConfirmar, { perigo = true, desfaz = '' } = {}) {
+  KitFacil.dialogo.confirmar({ titulo, texto, ok, perigo, desfaz, aoConfirmar });
+  // ao apagar, o foco começa em Cancelar: o Kit o põe no botão vermelho, e um Enter a mais no teclado apagava
+  if (perigo) $('.kf-confirmar [data-kf-cancelar]')?.focus({ preventScroll: true });
+}
 const lerDinheiro = el => KitFacil.campo.dinheiro.ler(el && el.value) || 0;
 const campoDinheiro = (id, valor, attrs = '') => KitFacil.campo.dinheiro.html({ id, valor: valor || null, attrs });
 const campo = (id, rotulo, html, ajuda = '') => `<div class="kf-campo"><label class="kf-rotulo" for="${id}">${rotulo}</label>${html}${ajuda ? `<span class="kf-ajuda">${ajuda}</span>` : ''}</div>`;

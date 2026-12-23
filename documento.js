@@ -3,7 +3,7 @@
 'use strict';
 
 /* ================= Pix: o código vem do Kit; o app nunca desenha o símbolo do Pix (Regras do app, Art. 12) ================= */
-const codigoPix = valor => ajustes.pix ? KitFacil.pix.codigo({ chave: KitFacil.pix.chave(ajustes.pix), nome: ajustes.empresa || ajustes.nome || 'Recebedor', cidade: ajustes.cidade, valor }) : '';
+const codigoPix = valor => ajustes.pix ? KitFacil.pix.codigo({ chave: chavePix(ajustes.pix), nome: ajustes.empresa || ajustes.nome || 'Recebedor', cidade: ajustes.cidade, valor }) : '';
 
 /* ================= valor por extenso (recibo) ================= */
 function extenso(centavos) {
@@ -48,13 +48,16 @@ function carregarPDF() {
 }
 // as fontes padrão do PDF só têm o alfabeto latino básico
 const pdfLimpo = s => String(s ?? '').replace(/[‒-―−]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/[•●]/g, '-').replace(/[^\u0000-ÿ]/g, '');
-const PC = { tinta: [11, 17, 40], apoio: [81, 92, 125], linha: [222, 226, 238], suave: [244, 245, 249], volt: [255, 210, 31] };
+// as cores do app (--tinta, --apoio, --linha, --bg e --am, em estilo.css): o papel ainda saía no azul-marinho da versão 4
+const PC = { tinta: [22, 23, 26], apoio: [93, 96, 104], linha: [225, 222, 214], suave: [244, 243, 239], volt: [255, 210, 31] };
 const RAIO_PDF = [[13.5, 1.5], [3.8, 13.6], [10.7, 13.6], [9.6, 22.5], [20.2, 9.5], [13.1, 9.5]];
 function pdfKit(JsPDF) {
   const doc = new JsPDF({ unit: 'mm', format: 'a4', compress: true });
   const W = 210, H = 297, M = 16, CW = W - 2 * M;
   const fonte = (tam, forte, ital) => { doc.setFont('helvetica', forte ? (ital ? 'bolditalic' : 'bold') : (ital ? 'italic' : 'normal')); doc.setFontSize(tam); };
-  const txt = (s, x, y, o = {}) => { fonte(o.tam || 10, o.forte, o.ital); doc.setTextColor(...(o.cor || PC.tinta)); doc.text(pdfLimpo(s), x, y, { align: o.lado || 'left' }); };
+  const txt = (s, x, y, o = {}) => { fonte(o.tam || 10, o.forte, o.ital); doc.setTextColor(...(o.cor || PC.tinta));
+    // o espaço que não quebra ("R$ 60,00") não tem largura na biblioteca: à direita, o valor parava 1 mm antes da coluna
+    doc.text(pdfLimpo(s).replace(/\u00a0/g, ' '), x, y, { align: o.lado || 'left' }); };
   const quebra = (s, w, tam, forte) => { fonte(tam, forte); return doc.splitTextToSize(pdfLimpo(s), w); };
   const lh = tam => tam * 0.3528 * 1.34;
   const rotulo = (t, x, y, lado) => txt(t.toUpperCase(), x, y, { tam: 7.5, forte: true, cor: PC.apoio, lado });
@@ -67,7 +70,7 @@ function pdfRaio(doc, x, y, tam) {
 function pdfCabecalho(K, tipo, numero, extra) {
   const { doc, M, CW, txt, quebra } = K, s = ajustes, topo = M;
   // uma informação por linha; a marca vai do topo do nome até a base da última linha
-  const subs = [s.empresa && s.nome ? s.nome : '', s.fone ? fone(s.fone) : '', s.email, s.doc ? cpfCnpj(s.doc) : '', s.registro, s.cidade].filter(Boolean);
+  const subs = [s.empresa && s.nome ? s.nome : '', s.fone ? fone(s.fone) : '', s.email, s.doc ? docFiscal(s.doc) : '', s.registro, s.cidade].filter(Boolean);
   const NS = 13.5, SS = 8.8, NL = 5.6, SL = 4.1, cap = NS * 0.3528 * 0.718;
   const prop = s.logo ? (s.logoProp || 1) : 1;
   const nomes = quebra(s.empresa || s.nome || 'Seu nome ou empresa', CW - Math.min(44, 18 * prop) - 55, NS, true).slice(0, 2);
@@ -128,7 +131,7 @@ async function montarPDF(d) {
   let ly = y, ry = y;
   rotulo('Cliente', M, ly); ly += 5.4;
   quebra(d.cliente.nome || 'Cliente', colW, 11.5, true).forEach(t => { txt(t, M, ly, { tam: 11.5, forte: true }); ly += lh(11.5); });
-  [d.cliente.doc ? cpfCnpj(d.cliente.doc) : '', d.cliente.fone ? fone(d.cliente.fone) : '', d.cliente.end].filter(Boolean).forEach(v => quebra(v, colW, 9.3).forEach(t => { txt(t, M, ly, { tam: 9.3, cor: PC.apoio }); ly += lh(9.3); }));
+  [d.cliente.doc ? docFiscal(d.cliente.doc) : '', d.cliente.fone ? fone(d.cliente.fone) : '', d.cliente.end].filter(Boolean).forEach(v => quebra(v, colW, 9.3).forEach(t => { txt(t, M, ly, { tam: 9.3, cor: PC.apoio }); ly += lh(9.3); }));
   rotulo(rel ? 'Serviço executado' : 'Serviço', rx, ry); ry += 5.4;
   quebra(d.titulo || 'Serviços elétricos', colW, 11.5, true).forEach(t => { txt(t, rx, ry, { tam: 11.5, forte: true }); ry += lh(11.5); });
   if (rel && d.feito) { txt(`Executado em ${dataBR(d.feito)}`, rx, ry, { tam: 9.3, cor: PC.apoio }); ry += lh(9.3); }
@@ -139,7 +142,7 @@ async function montarPDF(d) {
   const cabTabela = () => {
     doc.setFillColor(...PC.suave); doc.rect(M, y, CW, 7.5, 'F');
     rotulo('Descrição', M + 2.5, y + 5); rotulo('Qtd.', xQ, y + 5, 'right'); rotulo('Unitário', xU, y + 5, 'right'); rotulo('Total', xT, y + 5, 'right');
-    y += 12;
+    y += 12.8;
   };
   cabe(22); cabTabela();
   // o cliente vê preço fechado por serviço; o tempo só aparece no diagnóstico (linhasCliente, em motor.js)
@@ -157,7 +160,7 @@ async function montarPDF(d) {
     if (l.qtd) { txt(l.qtd, xQ, y, { tam: 10, lado: 'right' }); txt(l.pu, xU, y, { tam: 10, cor: PC.apoio, lado: 'right' }); }
     txt(BRL(l.total), xT, y, { tam: 10, forte: true, lado: 'right' });
     y += h - 1.6;
-    doc.setDrawColor(...PC.linha); doc.setLineWidth(0.2); doc.line(M, y - 2.2, M + CW, y - 2.2);
+    doc.setDrawColor(...PC.linha); doc.setLineWidth(0.2); doc.line(M, y - 3.1, M + CW, y - 3.1);   // o traço no meio do vão: o texto da linha seguinte encostava nele
     y += 2.2;
   });
   if (!d.linhas.length) { txt('Nenhum serviço somado.', M + 2.5, y, { tam: 10, cor: PC.apoio }); y += 7; }
@@ -165,11 +168,12 @@ async function montarPDF(d) {
   // totais
   y += 1.5;
   const tx = M + CW - 84;
-  cabe(12 + (c.desl ? 6 : 0) + (c.desc ? 12 : 0) + (c.pago ? 12 : 0) + 16);
+  cabe(12 + (c.desl ? 6 : 0) + (c.desc ? 12 : 0) + (c.pago ? 12 : 0) + 18.4);
   const lin = (r, v) => { txt(r, tx, y, { tam: 10, cor: PC.apoio }); txt(v, xT, y, { tam: 10, lado: 'right' }); y += 6; };
   // CDC, art. 40: mão de obra e material discriminados
   lin('Mão de obra', BRL(c.mao)); if (c.desl) lin('Deslocamento', BRL(c.desl)); lin('Material', c.mat ? BRL(c.mat) : 'não incluído');
   if (c.desc) { lin('Valor do serviço', BRL(c.sub)); lin(descTxt(d).slice(0, 34), '- ' + BRL(c.desc)); }
+  y += 2.4;   // a faixa do total encostava na linha de cima
   doc.setFillColor(...PC.volt); doc.roundedRect(tx - 4, y - 5.2, 88, 11, 1.8, 1.8, 'F');
   txt('TOTAL', tx, y + 1.8, { tam: 9, forte: true }); txt(BRL(c.total), xT, y + 2.2, { tam: 14, forte: true, lado: 'right' });
   y += 12.5;
@@ -198,7 +202,7 @@ async function montarPDF(d) {
     if (qr) pdfQR(doc, qr, qx, y + 3, 32);
     txt('PAGUE COM PIX', tx2, y + 8.5, { tam: 8, forte: true, cor: PC.apoio });
     txt(BRL(cob.v), tx2, y + 16, { tam: 15, forte: true });
-    txt(`Valor de ${cob.que === 'a entrada' ? 'entrada' : cob.que === 'o restante' ? 'restante' : 'total'}. ${qr ? 'Aponte a câmera para o QR code ou use o código:' : 'Pix copia e cola:'}`, tx2, y + 21.5, { tam: 8.6, cor: PC.apoio });
+    txt(`Valor ${cob.que === 'a entrada' ? (c.pago ? 'que falta da entrada' : 'da entrada') : cob.que === 'o restante' ? 'que falta' : 'total'}. ${qr ? 'Aponte a câmera para o QR code ou use o código:' : 'Pix copia e cola:'}`, tx2, y + 21.5, { tam: 8.6, cor: PC.apoio });
     doc.setFont('courier', 'normal'); doc.setFontSize(7.2); doc.setTextColor(...PC.tinta);
     doc.splitTextToSize(pix, M + CW - 5 - tx2).slice(0, 4).forEach((t, k) => doc.text(t, tx2, y + 26.5 + k * 3.2));
     y += 42;
@@ -222,7 +226,7 @@ async function montarRecibo(d, p) {
   rotulo('Valor', M + CW - 66, y + 5.5);
   txt(BRL(p.v), M + CW - 4, y + 13, { tam: 16, forte: true, lado: 'right' });
   y += 30;
-  const corpo = `Recebi de ${d.cliente.nome || 'cliente'}${d.cliente.doc ? ', ' + cpfCnpj(d.cliente.doc) + ',' : ''} a importância de ${BRL(p.v)}, ${extenso(p.v)}, referente a ${(d.titulo || 'serviços elétricos').trim()} (${nomeDoc(d).toLowerCase()}).`;
+  const corpo = `Recebi de ${d.cliente.nome || 'cliente'}${d.cliente.doc ? ', ' + docFiscal(d.cliente.doc) + ',' : ''} a importância de ${BRL(p.v)}, ${extenso(p.v)}, referente a ${(d.titulo || 'serviços elétricos').trim()} (${nomeDoc(d).toLowerCase()}).`;
   quebra(corpo, CW, 12).forEach(t => { txt(t, M, y, { tam: 12 }); y += 6.6; });
   y += 3;
   txt(`Forma de pagamento: ${p.meio}.`, M, y, { tam: 12 }); y += 6.6;
@@ -231,7 +235,7 @@ async function montarRecibo(d, p) {
   const cx = M + CW / 2;
   doc.setDrawColor(...PC.tinta); doc.setLineWidth(0.3); doc.line(cx - 48, y, cx + 48, y);
   txt(s.nome || s.empresa || 'Assinatura', cx, y + 5.5, { tam: 10.5, forte: true, lado: 'center' });
-  const sub = [s.empresa && s.nome ? s.empresa : '', s.doc ? cpfCnpj(s.doc) : ''].filter(Boolean).join(' · ');
+  const sub = [s.empresa && s.nome ? s.empresa : '', s.doc ? docFiscal(s.doc) : ''].filter(Boolean).join(' · ');
   if (sub) txt(sub, cx, y + 10.5, { tam: 9, cor: PC.apoio, lado: 'center' });
   pdfRodape(K, `Recibo ${reciboNum(d, p)}${d.cliente.nome ? ' · ' + d.cliente.nome : ''}`);
   return doc.output('blob');
@@ -257,12 +261,13 @@ async function entregarArquivo(nome, blob) {
 }
 // gera o PDF com o botão avisando; devolve true quando o arquivo saiu
 async function gerarPDF(botao, fazer, nome) {
-  const antes = botao && botao.innerHTML;
-  if (botao) { botao.disabled = true; botao.textContent = 'Gerando…'; }
+  // na linha de uma janela (Ver o PDF), só o nome dela vira "Gerando…": o ícone e a seta ficam
+  const rot = botao && ($('.op-tx b', botao) || botao), antes = rot && rot.innerHTML;
+  if (botao) { botao.disabled = true; rot.textContent = 'Gerando…'; }
   let ok = false;
   try { ok = await entregarArquivo(nome, await fazer()); }
   catch (e) { console.warn(e); aviso('Não foi possível gerar o PDF. Na primeira vez, o app precisa de internet.'); }
-  if (botao && botao.isConnected) { botao.disabled = false; botao.innerHTML = antes; }
+  if (botao && botao.isConnected) { botao.disabled = false; rot.innerHTML = antes; }
   return ok;
 }
 
@@ -286,7 +291,7 @@ function mensagem(d) {
   if (!rel) L.push(`Válido até ${dataBR(validoAte(d))}. Aprovado, obriga as duas partes e só muda por nova negociação (CDC, art. 40, § 2º).`);
   L.push(`Garantia: 90 dias, da lei (CDC, art. 26, II)${d.garAd ? `, mais ${garAdTxt(d.garAd)} de garantia contratual` : ''}.`);
   if (d.obs.trim()) L.push('', d.obs.trim());
-  if (ajustes.pix && cob.v > 0) L.push('', `Pix (${cob.que}, ${BRL(cob.v)}): ${ajustes.pix}`);
+  if (ajustes.pix && cob.v > 0) L.push('', `Pix (${cob.que === 'a entrada' && c.pago ? 'o que falta da entrada' : cob.que}, ${BRL(cob.v)}): ${ajustes.pix}`);
   const a = assinatura(); if (a.length) L.push('', a.join(' · '));
   return L.join('\n');
 }

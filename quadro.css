@@ -6,15 +6,15 @@
    continua de onde estava quando a tela é redesenhada. */
 
 /* ---------- a moldura no Início (Anexo IX, Arts. 59 e 60): sem a barra de baixo e sem o trilho ---------- */
-body[data-tela="inicio"]{--kf-trilho-w:0px}
+body[data-tela="inicio"]{--kf-trilho-w:0px;background:var(--parede)}   /* a parede vem desde a primeira pintura (5.18.0) */
 body[data-tela="inicio"] .kf-trilho{display:none}
 body[data-tela="inicio"] .barra-app{background:transparent;box-shadow:none}
 body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 
 /* ---------- o palco ---------- */
 .qd{position:relative;height:100vh;overflow:hidden;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--qd-parede);touch-action:pan-y;-webkit-user-select:none;user-select:none;
-  --qd-parede:#E8E7E2;--qd-rasgo:#E6E2D8;--qd-etq-papel:#FFFFFF;--qd-etq-borda:#16171A;--qd-etq-tinta:#16171A;--qd-etq-cel:#EFEDE6;--qd-etq-am:#FFD21F;--qd-toque:rgba(22,23,26,.06)}
-.qd-noite{--qd-parede:#1B1D21;--qd-rasgo:#0C0D0F;--qd-etq-papel:#8C8C8A;--qd-etq-borda:#0E0F11;--qd-etq-tinta:#0E0F11;--qd-etq-cel:#84837E;--qd-etq-am:#B8960F;--qd-toque:rgba(242,241,237,.09)}
+  --qd-parede:var(--parede);--qd-toque:rgba(22,23,26,.06)}
+.qd-noite{--qd-toque:rgba(242,241,237,.09)}
 .qd-cena{position:absolute;left:0;top:0;width:390px;height:784px;transform-origin:0 0}
 .qd-palco{position:absolute;left:0;top:0;width:390px;height:784px;perspective:1100px;perspective-origin:50% 50%}
 /* as faces não escondem o verso (backface-visibility): quem decide o que fica na frente é a profundidade. Com o verso
@@ -25,7 +25,7 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
    conta que noite() faz nas cores do CSS. */
 .qd-tela3d{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
 .qd-3d .qd-tela3d{display:block}
-.qd-3d .qd-gira [data-g]:not([data-g="Moldura da caixa"]),.qd-3d .qd-gira>svg.qd-svg{display:none}
+:is(.qd-3d,.qd-carrega) .qd-gira [data-g]:not([data-g="Moldura da caixa"]),:is(.qd-3d,.qd-carrega) .qd-gira>svg.qd-svg{display:none}   /* qd-carrega: a porta ainda fechada, esperando o 3D (5.18.0) */
 .qd-noite.qd-3d .qd-palco{background:#141518}
 .qd-noite .qd-tela3d{opacity:.47}
 .qd-g{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
@@ -153,7 +153,7 @@ body[data-tela="inicio"] .barra-app .kf-marca{visibility:visible}
 .qd-tampa{animation:qd-surge .3s linear calc(2.65s + var(--qd-ja,0s)) backwards}
 @keyframes qd-surge{from{opacity:0}}
 .qd-ja .qd-tampa{animation:none}
-/* a apresentação do primeiro uso cobre a tela: a entrada espera, com o quadro fechado */
+/* a apresentação do primeiro uso cobre a tela, ou o 3D está sendo preparado: a entrada espera, com o quadro fechado */
 .qd-espera *{animation-play-state:paused!important}
 /* movimento reduzido no aparelho, animações desligadas em Ajustes e o instante de medir as linhas: tudo parado, no lugar final */
 .qd-off *,.qd-off *::before,.qd-off *::after,.qd-medindo *{animation:none!important;transition:none!important}

@@ -9,10 +9,15 @@
 const qdSub = i => [qdDisj(i), qdCond(i), qdTensao(i), i.tipo === 'circ' ? (i.dr ? 'com DR' : '') : ''].filter(Boolean).join(' · ');
 const qdNomeLin = i => qdDesc(i) || (i.tipo === 'circ' ? 'Circuito sem descrição' : QD_TIPO[i.tipo].nome);
 const qdCurto = (i, R) => i.tipo === 'reserva' ? 'RES' : R[i.id];
-// a fileira desenhada como a etiqueta: cada aparelho com a largura dos seus módulos; o que sobra fica tracejado
+// a fileira desenhada como a etiqueta: cada aparelho com a largura dos seus módulos (--g) e a letra na medida do rótulo
+// (--n letras); o que sobra fica riscado
 function qdFaixa(q, k, R, sel = '') {
   const f = q.fileiras[k], livre = q.mods - qdUsados(f);
-  const cel = i => i.tipo === 'reserva' ? `<span class="qi-cel qi-reserva${i.id === sel ? ' qi-sel' : ''}"></span>`.repeat(i.polos) : `<span class="qi-cel qi-${i.tipo}${i.id === sel ? ' qi-sel' : ''}" style="flex-grow:${i.polos};--qi-g:${i.polos}">${i.tipo === 'reserva' ? '' : `<b${R[i.id].length <= 3 * i.polos ? '' : i.polos === 1 ? ' class="qi-vert"' : ` style="font-size:${Math.max(8, Math.floor(13 * 3 * i.polos / R[i.id].length))}px"`}>${esc(R[i.id])}</b>${i.amp ? `<small>${i.amp} A</small>` : ''}`}</span>`;
+  const cel = i => {
+    const cl = i.id === sel ? ' qi-sel' : '', rot = R[i.id];
+    if (i.tipo === 'reserva') return `<span class="qi-cel qi-reserva${cl}"></span>`.repeat(i.polos);
+    return `<span class="qi-cel qi-${i.tipo}${i.polos === 1 && rot.length > 3 ? ' qi-vert' : ''}${cl}" style="flex-grow:${i.polos};--g:${i.polos};--n:${rot.length}"><b>${esc(rot)}</b><small>${i.amp ? `${i.amp} A` : ''}</small></span>`;
+  };
   return `<div class="qi-faixa${q.mods > 12 ? ' qi-longa' : ''}" aria-hidden="true" style="--qi-m:${q.mods}">${f.map(cel).join('')}${'<span class="qi-cel qi-livre"></span>'.repeat(Math.max(0, livre))}</div>`;
 }
 function qdFileira(q, k, R) {
@@ -28,7 +33,7 @@ function cartaoQuadro(q) {
   return `<button type="button" class="doc" data-abrir-q="${esc(q.id)}">
     <span class="doc-topo"><span class="doc-tipo">Quadro</span><span class="doc-etapa">${n ? plural(n, 'circuito', 'circuitos') : 'Sem circuitos'}</span></span>
     <b class="doc-nome">${esc(q.cliente.nome || q.nome)}</b>
-    <span class="doc-sub">${esc([q.cliente.nome ? q.nome : '', q.cliente.end].filter(Boolean).join(' · ') || 'Sem cliente nem endereço')}</span>
+    <span class="doc-pe"><span class="doc-sub">${esc([q.cliente.nome ? q.nome : '', q.cliente.end].filter(Boolean).join(' · ') || 'Sem cliente nem endereço')}</span></span>
     <span class="doc-prox"><span>${plural(q.fileiras.length, 'fileira', 'fileiras')} de ${q.mods} módulos</span><b>Abrir</b>${IC.seta}</span>
   </button>`;
 }
@@ -43,7 +48,7 @@ TELAS.quadro = {
         <button type="button" class="pnl-cli" data-qj="local">${IC.pessoa}<span>${temLocal ? `<b>${esc(q.cliente.nome || q.nome)}</b>${q.cliente.end ? ' · ' + esc(q.cliente.end) : ''}` : '<b class="fraco">Nome do quadro, cliente e endereço</b>'}</span>${IC.seta}</button>
         <button type="button" class="pnl-cond" data-qj="tamanho" aria-label="Tamanho do quadro: ${esc(qdResumo(q))}"><span>${esc(qdResumo(q))}</span>${IC.seta}</button>
       </section>
-      ${nCirc > 1 ? `<div class="cx">${lin('data-qj="descr"', IC.lapis, 'Descrições dos circuitos, numa tela só', `${nDesc} de ${nCirc} com descrição`, nDesc < nCirc)}</div>` : ''}
+      ${nCirc > 1 ? `<div class="cx">${lin('data-qj="descr"', IC.lapis, 'Descrições dos circuitos', `${nDesc} de ${nCirc} com descrição`, nDesc < nCirc)}</div>` : ''}
       ${q.fileiras.map((f, k) => qdFileira(q, k, R)).join('')}
       ${q.fileiras.length < QD_FILEIRAS ? KitFacil.ui.adicionar({ rotulo: 'Fileira', attrs: 'data-qfila' }) : ''}
     </main>
@@ -241,7 +246,7 @@ function janelaFolhaQd(q) {
       if (m) { if (m.dataset.qmm) q.mm = +m.dataset.qmm; else q.alt = +m.dataset.qalt; tocarQuadro(q); $$(m.dataset.qmm ? '[data-qmm]' : '[data-qalt]', j).forEach(x => x.setAttribute('aria-pressed', String(x === m))); return; }
       const b = e.target.closest('[data-qpdf]'); if (!b) return;
       const k = b.dataset.qpdf, suf = { tudo: '', etq: '-etiquetas', tampa: '-tampa', tab: '-circuitos' }[k];
-      if (await gerarPDF(null, () => montarQuadroPDF(q, QD_PARTES[k]), `Quadro${suf}-${slug(q.cliente.nome || q.nome) || 'distribuicao'}.pdf`)) fecharJanela();
+      if (await gerarPDF(b, () => montarQuadroPDF(q, QD_PARTES[k]), `Quadro${suf}-${slug(q.cliente.nome || q.nome) || 'distribuicao'}.pdf`)) fecharJanela();
     }) });
 }
 

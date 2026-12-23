@@ -58,7 +58,7 @@ const GUIA = [
     } },
   { t: 'Na visita, dá para levantar por cômodo', d: 'Em cada cômodo, o que há para fazer. O material também se conta, e a lista de compras sai pronta.',
     acao: async m => { await gNoDoc(m); await m.apontar('#conteudo [data-levantar], #conteudo .crs', 1900); } },
-  { t: 'Mude a quantidade ou o preço', d: 'Toque numa linha para mudar. Ali também fica a condição: normal, difícil ou muito difícil.',
+  { t: 'Mude a quantidade ou o preço', d: 'Toque num item para mudar. Ali também fica a condição: normal, difícil ou muito difícil.',
     acao: async m => {
       await gNoDoc(m); await m.tocar('#conteudo .itens .item:nth-child(2)', { depois: 600 });
       await m.apontar('.kf-dlg .kf-quantidade', 1200); await m.tocar('.kf-dlg [data-kf-passo="1"]', { depois: 400 });
@@ -99,7 +99,7 @@ const GUIA = [
       if (rota().nome !== 'docs') { ir('/docs', true); await m.espera(350); }
       await m.apontar('#conteudo .painel', 1700); await m.apontar('#conteudo .docs .doc', 1300);
     } },
-  { t: 'Ajuste os seus preços', d: 'Em Preços fica tudo o que você criou. Toque na linha para mudar o tempo ou o preço.',
+  { t: 'Ajuste os seus preços', d: 'Em Preços fica tudo o que você criou. Toque num item para mudar o tempo ou o preço.',
     acao: async m => {
       await gPelaBarra(m, 'precos', '#conteudo .prc-sec'); await m.tocar('#conteudo [data-fcat="c-tomadas"]', { depois: 600 });
       await m.tocar('#conteudo [data-preco]', { depois: 700 }); await m.apontar('.kf-dlg [data-it-modo]', 1500); await m.fechar();
