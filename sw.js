@@ -6,7 +6,7 @@
 // 1 kB, com a data da publicação). Se é o mesmo que ele tem, ou se a rede não responde em ESPERA, o app abre inteiro da
 // cópia. Se saiu versão nova, esta abertura vem toda da rede, já na versão nova, e o service worker novo guarda a cópia.
 // Antes, cada arquivo perguntava à rede antes de abrir: mais de 20 idas e vindas a cada abertura.
-const CACHE = 'eletrica-facil-5.18.0';
+const CACHE = 'eletrica-facil-5.18.1';
 const LIBS_CACHE = 'eletrica-facil-bibliotecas'; // não leva a versão: atualizar o app não apaga o que faz o PDF e o QR code
 const ESPERA = 1000;   // quanto a pergunta à rede pode segurar a abertura
 const APP = ['./', './index.html', './package.json', './tema.js', './estilo.css', './quadro.css', './icones.js', './motor.js', './documento.js', './quadro.js', './quadro3d.js', './vendor/three.min.js', './quadro3d/modelo.json', './quadro3d/atlas.webp', './telas.js', './circuitos.js', './raio.js', './guia.js', './casca.js', './comum/kit-facil.js', './comum/kit-facil.css', './comum/kit-jogo.js', './fonts/atkinson-hyperlegible-next.woff2', './fonts/atkinson-hyperlegible-mono.woff2', './fonts/red-hat-display.woff2', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/perigo.png'];

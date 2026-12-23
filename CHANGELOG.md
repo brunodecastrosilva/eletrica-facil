@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 5.18.1 · 2026-12-23
+
+- No celular, a janela que se abre sozinha (Novidades) não traz mais o contorno de quem usa o teclado, e digitar num
+  campo também não o liga. Com um teclado de verdade, ele aparece na primeira tecla.
+
 ## 5.18.0 · 2026-12-23
 
 Revisão do app inteiro, tela por tela e janela por janela (pedido do Bruno: "corrigir tudo o que tá ruim no app").

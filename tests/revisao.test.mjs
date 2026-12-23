@@ -72,6 +72,15 @@ test('teclado: ao excluir, o foco começa em Cancelar; depois de um filtro ou de
   await p.click('[data-filtro="rel"]'); await p.evaluate(() => redesenhar());
   assert.equal(await p.evaluate(() => { const e = document.activeElement; return e === document.body ? 'none' : getComputedStyle(e).outlineStyle; }), 'none', 'depois de um toque, sem contorno');
   assert.deepEqual(a.erros, []); await a.fechar();
+  // no celular, a janela que se abre sozinha não traz o contorno, nem o traz quem digita num campo; a tecla Tab, sim (5.18.1)
+  const c = await aparelho(amb, { toque: true }), q = c.page; await pronto(q); await comDados(q);
+  const contorno = () => q.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+  assert.equal(await q.evaluate(() => KitFacil.novidades.abrir()), true); await q.locator('.kf-dlg [data-kf-fechar][autofocus]').waitFor(); await q.waitForTimeout(450);
+  assert.equal(await contorno(), 'none', 'as Novidades abrem sem o contorno');
+  await q.keyboard.press('Tab'); assert.equal(await contorno(), 'solid', 'com o Tab, o contorno aparece');
+  await q.evaluate(() => { fecharJanela(true); ir('/precos'); }); await q.locator('#pr-q').waitFor(); await q.tap('#pr-q'); await q.keyboard.type('to');
+  assert.equal(await q.evaluate(() => document.documentElement.hasAttribute('data-toque')), true, 'digitar num campo não liga o contorno');
+  assert.deepEqual(c.erros, []); await c.fechar();
 });
 
 test('entrada paga em parte: a tela e a mensagem dizem quanto falta dela', async () => {

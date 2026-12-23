@@ -67,10 +67,13 @@ function redesenhar() {
   const el = $(marcaFoco, $('#app')); if (el && (estava || !el.matches('input,textarea,select'))) el.focus({ preventScroll: true });
 }
 /* o contorno do foco é de quem usa o teclado. No iPhone, tocar num botão não lhe dá o foco; quando o app o devolvia ao
-   controle redesenhado, o contorno aparecia depois de cada toque (5.18.0, estilo.css) */
+   controle redesenhado, o contorno aparecia depois de cada toque (5.18.0, estilo.css). Sem mouse, o app já abre assim: a
+   janela de Novidades, que se abre sozinha, vinha com o contorno no botão. Digitar num campo não conta: no celular, as
+   teclas são as do teclado da tela (5.18.1) */
 const porToque = v => document.documentElement.toggleAttribute('data-toque', v);
+if (matchMedia('(hover:none) and (pointer:coarse)').matches) porToque(true);
 addEventListener('pointerdown', () => porToque(true), { capture: true, passive: true });
-addEventListener('keydown', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) porToque(false); }, true);
+addEventListener('keydown', e => { if (e.key === 'Tab' || !(e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea'))) porToque(false); }, true);
 function aoRolar() { const b = $('.barra-app'); if (b) b.classList.toggle('kf-rolou', window.scrollY > 4); }
 window.addEventListener('scroll', aoRolar, { passive: true });
 
