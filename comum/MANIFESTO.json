@@ -1,7 +1,7 @@
 {
   "kit": "0.9.5",
   "arquivos": {
-    "kit-facil.js": "fbe5954c096d38ace6da21be5b1cde1fc7a37a43bd48e128a6b86aadb4b27771",
+    "kit-facil.js": "a0b14db0558ae75cac75837fa089246fd3247a1e63c9a5ff1cb16de086318770",
     "kit-facil.css": "ca2919d9a1a93a065687ffe1b4c82052744f2c4c8c37ceeb3431dd19e5168884",
     "kit-jogo.js": "734c45912999f01878410feed5f0593b80c32d4eddde977ade20457aa4657513",
     "servidor.mjs": "b6cc0deb2154acb2a59d00ad2223d2a69214d40c28680bc05b29777e2b273b57",
@@ -10,7 +10,7 @@
     "CODIGO.md": "2b9adf146963e09dcfc50f5fa48b9f4ae05b4b4d9efd5d1a49fcd78f17316f30",
     "ANEXOS.md": "da644328e83e9891f0066aea4bf5c0c4f0250a7050987707257d74ae4505343a",
     "LEIAME.md": "25fc7de5dc1036fd28926179e8350b05357c9e1a6b411e084415805015e8ee3d",
-    "testes/ambiente.mjs": "495b42f93cf1d09649cbabce5c9af7d7e9f2302a2714a36ec5e2af8e427a3de2",
+    "testes/ambiente.mjs": "f99ca951893289d68e4ca20b17e29b9c5736a512cb485ec41d188d01db02b64c",
     "testes/kit.test.mjs": "7d5746db769bc96792d7810651bd2e3f8b74d434e58bf54fa2239c87471c5f10",
     "testes/pagina-kit.html": "4a231c1d11efba94db3d536e21c44d03cc6900019e3f81013858ea82389fd988"
   }

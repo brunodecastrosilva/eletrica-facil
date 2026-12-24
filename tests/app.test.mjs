@@ -52,8 +52,9 @@ test('abre sem erros em celular, tablet e computador, sem rolagem lateral; topo,
     // nas outras telas principais, a navegação do Kit
     await p.evaluate(() => { location.hash = '#/docs'; }); await p.waitForTimeout(140);
     const nomes = await p.evaluate(() => [...document.querySelectorAll(innerWidth >= 768 ? '.kf-trilho [data-kf-ir]' : '.kf-nav [data-kf-ir]')].filter(b => b.getClientRects().length).map(b => (b.getAttribute('aria-label') || b.textContent).trim()));
-    for (const n of ['Início', 'Documentos', 'Preços', 'Mais', 'Novo documento']) assert.ok(nomes.some(x => x.includes(n)), `${n} na navegação (${nome}): ${nomes.join(' | ')}`);
-    assert.equal(nomes.filter(x => !x.includes('Novo')).length, 4, 'quatro seções e a ação do centro: no máximo cinco posições');
+    const largo = viewport.width >= 768;
+    for (const n of ['Início', 'Documentos', 'Preços', 'Novo documento', ...(largo ? ['Sua hora', 'Chave Pix', 'Padrões', 'Seus dados', 'Ver o guia', 'Abrir um exemplo'] : ['Mais'])]) assert.ok(nomes.some(x => x.includes(n)), `${n} na navegação (${nome}): ${nomes.join(' | ')}`);
+    if (largo) assert.ok(!nomes.includes('Mais'), 'no trilho, tudo à vista: sem Mais'); else assert.equal(nomes.filter(x => !x.includes('Novo')).length, 4, 'quatro seções e a ação do centro: no máximo cinco posições');
     assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.kf-nav .kf-nav-it:not(.kf-nav-centro) .kf-nav-l')].filter(e => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)), [], `rótulo cortado na barra de baixo (${nome})`);
     for (const h of ['#/docs', '#/precos', '#/precos/c-quadro', '#/mais', '#/ajustes']) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(140); assert.equal(await semRolagemLateral(p), true, `rolagem lateral em ${h} (${nome})`); }
     await p.evaluate(() => { criarExemplo(); }); await p.locator('#pe-doc').waitFor();
@@ -939,6 +940,25 @@ test('5.4.0: o Mais com Seu trabalho, Ajuda e Ajustes; cada atalho abre a guia c
   await p.click('[data-kf-aj-ir="pix"]'); assert.equal((await p.locator('[data-kf-aj-sec="pix"] [data-kf-aj-voltar]').innerText()).trim(), 'Ajustes');
   assert.deepEqual(a.erros, []);
   await a.fechar();
+});
+
+test('8.5.0: no computador o trilho mostra tudo, sem Mais: cada atalho abre a guia certa e fica marcado, "Falta" some ao preencher, e o fim fica no pé da tela', async () => {
+  for (const viewport of [{ width: 1280, height: 860 }, { width: 820, height: 1180 }, { width: 1280, height: 520 }]) {
+    const a = await aparelho(amb, { viewport }); const p = a.page; await pronto(p);
+    await p.evaluate(() => { ajustes.hora = 0; ajustes.pix = ''; ajustes.nome = ''; salvarAjustes(); });
+    const marcados = () => p.evaluate(() => [...document.querySelectorAll('#trilho [aria-current="page"]')].map(b => b.id.replace('kf-trilho-', '')));
+    assert.deepEqual(await p.locator('#trilho .trilho-v').allTextContents(), ['Falta', 'Falta', 'Falta']);
+    if (viewport.height > 700) assert.ok(await p.evaluate(() => innerHeight - document.querySelector('#kf-trilho-ajustes').getBoundingClientRect().bottom <= 24), 'Ajustes no pé');
+    assert.ok(await p.evaluate(() => [...document.querySelectorAll('#trilho .kf-trilho-it')].every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().height <= 46)), 'nenhum nome quebrado ou cortado');
+    for (const s of ['cobranca', 'pix', 'padrao', 'conta']) {
+      await p.click('#kf-trilho-aj-' + s); assert.ok(await esperar(() => p.evaluate(x => document.querySelector('[data-kf-aj]')?.dataset.ativa === x, s)), `abre ${s}`);
+      assert.ok(await esperar(async () => (await marcados()).join() === 'aj-' + s), `${s} marcado: ${await marcados()}`);
+    }
+    await p.evaluate(() => { ajustes.pix = 'carlos@exemplo.com'; salvarAjustes(); }); assert.equal(await p.locator('#trilho .trilho-v').count(), 2);
+    await p.click('#kf-trilho-docs'); assert.ok(await esperar(async () => (await marcados()).join() === 'docs'));
+    await p.click('#kf-trilho-ajustes'); assert.ok(await esperar(async () => (await marcados()).join() === 'ajustes'), `${await marcados()}`);
+    assert.deepEqual(a.erros, []); await a.fechar();
+  }
 });
 
 test('8.1.0: o Início mostra o que fazer agora, sem valores em dinheiro, e cada passo abre a janela certa; começo vazio; quadro 3D fora', async () => {

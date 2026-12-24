@@ -162,7 +162,8 @@ export async function conferirNavAjustes(page) {
         const fim = cont.querySelector('.kf-trilho-fim'), aj = fim && fim.querySelector('[data-kf="ajustes"]');
         if (!aj || !vis(aj)) erros.push('trilho sem Ajustes no pé');
         else if (itens[itens.length - 1] !== aj) erros.push('Ajustes não é o último item do trilho');
-        if (!fim || !fim.querySelector('[data-kf-ir="mais"]')) erros.push('trilho sem Mais no pé');
+        if (!fim || (!cont.querySelector('.kf-trilho-grupo') && !fim.querySelector('[data-kf-ir="mais"]'))) erros.push('trilho sem Mais no pé e sem os atalhos à vista');
+        if (fim && innerHeight - fim.getBoundingClientRect().bottom > 40 && cont.querySelector('.kf-trilho-grupo')) erros.push('o fim do trilho não está no pé da tela');
         return { erros, onde: 'trilho' };
       }
       if (itens.length > 5) erros.push(`barra de baixo com ${itens.length} itens (máximo 5)`);

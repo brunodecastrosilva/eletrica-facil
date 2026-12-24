@@ -3091,7 +3091,8 @@
      barra({ itens: [{ id, rotulo, icone, atual }], centro: { id, rotulo, icone, atual, selo, nome }, mais: { atual } })
        até 5 posições: dois itens, a ação principal no centro, um item e "Mais" (que é uma tela, com os Ajustes por último).
      trilho({ destaque: { id, rotulo, icone, atual, selo }, itens: [...], mais: { atual } }): a marca fica no app;
-       no pé, Mais e Ajustes.
+       no pé, Mais e Ajustes. Com grupo: { titulo, itens } e fim: [itens] (8.5.0), o trilho mostra direto o que o
+       celular guarda no Mais, e o Mais sai dele.
      Os botões levam data-kf-ir="<id>" (o app abre a tela) e id "kf-nav-<id>" ou "kf-trilho-<id>". */
   const itNav = (pre, { id, rotulo, icone = '', atual = false, selo = '', nome = '' }, cls = '') => `<button type="button" class="${pre}-it ${cls}" data-kf-ir="${esc(id)}" id="${pre}-${esc(id)}"${atual ? ' aria-current="page"' : ''}${nome ? ` aria-label="${esc(nome)}"` : ''}>${icone}<span class="${pre}-l">${esc(rotulo)}</span>${selo}</button>`;
   function barraHTML({ itens = [], centro = null, mais = {} } = {}) {
@@ -3099,10 +3100,11 @@
     const c = centro ? `<button type="button" class="kf-nav-it kf-nav-centro" data-kf-ir="${esc(centro.id)}" id="kf-nav-${esc(centro.id)}"${centro.atual ? ' aria-current="page"' : ''} aria-label="${esc(centro.nome || centro.rotulo)}"><span class="kf-nav-bola">${centro.icone || IC.soma}</span>${centro.selo || ''}<span class="kf-nav-l kf-so-leitor">${esc(centro.rotulo)}</span></button>` : '';
     return `<div class="kf-nav-in${centro ? ' kf-nav-com-centro' : ''}">${itens.slice(0, meio).map(it).join('')}${c}${itens.slice(meio).map(it).join('')}${it({ id: 'mais', rotulo: 'Mais', icone: IC.mais, atual: !!mais.atual || !!(C.emAjustes && C.emAjustes()) })}</div>`;
   }
-  function trilhoHTML({ destaque = null, itens = [], mais = {} } = {}) {
-    const em = !!(C.emAjustes && C.emAjustes());
-    return `${destaque ? itNav('kf-trilho', destaque, 'kf-trilho-destaque') : ''}${itens.map(x => itNav('kf-trilho', x)).join('')}
-      <div class="kf-trilho-fim">${itNav('kf-trilho', { id: 'mais', rotulo: 'Mais', icone: IC.mais, atual: !!mais.atual && !em })}<button type="button" class="kf-trilho-it" data-kf="ajustes" id="kf-trilho-ajustes"${em ? ' aria-current="page"' : ''}>${IC.ajustes}<span class="kf-trilho-l">Ajustes</span></button></div>`;
+  function trilhoHTML({ destaque = null, itens = [], mais = {}, grupo = null, fim = null } = {}) {
+    const em = !!(C.emAjustes && C.emAjustes()) && !(grupo && grupo.itens.some(x => x.atual));
+    const doGrupo = grupo ? `<div class="kf-trilho-grupo" role="group" aria-label="${esc(grupo.titulo)}"><p class="kf-trilho-tit" aria-hidden="true">${esc(grupo.titulo)}</p>${grupo.itens.map(x => itNav('kf-trilho', x)).join('')}</div>` : '';
+    return `${destaque ? itNav('kf-trilho', destaque, 'kf-trilho-destaque') : ''}${itens.map(x => itNav('kf-trilho', x)).join('')}${doGrupo}
+      <div class="kf-trilho-fim">${fim ? fim.map(x => itNav('kf-trilho', x)).join('') : itNav('kf-trilho', { id: 'mais', rotulo: 'Mais', icone: IC.mais, atual: !!mais.atual && !em })}<button type="button" class="kf-trilho-it" data-kf="ajustes" id="kf-trilho-ajustes"${em ? ' aria-current="page"' : ''}>${IC.ajustes}<span class="kf-trilho-l">Ajustes</span></button></div>`;
   }
   /* a tela "Mais": linhas para o que não cabe na barra e, por último, os Ajustes (Art. 60, II).
      linhas: [{ id, titulo, texto, icone }] (data-kf-ir) ou { kf: 'acao' } para ações do Kit. */

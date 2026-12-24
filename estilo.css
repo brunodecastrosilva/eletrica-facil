@@ -337,6 +337,12 @@ body:not(.kf-com-guia):is([data-tela="doc"],[data-tela="quadro"]) .kf-toast{bott
 .kf-nav-centro .kf-nav-bola > svg{color:var(--sup)!important}
 .kf-trilho-it.kf-trilho-destaque,.kf-trilho-it.kf-trilho-destaque:hover{background:var(--tinta);color:var(--sup)}
 .kf-trilho-it.kf-trilho-destaque > svg{color:var(--sup)!important}
+/* o trilho inteiro (8.5.0): a lista vai até o pé, onde ficam a ajuda e os Ajustes; no meio, "Seu trabalho" */
+.trilho-lista{flex:1 0 auto;display:flex;flex-direction:column;gap:2px}
+.kf-trilho-grupo{display:flex;flex-direction:column;gap:2px;margin:14px 0 16px}
+.kf-trilho-tit{margin:0;padding:0 12px 6px;font-size:14px;font-weight:600;color:var(--apoio)}
+.kf-trilho-l{flex:1;min-width:0}
+.trilho-v{flex:none;font-size:14px;font-weight:700;color:var(--apoio)}
 /* celular de 320 px: o Kit corta o rótulo que não cabe ("Documen…"); só nessa largura a letra diminui (Art. 30-A, no README) */
 @media (max-width:359px){.kf-nav-com-centro .kf-nav-it{padding-left:0;padding-right:0;letter-spacing:-.02em}.kf-nav-in.kf-nav-com-centro{grid-template-columns:.9fr 1.3fr 60px 1fr .8fr}.kf-nav-l{font-size:10px;overflow:visible;text-overflow:clip}
   :root{--borda:12px}.kf-titulo{font-size:30px}
@@ -574,9 +580,7 @@ body:not(.kf-com-guia):is([data-tela="doc"],[data-tela="quadro"]) .kf-toast{bott
   .kf-gv-player{left:calc(var(--kf-trilho-w) + 16px)}
   /* --- */
   .kf-trilho-fim{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1px solid var(--kf-nav-linha,var(--kf-line))}
-    .kf-trilho-it.kf-trilho-destaque{background:var(--kf-comecar);color:var(--kf-comecar-ink);margin:6px 0 10px}
-    .kf-trilho-it.kf-trilho-destaque > svg{color:var(--kf-comecar-ink)!important}
-    .kf-trilho-it.kf-trilho-destaque:hover{background:var(--kf-comecar);filter:brightness(1.06);color:var(--kf-comecar-ink)}
+    .kf-trilho-it.kf-trilho-destaque{margin:6px 0 10px}
     .kf-trilho-it .kf-nav-selo{position:static;margin-left:auto;box-shadow:none}
   /* --- */
   :root{--kf-pe-h:0px}

@@ -77,17 +77,45 @@ function aoRolar() { const b = $('.barra-app'); if (b) b.classList.toggle('kf-ro
 window.addEventListener('scroll', aoRolar, { passive: true });
 
 /* ---------- navegação: a barra de baixo e o trilho são os do Kit ----------
-   Início, Documentos, o documento novo no centro, Preços e Mais (guia, exemplo e Ajustes). */
+   No celular: Início, Documentos, o documento novo no centro, Preços e Mais (guia, exemplo e Ajustes). No trilho (tablet
+   e computador) há espaço: o que o Mais guarda aparece direto, e o Mais sai (8.5.0). */
 const ROTAS = { inicio: '/', docs: '/docs', precos: '/precos', mais: '/mais' };
 function pintarNav(r = rota()) {
   const n = r.nome, it = (id, rotulo, icone, atual) => ({ id, rotulo, icone, atual });
   const itens = [it('inicio', 'Início', IC.inicio, n === 'inicio'), it('docs', 'Documentos', IC.docs, n === 'docs' || n === 'doc' || n === 'quadro'), it('precos', 'Preços', IC.precos, n === 'precos' || n === 'cat')];
   const html = KitFacil.nav.barra({ itens, centro: { id: 'novo', rotulo: 'Novo', nome: 'Novo documento', icone: IC.soma }, mais: { atual: n === 'mais' } });
   const nav = $('#nav'); if (nav.dataset.h !== html) { nav.innerHTML = html; nav.dataset.h = html; }
-  const lado = KitFacil.nav.trilho({ destaque: { id: 'novo', rotulo: 'Novo documento', icone: IC.soma }, itens, mais: { atual: n === 'mais' } });
-  const t = $('#trilho-lista'); if (t.dataset.h !== lado) { t.innerHTML = lado; t.dataset.h = lado; }
+  if (n !== 'ajustes') ajDoTrilho = '';
+  const v = (tx, falta) => tx ? `<span class="trilho-v${falta ? ' falta' : ' num'}">${esc(tx)}</span>` : '', aj = (sec, rotulo, icone, selo) => ({ id: 'aj-' + sec, rotulo, icone, atual: ajDoTrilho === sec, selo });
+  const lado = KitFacil.nav.trilho({ destaque: { id: 'novo', rotulo: 'Novo documento', icone: IC.soma }, itens,
+    grupo: { titulo: 'Seu trabalho', itens: [
+      aj('cobranca', 'Sua hora', ic(ICONES_AJ.cobranca), v(ajustes.hora ? '' : 'Falta', true)),
+      aj('pix', 'Chave Pix', ic(ICONES_AJ.pix), v(ajustes.pix.trim() ? '' : 'Falta', true)),
+      aj('padrao', 'Padrões', ic(ICONES_AJ.padrao), ''),
+      aj('conta', 'Seus dados', IC.pessoa, v(dadosOk() ? '' : 'Falta', true))] },
+    fim: [it('guia', 'Ver o guia', IC.guia), it('exemplo', 'Abrir um exemplo', IC.exemplo)] });
+  const t = $('#trilho-lista');
+  if (t.dataset.h !== lado) {
+    // o item tocado continua com o foco depois de redesenhado
+    const f = t.contains(document.activeElement) ? document.activeElement.id : '';
+    t.innerHTML = lado; t.dataset.h = lado; if (f) document.getElementById(f)?.focus({ preventScroll: true });
+  }
 }
+/* do trilho direto para uma guia dos Ajustes (8.5.0); ajDoTrilho diz qual item do trilho fica marcado */
+let ajDoTrilho = '';
+function abrirAjusteDoTrilho(sec) {
+  ajDoMais = false;
+  const abrir = () => { ajDoTrilho = sec; KitFacil.ajustes.abrir(sec); pintarNav(); };
+  if (rota().nome === 'ajustes') return abrir();
+  ir('/ajustes', true); requestAnimationFrame(abrir);
+}
+// dentro dos Ajustes, trocar de guia pela lista também acerta o item marcado no trilho
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-kf-aj-ir], [data-kf-aj-voltar], #kf-trilho-ajustes'); if (!b || rota().nome !== 'ajustes') return;
+  const s = b.dataset.kfAjIr || ''; ajDoTrilho = ['cobranca', 'pix', 'padrao', 'conta'].includes(s) ? s : ''; pintarNav();
+});
 function irPara(id) {
+  if (id.startsWith('aj-')) return abrirAjusteDoTrilho(id.slice(3));
   if (id === 'novo') return janelaNovo();
   if (id === 'guia') return guiaIniciar();
   if (id === 'exemplo') return criarExemplo();
@@ -247,7 +275,7 @@ TELAS.ajustes = {
           { id: 'raio', titulo: 'Animações e apresentação', icone: ICONES_AJ.raio, resumo: S.raio, html: bloco('Um raio de vez em quando', `<label class="aj-chave"><span class="aj-chave-tx"><b>Soltar raios</b><small>Cai sozinho, de tempos em tempos. É enfeite: não recebe toque e some em um segundo.</small></span>${KitFacil.ui.chave({ attrs: 'id="aj-raio"', on: Raio.ligado() })}</label>
               <button type="button" class="kf-btn kf-sec" id="aj-raio-ver">Soltar um raio agora</button>
               ${semMovimento() ? '<p class="kf-ajuda">Seu aparelho pede menos movimento, então os raios ficam desligados.</p>' : ''}`)
-            + bloco('Apresentação', '<p class="kf-ajuda">A primeira tela do app e o convite para fazer o guia. O exemplo fica em Mais.</p><button type="button" class="kf-btn kf-sec" id="aj-abertura">Rever a apresentação</button>') },
+            + bloco('Apresentação', '<p class="kf-ajuda">A primeira tela do app e o convite para fazer o guia. O exemplo fica no menu (no celular, em Mais).</p><button type="button" class="kf-btn kf-sec" id="aj-abertura">Rever a apresentação</button>') },
         ],
       })}
     </main>`;
@@ -408,7 +436,7 @@ function guiaIniciar() {
       const r = dadosReais; dadosReais = null;
       guiaPor(r); semSalvar = false;
       history.replaceState({ d: 0 }, '', '#/'); fecharJanela(true); desenhar();
-      if (concluiu) aviso('Guia concluído. Para rever, toque em Mais e em Ver o guia.');
+      if (concluiu) aviso($('#trilho').getClientRects().length ? 'Guia concluído. Para rever, clique em Ver o guia, no menu ao lado.' : 'Guia concluído. Para rever, toque em Mais e em Ver o guia.');
     },
   });
 }

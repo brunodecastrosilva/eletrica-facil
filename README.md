@@ -218,7 +218,7 @@ O modo sem internet (service worker) funciona em `https` e em `localhost`.
   (contraste acima de 12:1). Vermelho só para excluir.
 - **Navegação (Art. 60):** Início, Documentos, o documento novo no centro, Preços e Mais. No tablet (a partir de 768 px)
   e no computador, o trilho lateral (5.3.1).
-- **Mais (5.4.0):** "Seu trabalho" (Hora e cobrança, Chave Pix, Padrões do documento, Seus dados e logotipo, com o valor
+- **Mais (5.4.0), só no celular:** no trilho, os mesmos atalhos aparecem direto, e o Mais não existe (8.5.0). Tem "Seu trabalho" (Hora e cobrança, Chave Pix, Padrões do documento, Seus dados e logotipo, com o valor
   ou "Falta" à direita; cada uma abre a guia dos Ajustes, e a volta leva ao Mais), "Ajuda" (o guia e o exemplo) e, por
   último, Ajustes.
 - **Telas internas (Art. 64, parágrafo único):** o documento e a categoria de preços têm, no pé, uma faixa da cor da tela

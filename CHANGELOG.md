@@ -3,6 +3,14 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.5.0 · 2026-12-24
+
+- No computador e no tablet, o Mais saiu do menu ao lado: o que ele guardava aparece direto. Em "Seu trabalho" ficam Sua
+  hora, Chave Pix, Padrões e Seus dados, com "Falta" no que não foi preenchido. No pé, Ver o guia, Abrir
+  um exemplo e Ajustes. No celular, o Mais continua, porque a barra de baixo só tem cinco lugares.
+- O fim do menu ao lado voltou para o pé da tela; ele ficava colado aos outros itens, no alto.
+- No tablet, o botão Novo documento fica na cor da tinta, como no computador.
+
 ## 8.4.0 · 2026-12-24
 
 - A folha do quadro sai igual ao modelo de etiquetas do Bruno (PDFs de 26/11/2026): as fontes do app dentro do PDF, o

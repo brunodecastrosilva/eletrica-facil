@@ -107,6 +107,6 @@ const GUIA = [
       if (rota().nome !== 'inicio') { ir('/', true); await m.espera(350); }
       await m.apontar('#in-qdr', 1900);
     } },
-  { t: 'Seu nome e seu Pix', d: 'Em Mais, Ajustes: os seus dados saem nos documentos, e a chave Pix faz o QR code.',
-    acao: async m => { if (rota().nome !== 'mais') { ir('/mais', true); await m.espera(350); } await m.apontar('#conteudo .kf-mais [data-kf="ajustes"]', 1900); } },
+  { t: 'Seu nome e seu Pix', d: 'Os seus dados saem nos documentos, e a chave Pix faz o QR code. No celular, ficam em Mais.',
+    acao: async m => { const l = $('#kf-trilho-aj-pix'); if (gVisivel(l)) { await m.apontar('#kf-trilho-aj-conta', 1100); return m.apontar('#kf-trilho-aj-pix', 1100); } if (rota().nome !== 'mais') { ir('/mais', true); await m.espera(350); } await m.apontar('#conteudo .kf-mais [data-kf="ajustes"]', 1900); } },
 ];

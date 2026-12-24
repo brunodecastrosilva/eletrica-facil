@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '8.4.0';
+const VERSAO = '8.5.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -361,9 +361,9 @@ const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').leng
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
 // só as da versão atual: é o que o Kit mostra. As anteriores estão no CHANGELOG.md
-const NOVIDADES = [{ versao: '8.4.0', itens: [
-  'A folha do quadro tem desenho novo: etiquetas, Advertência, Perigo e tabela, com as fontes do app.',
-  'Na folha do quadro, dá para escolher o texto da Advertência: o resumido ou o da NBR 5410.',
+const NOVIDADES = [{ versao: '8.5.0', itens: [
+  'No computador e no tablet, o menu ao lado mostra tudo direto: a hora, o Pix, os padrões, os seus dados e o guia.',
+  'A folha do quadro tem desenho novo, e dá para escolher o texto da Advertência: o resumido ou o da NBR 5410.',
 ] }];
 // quem ainda vai ver a apresentação não recebe a janela de Novidades do Kit por cima dela
 if (String(LS.get('abertura', '')) !== '1' && !(navigator.webdriver && !window.EF_TESTE_ABERTURA)) { try { localStorage.setItem('kitfacil.eletrica-facil.visto', JSON.stringify(VERSAO)); } catch {} }
@@ -432,7 +432,7 @@ function carimbar(tipo) {
   if (mudou) { SY.salvar(); if (SY.ligada()) SY.agendar(); }
 }
 const cheio = ok => { if (!ok) aviso('Não foi possível salvar: o armazenamento do aparelho está cheio.'); return ok; };
-const salvarAjustes = () => { carimbar('ajustes'); return LS.set('ajustes', ajustes); };
+const salvarAjustes = () => { carimbar('ajustes'); const r = LS.set('ajustes', ajustes); if (typeof pintarNav === 'function' && $('#trilho-lista')) pintarNav(); return r; };
 const salvarPrecos = () => { carimbar('precos'); carimbar('cats'); return cheio(LS.set('precos', precos) && LS.set('cats', cats)); };
 const salvarDocs = () => { carimbar('docs'); return cheio(LS.set('docs', docs)); };
 const salvarQuadros = () => { carimbar('quadros'); return cheio(LS.set('quadros', quadros)); };
