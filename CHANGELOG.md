@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.9.0 · 2026-12-24
+
+- Na janela da folha do quadro, duas escolhas novas, guardadas em cada quadro: uma folha só ou folhas separadas, e com ou
+  sem a etiqueta RESERVA nas pontas das tiras. De fábrica, uma folha só e sem a reserva.
+
 ## 8.8.0 · 2026-12-24
 
 - "Tudo" sai numa folha A4 só, quando cabe, para gastar uma folha de adesivo: as tiras vão sem a reserva das pontas, e os

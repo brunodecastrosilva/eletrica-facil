@@ -215,17 +215,19 @@ function janelaFolhaQd(q) {
   const op = (k, icone, titulo, texto) => `<button type="button" class="opcao" data-qpdf="${k}"><span class="op-ic">${icone}</span><span class="op-tx"><b>${titulo}</b><small>${texto}</small></span>${IC.seta}</button>`;
   janela({ titulo: 'Folha do quadro', sub: 'Em PDF, para imprimir em tamanho real (100%).',
     corpo: `<div class="opcoes">
-      ${op('tudo', IC.pdf, 'Tudo', 'Etiquetas, avisos e legenda, numa folha só quando cabe.')}
+      ${op('tudo', IC.pdf, 'Tudo', 'Etiquetas, avisos e legenda, num arquivo só.')}
       ${op('etq', IC.lista, 'Etiquetas das fileiras', 'Uma tira por fileira, em tamanho real, com a régua de conferência.')}
       ${op('tampa', IC.escudo, 'Advertência e Perigo', 'As duas etiquetas da tampa, com o seu nome e telefone.')}
       ${qdLegenda(q).length ? op('leg', IC.docs, 'Legenda', 'O que é C1, C2, C3… Para colar na parte interna da tampa.') : ''}
     </div>
+    <div class="kf-campo"><span class="kf-rotulo">Folhas, em Tudo</span>${segmento('Folhas, em Tudo', 'qfo', [['uma', 'Uma só'], ['sep', 'Separadas']], q.folha)}<span class="kf-ajuda">Uma só economiza adesivo, sem mudar os tamanhos: o corte é na moldura. Se não couber, saem mais folhas.</span></div>
+    <div class="kf-campo"><span class="kf-rotulo">Etiqueta RESERVA nas pontas</span>${segmento('Etiqueta RESERVA nas pontas', 'qre', [['sem', 'Sem'], ['com', 'Com']], q.res)}<span class="kf-ajuda">Sem ela, a tira começa no primeiro aparelho da fileira.</span></div>
     <div class="kf-campo"><span class="kf-rotulo">Texto da Advertência</span>${segmento('Texto da Advertência', 'qadv', [['modelo', 'Resumido'], ['norma', 'Da NBR 5410']], q.adv)}<span class="kf-ajuda">A NBR 5410 (6.5.4.10) pede o texto dela, na íntegra, nos quadros de casas e apartamentos.</span></div>
     <div class="kf-campo"><span class="kf-rotulo">Largura de cada módulo na etiqueta</span>${segmento('Largura de cada módulo', 'qmm', [[18, '18 mm'], [17.5, '17,5 mm']], q.mm)}</div>
-    <div class="kf-campo"><span class="kf-rotulo">Altura da etiqueta</span>${segmento('Altura da etiqueta', 'qalt', QD_ALTURAS.map(a => [a, a + ' mm']), q.alt)}<span class="kf-ajuda">A folha traz uma régua: se ela tiver no papel a medida que está escrita, a impressão saiu em tamanho real.</span></div>`,
+    <div class="kf-campo"><span class="kf-rotulo">Altura da etiqueta</span>${segmento('Altura da etiqueta', 'qalt', QD_ALTURAS.map(a => [a, a + ' mm']), q.alt)}<span class="kf-ajuda">A folha traz uma régua: se ela tiver no papel a medida que está escrita, a impressão saiu em tamanho real. Vale testar em papel comum antes do adesivo.</span></div>`,
     aoMontar: j => j.addEventListener('click', async e => {
-      const m = e.target.closest('[data-qmm],[data-qalt],[data-qadv]');
-      if (m) { const k = ['qmm', 'qalt', 'qadv'].find(x => m.dataset[x]); if (k === 'qmm') q.mm = +m.dataset.qmm; else if (k === 'qalt') q.alt = +m.dataset.qalt; else q.adv = m.dataset.qadv; tocarQuadro(q); $$(`[data-${k}]`, j).forEach(x => x.setAttribute('aria-pressed', String(x === m))); return; }
+      const m = e.target.closest('[data-qmm],[data-qalt],[data-qadv],[data-qfo],[data-qre]');
+      if (m) { const k = ['qmm', 'qalt', 'qadv', 'qfo', 'qre'].find(x => m.dataset[x]); if (k === 'qmm') q.mm = +m.dataset.qmm; else if (k === 'qalt') q.alt = +m.dataset.qalt; else if (k === 'qfo') q.folha = m.dataset.qfo; else if (k === 'qre') q.res = m.dataset.qre; else q.adv = m.dataset.qadv; tocarQuadro(q); $$(`[data-${k}]`, j).forEach(x => x.setAttribute('aria-pressed', String(x === m))); return; }
       const b = e.target.closest('[data-qpdf]'); if (!b) return;
       const k = b.dataset.qpdf, suf = { tudo: '', etq: '-etiquetas', tampa: '-tampa', leg: '-legenda' }[k];
       if (await gerarPDF(b, () => montarQuadroPDF(q, QD_PARTES[k]), `Quadro${suf}-${slug(q.cliente.nome || q.nome).replace(/^quadro-(de-)?/, '') || 'distribuicao'}.pdf`)) fecharJanela();
@@ -252,6 +254,13 @@ function qdPosicoes(q, f) {
   const L = f.flatMap(i => i.tipo === 'reserva' ? Array.from({ length: i.polos }, () => ({ tipo: 'reserva', polos: 1 })) : [i]);
   for (let x = q.mods - qdUsados(f); x > 0; x--) L.push({ tipo: 'reserva', polos: 1 });
   return L;
+}
+// a tira de cada fileira; "sem" tira a reserva das pontas, e a fileira vazia não sai (a menos que o quadro todo esteja vazio)
+function qdTiras(q) {
+  const P = q.fileiras.map((f, k) => ({ k, L: qdPosicoes(q, f) }));
+  if (q.res === 'com' || !qdItens(q).some(i => i.tipo !== 'reserva')) return P;
+  P.forEach(({ L }) => { while (L.length && L[0].tipo === 'reserva') L.shift(); while (L.length && L[L.length - 1].tipo === 'reserva') L.pop(); });
+  return P.filter(t => t.L.length);
 }
 /* a legenda: o que cada etiqueta quer dizer, na língua de quem mora. A reserva não entra, os DPS são um item só, e circuitos
    seguidos com a mesma descrição se juntam ("C13 a C15"). O circuito sem descrição sai com uma linha para escrever à caneta. */
@@ -283,15 +292,15 @@ function carregarPecasQd() {
   return qdPecas;
 }
 // "Tudo" tenta primeiro uma folha só (8.8.0): quem imprime em papel adesivo gasta uma folha, não duas
-async function montarQuadroPDF(q, partes = QD_PARTES.tudo, uma = partes.length === 3) {
+async function montarQuadroPDF(q, partes = QD_PARTES.tudo, uma = partes.length === 3 && q.folha !== 'sep') {
   const [JsPDF, P] = await Promise.all([carregarPDF(), carregarPecasQd()]);
   const mm = q.mm, alt = q.alt, M = 10, R = qdRotulos(q), hoje = dataBR(Date.now()), resp = qdResponsavel();
   const num1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
   // cada fileira é uma tira; a mais larga que a folha deitada sai em partes, cortadas entre dois aparelhos
   const porTira = Math.floor(281 / mm), tiras = [];
-  q.fileiras.forEach((f, k) => {
+  qdTiras(q).forEach(({ k, L }) => {
     const T = [[]]; let u = 0;
-    qdPosicoes(q, f).forEach(i => { if (u + i.polos > porTira) { T.push([]); u = 0; } T[T.length - 1].push(i); u += i.polos; });
+    L.forEach(i => { if (u + i.polos > porTira) { T.push([]); u = 0; } T[T.length - 1].push(i); u += i.polos; });
     T.forEach((itens, n) => { const w = soma(itens.map(i => i.polos)) * mm; tiras.push({ itens, w, nome: `Fileira ${k + 1}${T.length > 1 ? `, parte ${n + 1} de ${T.length}` : ''} · ${num1(w)} × ${alt} mm` }); });
   });
   // em pé quando as tiras cabem na largura (a tampa entra na mesma folha, se houver altura); deitada quando não cabem
@@ -426,10 +435,10 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo, uma = partes.length =
   }
 
   /* ---------- tudo numa folha A4 em pé, em tamanho real ----------
-     À esquerda, os avisos e a legenda, sem a folga em volta (o corte é na moldura); as tiras vão sem a reserva das pontas,
+     À esquerda, os avisos e a legenda, sem a folga em volta (o corte é na moldura); as tiras vão
      deitadas no alto ou de pé na faixa que sobra à direita. Se não couber, a folha sai como antes, em mais de uma. */
   if (uma) {
-    const T = q.fileiras.map(f => { const L = qdPosicoes(q, f); while (L.length && L[0].tipo === 'reserva') L.shift(); while (L.length && L[L.length - 1].tipo === 'reserva') L.pop(); return { L, w: soma(L.map(i => i.polos)) * mm }; }).filter(t => t.w);
+    const T = qdTiras(q).map(({ L }) => ({ L, w: soma(L.map(i => i.polos)) * mm }));
     const A = legendas(), V = 3, XV = 188, ALTO = 279, fixo = 85 + V + 57.5 + (A.length ? V + A[0].h - 6 : 0); let melhor = null;
     if (A.length < 2) for (let b = 0; b < 1 << T.length; b++) {
       const pe = T.filter((_, k) => b >> k & 1), dt = T.filter((_, k) => !(b >> k & 1));

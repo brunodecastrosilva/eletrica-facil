@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '8.8.0';
+const VERSAO = '8.9.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -329,7 +329,7 @@ function acertaQuadro(q) {
   const fileira = f => { let u = 0; return (Array.isArray(f) ? f : []).map(acertaItemQd).filter(i => (u += i.polos) <= mods || ((u -= i.polos), false)); };
   const F = (Array.isArray(q.fileiras) ? q.fileiras : []).slice(0, QD_FILEIRAS).map(fileira);
   return { id: idOk(q.id) || uid(), nome: txt(q.nome).trim().slice(0, 40) || 'Quadro de distribuição', cliente: { nome: txt(c.nome), fone: txt(c.fone), end: txt(c.end) },
-    doc: idOk(q.doc), mods, mm: +q.mm === 17.5 ? 17.5 : 18, alt: QD_ALTURAS.includes(+q.alt) ? +q.alt : 15, adv: q.adv === 'norma' ? 'norma' : 'modelo', fileiras: F.length ? F : [[]], criado: num(q.criado) || Date.now(), mudou: num(q.mudou) || Date.now() };
+    doc: idOk(q.doc), mods, mm: +q.mm === 17.5 ? 17.5 : 18, alt: QD_ALTURAS.includes(+q.alt) ? +q.alt : 15, adv: q.adv === 'norma' ? 'norma' : 'modelo', folha: q.folha === 'sep' ? 'sep' : 'uma', res: q.res === 'com' ? 'com' : 'sem', fileiras: F.length ? F : [[]], criado: num(q.criado) || Date.now(), mudou: num(q.mudou) || Date.now() };
 }
 let quadros = LS.get('quadros', null);
 quadros = (Array.isArray(quadros) ? quadros : []).map(acertaQuadro);
@@ -356,7 +356,8 @@ const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').leng
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
 // só as da versão atual: é o que o Kit mostra. As anteriores estão no CHANGELOG.md
-const NOVIDADES = [{ versao: '8.8.0', itens: [
+const NOVIDADES = [{ versao: '8.9.0', itens: [
+  'Na folha do quadro, você escolhe: numa folha só ou separadas, e com ou sem a etiqueta RESERVA nas pontas.',
   'A folha do quadro sai inteira numa página só, quando cabe: etiquetas, avisos e legenda.',
   'A folha do quadro traz uma legenda para colar na tampa, ao lado dos avisos: o que é C1, C2, C3.',
   'O quadro só identifica: saíram a corrente, o condutor e a tensão.',

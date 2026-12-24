@@ -1147,7 +1147,7 @@ test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com 
   await p.click('#pe-qd [data-qprox="pdf"]'); assert.deepEqual(await p.locator('.kf-dlg [data-qpdf]').evaluateAll(B => B.map(b => b.dataset.qpdf)), ['tudo', 'etq', 'tampa', 'leg']); await fecharJanela(p);
   const r = await p.evaluate(async () => {
     const q = getQuadro(rota().id), o = {}, tx = () => window.__pdf.t.join('\n');
-    await montarQuadroPDF(q); o.tudo = tx(); o.pgs = window.__pdf.pg;
+    await montarQuadroPDF(q); o.tudo = tx(); o.pgs = window.__pdf.pg; q.folha = 'sep'; await montarQuadroPDF(q); o.sep = window.__pdf.pg; q.folha = 'uma'; await montarQuadroPDF(q, ['etq']); o.semRes = tx(); q.res = 'com';
     await montarQuadroPDF(q, ['etq']); o.etq = tx(); await montarQuadroPDF(q, ['tampa']); o.resumo = tx(); q.adv = 'norma'; await montarQuadroPDF(q, ['tampa']); o.tampa = tx(); q.adv = 'modelo'; await montarQuadroPDF(q, ['leg']); o.leg = tx();
     o.linhas = qdLegenda(q).map(l => l.rot + '|' + l.desc);
     // circuitos seguidos e iguais se juntam; a nota do DR só sai quando uns têm e outros não
@@ -1157,7 +1157,7 @@ test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com 
     const G = acertaQuadro({ mods: 36, fileiras: Array.from({ length: 6 }, (_, f) => Array.from({ length: 36 }, (_, k) => ({ tipo: 'circ', desc: `Circuito ${f}-${k}` }))) }); await montarQuadroPDF(G, ['leg']); o.grande = [window.__pdf.t.filter(s => /^Circuito \d-/.test(s)).length, window.__pdf.pg];
     return o;
   });
-  assert.equal(r.pgs, 1, 'tudo numa folha só, quando cabe (8.8.0)'); for (const t of ['ADVERTÊNCIA', 'PERIGO', 'LEGENDA', 'GERAL', 'C3']) assert.ok(r.tudo.includes(t), `a folha única sem "${t}"`);
+  assert.equal(r.pgs, 1, 'tudo numa folha só, quando cabe (8.8.0)'); assert.ok(r.sep > 1, 'separadas, saem em mais de uma'); assert.ok(!/RESERVA/.test(r.semRes) && /Fileira 1 · 180 × 15 mm/.test(r.semRes), 'sem a reserva das pontas'); for (const t of ['ADVERTÊNCIA', 'PERIGO', 'LEGENDA', 'GERAL', 'C3']) assert.ok(r.tudo.includes(t), `a folha única sem "${t}"`);
   const um = s => s.replace(/\s+/g, ' ');
   for (const t of ['Fileira 1 · 216 × 15 mm', 'Fileira 2 · 216 × 15 mm', 'Imprima em tamanho real (100%)', 'RESERVA', 'DPS', 'GERAL', 'DR', 'C1', 'C3']) assert.ok(r.etq.includes(t), `as etiquetas sem "${t}"`);
   assert.ok(!/^\d+ A$/m.test(r.etq), 'a etiqueta não traz a corrente'); assert.ok(!/ADVERTÊNCIA|Circuito/.test(r.etq), 'as etiquetas saem sozinhas');
@@ -1229,6 +1229,8 @@ test('5.14.0: o quadro: descrições numa tela só, rótulo escolhido, mudar de 
   await p.click('#pe-qd [data-qprox="pdf"]'); await p.click('.kf-dlg [data-qadv="norma"]');
   assert.deepEqual(await p.evaluate(() => [getQuadro(rota().id).adv, document.querySelector('.kf-dlg [data-qadv="modelo"]').getAttribute('aria-pressed')]), ['norma', 'false']); await fecharJanela(p);
   assert.deepEqual(await p.evaluate(async () => { const n = []; for (const [mods, f] of [[10, 1], [10, 2], [10, 3], [12, 1]]) { await montarQuadroPDF(acertaQuadro({ id: 'x', mods, fileiras: Array.from({ length: f }, () => [{ tipo: 'circ', desc: 'Sala' }]), cliente: {} })); n.push(window.__pdf.pg); } return n; }), [1, 1, 1, 1], 'tudo numa folha só');
+  await p.click('#pe-qd [data-qprox="pdf"]'); await p.click('.kf-dlg [data-qfo="sep"]'); await p.click('.kf-dlg [data-qre="com"]');
+  assert.deepEqual(await p.evaluate(() => { const q = acertaQuadro(clone(getQuadro(rota().id))); return [q.folha, q.res]; }), ['sep', 'com']); await fecharJanela(p);
   const etq = await p.evaluate(async () => { await montarQuadroPDF(getQuadro(rota().id), ['etq']); return window.__pdf.t.join('\n'); });
   for (const t of ['Fileira 1 · 210 × 12 mm', 'Esta linha mede 100 mm', 'CH']) assert.ok(etq.includes(t), `as etiquetas sem "${t}"`);
   assert.equal(etq.split('\n').filter(l => l === 'RESERVA').length, 3 + 7 + 11, 'cada módulo de reserva tem a sua etiqueta');
