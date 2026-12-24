@@ -3,6 +3,15 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.3.0 · 2026-12-24
+
+- O app não usa mais o Firebase, por decisão do Bruno. Saíram o banco das avaliações, o reCAPTCHA do Google e tudo o que
+  o app buscava no Google.
+- Avaliar o app e relatar um problema continuam. O app monta o texto, mostra na tela, e a pessoa manda pelo próprio
+  e-mail ou copia. Nada é enviado nem guardado pelo app.
+- Mensagens que esperavam envio e a contagem de envios são apagadas do aparelho. Orçamentos, clientes, preços e a
+  sincronização (GitHub) não mudam.
+
 ## 8.2.0 · 2026-12-24
 
 - O Elétrica Fácil saiu do Projeto Fácil, por decisão do Bruno, e passa a ser um app independente. Os documentos, os

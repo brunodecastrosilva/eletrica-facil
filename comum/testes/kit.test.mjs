@@ -1,10 +1,10 @@
 /* Kit Fácil · testes automáticos dos componentes comuns (rodam em todos os apps com `npm test`).
-   Usam a página comum/testes/pagina-kit.html, um GitHub e um Firestore de mentira (veja ambiente.mjs). */
+   Usam a página comum/testes/pagina-kit.html, um GitHub de mentira (veja ambiente.mjs). */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { preparar, aparelho, githubFalso, firestoreFalso, TOKEN_TESTE, conferirTopo, conferirNavAjustes, abrirAjustesPelaNav, irPelaNav, guiasAjustes, GUIAS_COMUNS, semRolagemLateral, teclado, TECLADO, filmarJanela, animacoes, assentar, semCampoEmFoco } from './ambiente.mjs';
+import { preparar, aparelho, githubFalso, TOKEN_TESTE, conferirTopo, conferirNavAjustes, abrirAjustesPelaNav, irPelaNav, guiasAjustes, GUIAS_COMUNS, semRolagemLateral, teclado, TECLADO, filmarJanela, animacoes, assentar, semCampoEmFoco } from './ambiente.mjs';
 
 let amb;
 before(async () => { amb = await preparar(); });
@@ -107,127 +107,58 @@ test('balão: abre a escolha entre "Avaliar o app" e "Relatar um problema"', asy
   await a.fechar();
 });
 
-test('avaliar: a nota é obrigatória, o comentário é opcional e sai no formato da regra', async () => {
-  const fs = firestoreFalso();
-  const a = await aparelho(amb, { firestore: fs, caminho: pagina() });
-  const p = a.page;
+test('avaliar: a nota é obrigatória; a mensagem é montada para a pessoa mandar, e nada sai do aparelho (8.3.0)', async () => {
+  const a = await aparelho(amb, {});
+  const p = a.page, fora = [];
+  p.on('request', r => { if (!r.url().startsWith(new URL(p.url()).origin) && !/^(data|blob):/.test(r.url())) fora.push(r.url()); });
   await p.evaluate(() => KitFacil.feedback.abrir({ tipo: 'avaliar' }));
   await p.locator('.kf-dlg[data-kf-dialogo="avaliar"]').waitFor();
-  assert.match(await p.locator('.kf-dlg h2').textContent(), /^Avaliar o /);
   assert.equal(await p.isChecked('#kf-tec'), false, 'na avaliação, as informações técnicas não vão sem a pessoa marcar');
   await p.click('[data-kf-enviar]');
   assert.match(await p.textContent('[data-kf-erro]'), /estrela/);
   await p.click('label[for="kf-n4"]');
   assert.match(await p.textContent('[data-kf-nota-txt]'), /4 de 5: Bom/);
   await p.click('.kf-opcao:has-text("Sugestão")');
-  const texto = 'Poderia ter um modo para tablet na horizontal.';
+  const texto = 'Poderia ter um modo para tablet & computador.';
   await p.fill('#kf-msg', texto);
   assert.equal(await p.textContent('[data-kf-cont]'), `${texto.length} de 2000 caracteres`);
   await p.fill('#kf-contato', 'pessoa@exemplo.com');
   await p.click('[data-kf-enviar]');
-  await p.locator('text=Recebemos sua mensagem').waitFor();
-  assert.deepEqual(fs.estado.recusas, []);
-  const [doc] = [...fs.estado.docs.values()];
-  assert.match(doc.caminho, /\/projects\/[^/]+\/databases\/\(default\)\/documents\/feedback$/);
-  const d = doc.dados;
-  assert.equal(d.app, amb.app); assert.equal(d.esquema.__int, 1); assert.equal(d.nota.__int, 4);
-  assert.equal(d.tipo, 'sugestao'); assert.equal(d.mensagem, texto); assert.equal(d.contato, 'pessoa@exemplo.com');
-  assert.equal(d.tela, 'inicio'); assert.equal(d.versao, '0.0.0-teste');
-  assert.equal('tecnico' in d, false); assert.equal('categoria' in d, false);
-  assert.deepEqual(a.erros, []);
-  await a.fechar();
+  const d = p.locator('.kf-dlg[data-kf-dialogo="feedback-resultado"]'); await d.waitFor();
+  const msg = await d.locator('.kf-fb-texto').textContent();
+  assert.match(msg, /Tipo: Sugestão\nNota: 4 de 5 \(Bom\)/); assert.ok(msg.includes(texto)); assert.match(msg, /Contato: pessoa@exemplo\.com/); assert.doesNotMatch(msg, /Aparelho:/);
+  assert.match(await d.textContent(), /ainda não foi enviada/);
+  const url = new URL(await d.locator('[data-kf-email]').getAttribute('href'));
+  assert.equal(url.protocol, 'mailto:'); assert.match(url.pathname, /@/);
+  assert.equal(url.searchParams.get('body').replace(/\r\n/g, '\n'), msg);
+  assert.deepEqual(fora, []);
+  assert.equal(await p.evaluate(() => Object.keys(localStorage).some(k => /\.(feedback|envios)$/.test(k))), false);
+  assert.deepEqual(a.erros, []); await a.fechar();
 });
 
-test('relatar: a descrição é obrigatória; categoria, gravidade e informações técnicas vão juntas', async () => {
-  const fs = firestoreFalso();
-  const a = await aparelho(amb, { firestore: fs, caminho: pagina() });
+test('relatar: a descrição é obrigatória; categoria, gravidade e informações técnicas vão no texto', async () => {
+  const a = await aparelho(amb, { caminho: pagina() });
   const p = a.page;
   await p.evaluate(() => KitFacil.feedback.abrir({ tipo: 'problema' }));
   await p.locator('.kf-dlg[data-kf-dialogo="problema"]').waitFor();
-  assert.equal(await p.locator('.kf-dlg h2').textContent(), 'Relatar um problema');
   assert.equal(await p.isChecked('#kf-tec'), true);
   await p.click('[data-kf-enviar]');
   assert.match(await p.textContent('[data-kf-erro]'), /Conte o que aconteceu/);
   await p.click('.kf-opcao:has-text("Dados ou sincronização")');
   await p.click('.kf-opcao:has-text("Impede o uso")');
-  await p.fill('#kf-msg', 'Os orçamentos sumiram depois de sincronizar.');
+  await p.fill('#kf-msg', 'Os orçamentos <sumiram>.');
   await p.click('[data-kf-enviar]');
-  await p.locator('text=Recebemos sua mensagem').waitFor();
-  const [doc] = [...fs.estado.docs.values()];
-  const d = doc.dados;
-  assert.equal(d.tipo, 'problema'); assert.equal(d.nota.__int, 0);
-  assert.equal(d.categoria, 'dados'); assert.equal(d.gravidade, 'alta');
-  assert.ok(d.tecnico && d.tecnico.navegador && d.tecnico.janela === '390x844');
+  const msg = await p.locator('.kf-fb-texto').textContent();
+  assert.match(msg, /Tipo: Problema\nCategoria: Dados ou sincronização\nGravidade: Impede o uso/);
+  assert.ok(msg.includes('Os orçamentos <sumiram>.')); assert.match(msg, /janela 390x844/); assert.match(msg, /Tela do app: inicio/);
+  // sem e-mail configurado (a página de teste), sobra só copiar
+  assert.equal(await p.locator('[data-kf-email]').count(), 0); assert.equal(await p.locator('[data-kf-copiar]').count(), 1);
   await a.fechar();
 });
 
-test('relatar: com a regra anterior publicada, categoria e gravidade vão no texto e nada se perde', async () => {
-  const fs = firestoreFalso({ regra: 'antiga' });
-  const a = await aparelho(amb, { firestore: fs, caminho: pagina() });
-  const p = a.page;
-  await p.evaluate(() => KitFacil.feedback.abrir({ tipo: 'problema' }));
-  await p.click('.kf-opcao:has-text("Erro ou travamento")');
-  await p.click('.kf-opcao:has-text("Atrapalha o uso")');
-  await p.fill('#kf-msg', 'Travou ao salvar.');
-  await p.click('[data-kf-enviar]');
-  await p.locator('text=Recebemos sua mensagem').waitFor();
-  assert.equal(fs.estado.docs.size, 1);
-  const [doc] = [...fs.estado.docs.values()];
-  assert.equal('categoria' in doc.dados, false);
-  assert.equal(doc.dados.mensagem, '[Categoria: Erro ou travamento · Gravidade: Atrapalha o uso] Travou ao salvar.');
-  assert.equal(await p.evaluate(() => KitFacil.feedback.pendentes()), 0);
-  await a.fechar();
-});
-
-test('feedback: sem internet a mensagem fica guardada, o balão avisa e ela sai sozinha quando a conexão volta', async () => {
-  const fs = firestoreFalso({ modo: 'fora' });
-  const a = await aparelho(amb, { firestore: fs, caminho: pagina() });
-  const p = a.page;
-  await p.evaluate(() => KitFacil.feedback.abrir({ tipo: 'problema' }));
-  await p.fill('#kf-msg', 'O botão de salvar não respondeu.');
-  await a.ctx.setOffline(true);
-  await p.click('[data-kf-enviar]');
-  await p.locator('text=Você está sem internet').waitFor();
-  assert.equal(await p.evaluate(() => KitFacil.feedback.pendentes()), 1);
-  assert.equal(await p.evaluate(() => document.querySelector('.kf-topo [data-kf="feedback"]').classList.contains('kf-com-pendente')), true);
-  await p.keyboard.press('Escape');
-  await p.click('.kf-topo [data-kf="feedback"]');
-  assert.match(await p.textContent('.kf-dlg'), /1 mensagem guardada/);
-  await p.keyboard.press('Escape');
-  fs.estado.modo = 'aceitar';
-  await a.ctx.setOffline(false);
-  assert.ok(await esperar(() => fs.estado.docs.size === 1), 'a mensagem guardada não foi reenviada');
-  assert.ok(await esperar(async () => (await p.evaluate(() => KitFacil.feedback.pendentes())) === 0));
-  assert.equal(await p.evaluate(() => document.querySelector('.kf-topo [data-kf="feedback"]').classList.contains('kf-com-pendente')), false);
-  await a.fechar();
-});
-
-test('feedback: enquanto a regra não estiver publicada (403), nada se perde e não há mensagem falsa de sucesso', async () => {
-  const fs = firestoreFalso({ modo: 'recusar' });
-  const a = await aparelho(amb, { firestore: fs, caminho: pagina() });
-  const p = a.page;
-  await p.evaluate(() => KitFacil.feedback.abrir({ tipo: 'avaliar' }));
-  await p.click('label[for="kf-n3"]');
-  await p.click('[data-kf-enviar]');
-  await p.locator('text=Não foi possível enviar agora').waitFor();
-  assert.equal(await p.locator('text=Recebemos sua mensagem').count(), 0);
-  assert.equal(await p.evaluate(() => KitFacil.feedback.pendentes()), 1);
-  await p.click('[data-kf-copiar]');
-  fs.estado.modo = 'aceitar';
-  await p.evaluate(() => KitFacil.feedback.reenviar());
-  assert.ok(await esperar(() => fs.estado.docs.size === 1));
-  await a.fechar();
-});
-
-test('feedback: reenviar o mesmo registro não duplica', async () => {
-  const fs = firestoreFalso();
-  const a = await aparelho(amb, { firestore: fs, caminho: pagina() });
-  const r = await a.page.evaluate(async () => {
-    const reg = { id: KitFacil.novoId(), dados: { esquema: 1, app: new URLSearchParams(location.search).get('app'), versao: '0.0.0-teste', nota: 2, tipo: 'critica', mensagem: 'Lento.', enviadoEm: new Date().toISOString() } };
-    return [await KitFacil.feedback._enviar(reg), await KitFacil.feedback._enviar(reg)];
-  });
-  assert.deepEqual(r, ['ok', 'ok']);
-  assert.equal(fs.estado.docs.size, 1);
+test('feedback: a fila e a contagem de envios das versões até a 8.2.0 saem do aparelho', async () => {
+  const a = await aparelho(amb, { antes: `for (const k of ['feedback', 'envios']) localStorage.setItem('kitfacil.eletrica-facil.' + k, '[]')` });
+  assert.equal(await a.page.evaluate(() => Object.keys(localStorage).some(k => /\.(feedback|envios)$/.test(k))), false);
   await a.fechar();
 });
 
@@ -1263,7 +1194,7 @@ test('Kit 0.8.0 · botão que exclui: cheio, vermelho e com texto branco nos tr�
 });
 
 test('Kit 0.8.0 · relatar um problema sem descrição aponta o campo sem selecioná-lo', async () => {
-  const a = await aparelho(amb, { caminho: pagina(), firestore: firestoreFalso() });
+  const a = await aparelho(amb, { caminho: pagina() });
   const p = a.page;
   await p.evaluate(() => KitFacil.feedback.abrir({ tipo: 'problema' }));
   await assentar(p);

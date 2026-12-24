@@ -20,7 +20,7 @@ import { execFileSync } from 'node:child_process';
 
 const COMUM = dirname(fileURLToPath(import.meta.url));
 const RAIZ = resolve(COMUM, '..');
-const COMPARTILHADOS = ['kit-facil.js', 'kit-facil.css', 'kit-jogo.js', 'regras-firestore-feedback.txt', 'servidor.mjs', 'verificar.mjs', 'testar.mjs', 'testar-regras.mjs', 'CODIGO.md', 'ANEXOS.md', 'LEIAME.md',
+const COMPARTILHADOS = ['kit-facil.js', 'kit-facil.css', 'kit-jogo.js', 'servidor.mjs', 'verificar.mjs', 'testar.mjs', 'CODIGO.md', 'ANEXOS.md', 'LEIAME.md',
   'testes/ambiente.mjs', 'testes/kit.test.mjs', 'testes/pagina-kit.html'];
 
 const sha = b => createHash('sha256').update(b).digest('hex');
@@ -96,8 +96,8 @@ const PADROES = [
   [/sk-(?:ant-)?[A-Za-z0-9_-]{32,}/, 'chave de API (sk-…)'],
   [/(?:senha|password|passwd|secret)\s*[:=]\s*['"][^'"\s]{6,}['"]/i, 'senha escrita no código'],
 ];
-/* chave web do Firebase: é pública por natureza (identifica o projeto; quem protege o banco são as regras) */
-const PERMITIDOS = [/AIzaSyDKdtdRernEqoaC0BQdMW8P7KiZ-UNcEN0/];
+/* desde a 8.3.0 o app não usa Firebase nem outra chave do Google */
+const PERMITIDOS = [];
 let achados = 0;
 for (const f of await arquivosDoRepo()) {
   if (/\.(png|jpe?g|gif|ico|pdf|woff2?)$/i.test(f)) continue;
@@ -109,6 +109,8 @@ for (const f of await arquivosDoRepo()) {
   const fb = t.match(/AIza[0-9A-Za-z_-]{35}/g) || [];
   for (const k of fb) if (!PERMITIDOS.some(p => p.test(k))) aviso(`chave Google/Firebase desconhecida em ${f}: confirme que é pública e restrita por referenciador`);
 }
+for (const f of ['index.html', 'comum/kit-facil.js', 'motor.js', 'casca.js', 'telas.js', 'documento.js', 'sw.js'])
+  if (/firebase|firestore|recaptcha|gstatic\.com/i.test(await ler(f))) { falha(`${f} voltou a usar o Firebase ou o reCAPTCHA (saíram na 8.3.0)`); achados++; }
 if (!achados) ok('nenhum segredo encontrado nos arquivos do repositório');
 
 /* ---------- versão ---------- */

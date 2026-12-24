@@ -96,9 +96,6 @@
 /* Kit 0.7.0: na barra, a nuvem tem sempre a cor do presente e do balão (Art. 58, II); o estado fica no selo e na forma */
 .kf-nuvem[data-estado="desligada"] .kf-selo{background:var(--kf-muted)}
 @keyframes kf-gira{to{transform:rotate(360deg)}}
-/* balão com mensagens de avaliação ainda não enviadas */
-.kf-ponto{display:none;position:absolute;right:9px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--kf-warn);box-shadow:0 0 0 2px var(--kf-bg)}
-.kf-com-pendente .kf-ponto{display:block}
 
 /* navegação inferior (celular e tablet) */
 .kf-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--kf-surface);box-shadow:0 -1px 0 var(--kf-line);padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px));font-family:var(--kf-font)}
@@ -541,8 +538,8 @@ details.kf-secao-anim{overflow:hidden}
 .kf-guia-cartao.kf-guia-compacto h3{font-size:16px}
 @media (prefers-reduced-motion:reduce){.kf-guia-furo,.kf-guia.kf-guia-passo .kf-guia-furo,.kf-guia-cartao,.kf-guia-barra i,.kf-guia-dedo{transition:none}.kf-guia-dedo.kf-toque::after,.kf-guia-ao-vivo span{animation:none}}
 
-/* Kit 2.14: o selo do reCAPTCHA (App Check) fica escondido; o aviso do Google vai no formulário de avaliação e em Privacidade */
-.grecaptcha-badge { visibility: hidden !important; }
+/* 8.3.0: o texto da avaliação, para ler antes de mandar */
+.kf-fb-texto{margin:0;padding:12px 14px;max-height:38vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15px;line-height:1.45;color:var(--kf-ink);background:var(--kf-surface-2);border-radius:var(--kf-r-campo)}
 
 /* ================= Kit 0.3.0: guia em vídeo ================= */
 .kf-gv{position:fixed;inset:0;z-index:90;pointer-events:none}

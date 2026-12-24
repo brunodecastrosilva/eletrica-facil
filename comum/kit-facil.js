@@ -23,17 +23,6 @@
     { app: 'eletrica-facil', nome: 'Elétrica Fácil', prefixo: 'eletricafacil.', resumo: 'Orçamentos de elétrica prontos em minutos.' },
   ];
 
-  /* Destino das avaliações: banco Firestore do projeto no Firebase (plano gratuito).
-     A configuração web do Firebase é pública por natureza (não é senha): quem protege o banco são as regras
-     do Firestore (veja comum/regras-firestore-feedback.txt), que só deixam criar avaliações no formato abaixo. */
-  /* appCheck (Código, Título IV, Cap. III): com a chave do site do reCAPTCHA (Fraud Defense, antes reCAPTCHA Enterprise) preenchida, cada envio leva o "crachá" do
-     App Check, que prova que veio do app de verdade. Sem a chave, o envio segue sem crachá (o Firebase só exige depois que a
-     exigência for ligada no console). */
-  const DESTINO_PADRAO = { tipo: 'firestore', projeto: 'conta-facil-2c1f9', chaveApi: 'AIzaSyDKdtdRernEqoaC0BQdMW8P7KiZ-UNcEN0', colecao: 'feedback',
-    appCheck: { appId: '1:862201011516:web:ce36fbe3494eabff045239', siteKey: '6LfLExcuAAAAAFzn0nPzTgN8K7aJoALdTKvVDDqM' } };
-  const FIREBASE_V = '10.12.2';
-  /* limite de envios neste aparelho (Código, limite de quantidade): sozinho não basta, por isso o App Check no servidor */
-  const LIMITE_ENVIO = { intervaloMs: 60e3, porDia: 10 };
   /* endereço oficial: Sobre o aplicativo mostra, para quem usa reconhecer cópias falsas */
   const ENDERECO_OFICIAL = 'https://brunodecastrosilva.github.io/';
 
@@ -125,14 +114,13 @@
   /* ================= configuração do app ================= */
   const C = {
     app: '', nome: '', versao: '', resumo: '', icone: 'icons/icon-192.png', prefixo: '',
-    tela: () => '', toast: null, privacidade: [], suporteEmail: '', feedback: { ...DESTINO_PADRAO },
+    tela: () => '', toast: null, privacidade: [], suporteEmail: '',
     exemploDados: '', abrirAjustes: null, emAjustes: null, copia: null, textos: {},
     apoio: { ...APOIO_PADRAO }, novidades: [], boasVindas: null, ocupado: null, apresentacao: null, guia: null,
   };
   let iniciado = false;
   function iniciar(o) {
     Object.assign(C, o || {});
-    C.feedback = { ...DESTINO_PADRAO, ...((o && o.feedback) || {}) };
     C.textos = { ...((o && o.textos) || {}) };
     C.apoio = { ...APOIO_PADRAO, ...((o && o.apoio) || {}) };
     C.novidades = Array.isArray(o && o.novidades) ? o.novidades : [];
@@ -142,9 +130,10 @@
     if (!iniciado) {
       iniciado = true;
       capturarErros();
-      window.addEventListener('online', () => { fila.tentar(); atualizarTopo(); });
+      window.addEventListener('online', () => atualizarTopo());
       window.addEventListener('offline', () => atualizarTopo());
-      setTimeout(() => fila.tentar(), 4000);
+      // até a 8.2.0 as avaliações iam para um banco; o que restou da fila e da contagem de envios sai do aparelho
+      try { ['feedback', 'envios'].forEach(k => localStorage.removeItem(`kitfacil.${C.app}.${k}`)); } catch {}
       setTimeout(primeiraAbertura, 700);
     }
   }
@@ -331,11 +320,8 @@
   }
 
   /* ================= avaliação e feedback ================= */
-  /* Padrão do registro (esquema 1), igual em todos os apps:
-     { esquema: 1, app, versao, nota: 0..5 (0 = sem nota), tipo: avaliacao|elogio|sugestao|critica|problema,
-       mensagem (até 2000), contato? (até 120), tela? (até 60),
-       categoria? (só em problema: funcionamento|erro|dados|tela|outro), gravidade? (só em problema: baixa|media|alta),
-       tecnico? { plataforma, navegador, tela, janela, instalado, idioma, erros }, enviadoEm (data e hora do aparelho) } */
+  /* 8.3.0: o app não tem servidor. O formulário monta um texto, e a própria pessoa manda por e-mail ou copia. Nada é
+     enviado nem guardado pelo app. */
   const COMENTARIOS = [['elogio', 'Elogio'], ['sugestao', 'Sugestão'], ['critica', 'Crítica']];
   const CATEGORIAS = [['funcionamento', 'Algo não funciona'], ['erro', 'Erro ou travamento'], ['dados', 'Dados ou sincronização'], ['tela', 'Tela ou texto'], ['outro', 'Outro']];
   const GRAVIDADES = [['baixa', 'Incomoda, mas dá para usar'], ['media', 'Atrapalha o uso'], ['alta', 'Impede o uso']];
@@ -357,104 +343,6 @@
     if (erros.length) t.erros = erros.join(' | ').slice(0, 500);
     return t;
   }
-  /* converte para o formato da API REST do Firestore */
-  function valorFS(v, chave) {
-    if (chave === 'enviadoEm') return { timestampValue: v };
-    if (typeof v === 'boolean') return { booleanValue: v };
-    if (typeof v === 'number' && Number.isInteger(v)) return { integerValue: String(v) };
-    if (typeof v === 'number') return { doubleValue: v };
-    if (v && typeof v === 'object') return { mapValue: { fields: camposFS(v) } };
-    return { stringValue: String(v ?? '') };
-  }
-  function camposFS(o) { const f = {}; for (const k of Object.keys(o)) if (o[k] !== undefined) f[k] = valorFS(o[k], k); return f; }
-  /* crachá do App Check (reCAPTCHA Enterprise), só quando a chave do site estiver configurada; sem ela, devolve '' */
-  let appCheck = null;
-  async function tokenAppCheck() {
-    const d = C.feedback || {}, a = d.appCheck || {};
-    if (!a.siteKey || !a.appId) return '';
-    try {
-      if (!appCheck) appCheck = (async () => {
-        const base = `https://www.gstatic.com/firebasejs/${FIREBASE_V}`;
-        const [fa, ac] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-app-check.js`)]);
-        const app = fa.getApps().find(x => x.name === 'kit-facil') || fa.initializeApp({ apiKey: d.chaveApi, projectId: d.projeto, appId: a.appId }, 'kit-facil');
-        return { ac, inst: ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(a.siteKey), isTokenAutoRefreshEnabled: false }) };
-      })();
-      const { ac, inst } = await appCheck;
-      return (await ac.getToken(inst, false)).token || '';
-    } catch { appCheck = null; return ''; }
-  }
-  /* limite de envios neste aparelho: no máximo um por minuto e 10 por dia, por app */
-  const envios = {
-    chave: () => `kitfacil.${C.app || 'app'}.envios`,
-    lista() { const l = ler(this.chave(), []); const dia = Date.now() - 864e5; return (Array.isArray(l) ? l : []).filter(t => typeof t === 'number' && t > dia); },
-    bloqueio() {
-      const l = this.lista();
-      if (l.length >= LIMITE_ENVIO.porDia) return 'Você já mandou muitas mensagens hoje. Tente de novo amanhã.';
-      if (l.length && Date.now() - Math.max(...l) < LIMITE_ENVIO.intervaloMs) return 'Espere um minuto antes de mandar outra mensagem.';
-      return '';
-    },
-    marcar() { const l = this.lista(); l.push(Date.now()); gravar(this.chave(), l.slice(-LIMITE_ENVIO.porDia)); },
-  };
-  /* envia um registro. Resposta: 'ok' (recebido), 'offline' (sem internet), 'recusado' (o banco não aceitou) ou 'falha' (tentar depois) */
-  async function enviarUma(id, dados) {
-    const d = C.feedback || {};
-    if (d.tipo !== 'firestore' || !d.projeto || !d.chaveApi) return 'recusado';
-    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(d.projeto)}/databases/(default)/documents/${encodeURIComponent(d.colecao || 'feedback')}?documentId=${encodeURIComponent(id)}&key=${encodeURIComponent(d.chaveApi)}`;
-    const headers = { 'Content-Type': 'application/json' };
-    const cracha = await tokenAppCheck(); if (cracha) headers['X-Firebase-AppCheck'] = cracha;
-    let r;
-    try { r = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ fields: camposFS(dados) }), cache: 'no-store' }); }
-    catch { return navigator.onLine === false ? 'offline' : 'falha'; }
-    if (r.ok || r.status === 409) return 'ok'; // 409: já tinha chegado numa tentativa anterior
-    if (r.status === 400 || r.status === 401 || r.status === 403 || r.status === 404) return 'recusado';
-    return 'falha';
-  }
-  /* registro no formato da regra anterior (sem categoria e gravidade): os dois vão no começo da mensagem */
-  function semCamposNovos(dados) {
-    const { categoria, gravidade, ...resto } = dados;
-    const partes = [categoria && `Categoria: ${(CATEGORIAS.find(c => c[0] === categoria) || [, categoria])[1]}`, gravidade && `Gravidade: ${(GRAVIDADES.find(g => g[0] === gravidade) || [, gravidade])[1]}`].filter(Boolean);
-    resto.mensagem = (`[${partes.join(' · ')}] ` + (resto.mensagem || '')).slice(0, LIM.mensagem);
-    return resto;
-  }
-  async function enviarRegistro(reg) {
-    const r = await enviarUma(reg.id, reg.dados);
-    // banco com a regra anterior (ainda sem categoria e gravidade): manda de novo no formato antigo, sem perder nada
-    if (r === 'recusado' && (reg.dados.categoria || reg.dados.gravidade)) return enviarUma(reg.id, semCamposNovos(reg.dados));
-    return r;
-  }
-  /* fila neste aparelho: o que não saiu é reenviado sozinho quando a conexão volta */
-  const fila = {
-    chave: () => `kitfacil.${C.app || 'app'}.feedback`,
-    ler() { const l = ler(this.chave(), []); return Array.isArray(l) ? l : []; },
-    gravar(l) { gravar(this.chave(), l.slice(-20)); pintarPendentes(); },
-    adicionar(reg) { const l = this.ler().filter(x => x.id !== reg.id); l.push({ ...reg, tentativas: (reg.tentativas || 0) }); this.gravar(l); },
-    remover(id) { this.gravar(this.ler().filter(x => x.id !== id)); },
-    quantos() { return this.ler().length; },
-    ocupada: false,
-    async tentar() {
-      if (this.ocupada || !C.app) return;
-      const l = this.ler(); if (!l.length) return;
-      this.ocupada = true;
-      try {
-        const limite = Date.now() - 60 * 864e5;
-        for (const reg of l) {
-          if ((reg.criado || 0) < limite || (reg.tentativas || 0) >= 30) { this.remover(reg.id); continue; }
-          const r = await enviarRegistro(reg);
-          if (r === 'ok') this.remover(reg.id);
-          else if (r === 'offline') break;
-          else { const atual = this.ler(); const x = atual.find(y => y.id === reg.id); if (x) { x.tentativas = (x.tentativas || 0) + 1; this.gravar(atual); } }
-        }
-      } finally { this.ocupada = false; }
-    },
-  };
-  const textoPendentes = n => n ? `${plural(n, 'mensagem guardada', 'mensagens guardadas')} neste aparelho, à espera de envio. O app envia sozinho quando conseguir.` : '';
-  function pintarPendentes() {
-    const n = fila.quantos();
-    $$('[data-kf-pendentes]').forEach(el => { el.textContent = textoPendentes(n); el.hidden = !n; });
-    $$('[data-kf="feedback"]').forEach(b => b.classList.toggle('kf-com-pendente', !!n));
-    resumoAjustes('feedback', resumoFeedback());
-  }
-  const resumoFeedback = () => fila.quantos() ? plural(fila.quantos(), 'mensagem à espera de envio', 'mensagens à espera de envio') : 'Avaliar o app ou relatar um problema';
   function textoDoRegistro(dados) {
     const linhas = [`${C.nome} ${C.versao}`, `Tipo: ${TIPO_TXT[dados.tipo] || 'Avaliação'}`];
     if (dados.nota) linhas.push(`Nota: ${dados.nota} de 5 (${NOTAS[dados.nota - 1]})`);
@@ -462,7 +350,9 @@
     if (dados.gravidade) linhas.push(`Gravidade: ${(GRAVIDADES.find(g => g[0] === dados.gravidade) || [, ''])[1]}`);
     if (dados.mensagem) linhas.push('', dados.mensagem);
     if (dados.contato) linhas.push('', `Contato: ${dados.contato}`);
-    if (dados.tecnico) linhas.push('', `Aparelho: ${dados.tecnico.plataforma}, ${dados.tecnico.navegador}, tela ${dados.tecnico.tela}${dados.tecnico.instalado ? ', app instalado' : ''}`);
+    if (dados.tecnico) linhas.push('', `Aparelho: ${dados.tecnico.plataforma}, ${dados.tecnico.navegador}, tela ${dados.tecnico.tela}, janela ${dados.tecnico.janela}${dados.tecnico.instalado ? ', app instalado' : ''}`);
+    if (dados.tela) linhas.push(`${dados.tecnico ? '' : '\n'}Tela do app: ${dados.tela}`);
+    if (dados.tecnico && dados.tecnico.erros) linhas.push(`Últimos erros: ${dados.tecnico.erros}`);
     return linhas.join('\n');
   }
   /* as duas opções do balão: os mesmos botões aparecem na guia "Avaliação e feedback" dos Ajustes */
@@ -470,12 +360,11 @@
     return `<div class="kf-fb-ops">
         <button type="button" class="kf-fb-op" data-kf="avaliar"><span class="kf-fb-op-ic">${IC.estrela}</span><span class="kf-fb-op-tx"><b>Avaliar o app</b><small>Dê uma nota de 1 a 5 e conte o que achou.</small></span>${IC.chev}</button>
         <button type="button" class="kf-fb-op" data-kf="problema"><span class="kf-fb-op-ic">${IC.alerta}</span><span class="kf-fb-op-tx"><b>Relatar um problema</b><small>Conte o que deu errado para a gente corrigir.</small></span>${IC.chev}</button>
-      </div>
-      <p class="kf-ajuda" data-kf-pendentes aria-live="polite"${fila.quantos() ? '' : ' hidden'}>${textoPendentes(fila.quantos())}</p>`;
+      </div>`;
   }
   function abrirEscolhaFeedback() {
     abrirDialogo({ titulo: 'Avaliação e feedback', classe: 'kf-curto', nome: 'feedback',
-      corpo: `<p class="kf-texto">Sua mensagem vai direto para quem faz o ${esc(C.nome)}.</p>${escolhasHTML()}` });
+      corpo: `<p class="kf-texto">Escreva aqui e mande por e-mail para quem faz o ${esc(C.nome)}.</p>${escolhasHTML()}` });
   }
   const opcoesHTML = (nome, lista, marcado = '') => `<div class="kf-opcoes">${lista.map(([k, l]) => `<label class="kf-opcao"><input type="radio" name="${nome}" value="${k}"${k === marcado ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>`;
   /* Os dois formulários usam os mesmos componentes e a mesma ordem: classificação, texto, contato, informações técnicas.
@@ -505,13 +394,13 @@
         <input id="kf-contato" class="kf-entrada" type="text" maxlength="${LIM.contato}" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="E-mail ou WhatsApp">
         <span class="kf-ajuda">Deixe um e-mail ou telefone para receber a resposta.</span>
       </div>
-      <label class="kf-check"><input type="checkbox" id="kf-tec"${problema ? ' checked' : ''}><span>Enviar informações técnicas: versão do app, tipo de aparelho, navegador e tamanho da tela${problema ? ', e os últimos erros do app' : ''}. Ajudam a resolver problemas.</span></label>
-      <details class="kf-det"><summary>O que é enviado e para onde</summary>
-        <p class="kf-ajuda">${problema ? 'A categoria e a gravidade que você escolher, a descrição' : 'A nota, o tipo de comentário que você escolher, o comentário'}, o contato que você deixar, o app, a versão e a tela em que você está, com as informações técnicas se a opção acima estiver marcada. Tudo vai para o banco de dados do projeto no Firebase (Google), usado só para melhorar os apps e apagado depois de 2 anos. Não enviamos seus dados do app, como ${esc(C.exemploDados || 'os registros que você guarda nele')}.${((C.feedback || {}).appCheck || {}).siteKey ? ' O envio é protegido pelo reCAPTCHA do Google; valem a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade</a> e os <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Termos de Serviço</a> do Google.' : ''}</p></details>
+      <label class="kf-check"><input type="checkbox" id="kf-tec"${problema ? ' checked' : ''}><span>Incluir informações técnicas: versão do app, tipo de aparelho, navegador e tamanho da tela${problema ? ', e os últimos erros do app' : ''}. Ajudam a resolver problemas.</span></label>
+      <details class="kf-det"><summary>O que vai na mensagem</summary>
+        <p class="kf-ajuda">${problema ? 'A categoria e a gravidade que você escolher, a descrição' : 'A nota, o tipo de comentário que você escolher, o comentário'}, o contato que você deixar, o app, a versão e a tela em que você está, com as informações técnicas se a opção acima estiver marcada. O app só monta o texto: ele sai quando você o manda, e dá para ler antes. Seus dados do app, como ${esc(C.exemploDados || 'os registros que você guarda nele')}, não entram.</p></details>
       <p class="kf-erro-form" data-kf-erro role="alert" hidden></p>
     </form>`;
     abrirDialogo({ titulo, corpo, classe: 'kf-feedback', nome: modo,
-      pe: `<button type="button" class="kf-btn kf-sec" data-kf-voltar-fb>Voltar</button><button type="submit" form="kf-form" class="kf-btn kf-pri" data-kf-enviar>Enviar</button>`,
+      pe: `<button type="button" class="kf-btn kf-sec" data-kf-voltar-fb>Voltar</button><button type="submit" form="kf-form" class="kf-btn kf-pri" data-kf-enviar>Continuar</button>`,
       aoMontar: d => {
         const form = $('#kf-form', d), msg = $('#kf-msg', d), cont = $('[data-kf-cont]', d), notaTxt = $('[data-kf-nota-txt]', d), erro = $('[data-kf-erro]', d);
         const valor = n => (($(`input[name="${n}"]:checked`, d) || {}).value) || '';
@@ -528,41 +417,30 @@
         $('[data-kf-voltar-fb]', d).onclick = () => abrirEscolhaFeedback();
         d.addEventListener('change', e => { if (/^kf-(nota|tipo|categoria|gravidade)$/.test(e.target.name)) pintar(); });
         msg.addEventListener('input', () => { cont.textContent = `${msg.value.length} de ${LIM.mensagem} caracteres`; erro.hidden = true; });
-        form.addEventListener('submit', async e => {
+        form.addEventListener('submit', e => {
           e.preventDefault();
           const n = nota(), texto = msg.value.trim(), contato = $('#kf-contato', d).value.trim();
           const falta = problema ? (!texto ? 'Conte o que aconteceu.' : '') : (!n ? 'Toque numa estrela para dar sua nota.' : '');
           if (falta) { erro.textContent = falta; erro.hidden = false; if (problema) apontar(msg); else $('input[name="kf-nota"]', d).focus(); return; }
-          const limite = envios.bloqueio();
-          if (limite) { erro.textContent = limite; erro.hidden = false; return; }
-          envios.marcar();
-          const dados = { esquema: 1, app: C.app, versao: String(C.versao).slice(0, 20), nota: problema ? 0 : n, tipo: problema ? 'problema' : (valor('kf-tipo') || 'avaliacao'), mensagem: texto.slice(0, LIM.mensagem), enviadoEm: new Date().toISOString() };
+          const dados = { nota: problema ? 0 : n, tipo: problema ? 'problema' : (valor('kf-tipo') || 'avaliacao'), mensagem: texto.slice(0, LIM.mensagem) };
           if (problema && valor('kf-categoria')) dados.categoria = valor('kf-categoria');
           if (problema && valor('kf-gravidade')) dados.gravidade = valor('kf-gravidade');
           if (contato) dados.contato = contato.slice(0, LIM.contato);
           let tela = ''; try { tela = String(C.tela() || ''); } catch {}
           if (tela) dados.tela = tela.slice(0, LIM.tela);
           if ($('#kf-tec', d).checked) dados.tecnico = infoTecnica();
-          const reg = { id: novoId(), criado: Date.now(), dados };
-          const bt = $('[data-kf-enviar]', d); bt.disabled = true; bt.textContent = 'Enviando…';
-          const r = await enviarRegistro(reg);
-          if (r !== 'ok') fila.adicionar(reg);
-          resultadoFeedback(r, dados);
+          resultadoFeedback(dados);
         });
         pintar();
       } });
   }
-  function resultadoFeedback(r, dados) {
-    const ok = r === 'ok';
-    const corpo = ok
-      ? `<div class="kf-fim"><span class="kf-fim-ic kf-ok">${IC.check}</span><p class="kf-texto"><b>Obrigado! Recebemos sua mensagem.</b></p><p class="kf-texto">${dados.contato ? 'Se precisar, respondemos no contato que você deixou.' : dados.tipo === 'problema' ? 'Ela vai ajudar a corrigir o problema.' : 'Ela vai ajudar a decidir as próximas melhorias.'}</p></div>`
-      : `<div class="kf-fim"><span class="kf-fim-ic kf-alerta">${r === 'offline' ? IC.nuvem : IC.alerta}</span>
-          <p class="kf-texto"><b>${r === 'offline' ? 'Você está sem internet.' : 'Não foi possível enviar agora.'}</b></p>
-          <p class="kf-texto">A mensagem ficou guardada neste aparelho e o app envia sozinho ${r === 'offline' ? 'quando a conexão voltar' : 'numa próxima tentativa'}.${C.suporteEmail ? ' Se preferir, mande por e-mail.' : ' Se preferir, copie o texto e mande por outro meio.'}</p></div>`;
-    const pe = ok ? '' // janela que só precisa ser fechada não tem "Fechar" no pé: o X fecha (Código, Art. 68, § 1º)
-      : `<button type="button" class="kf-btn kf-sec" data-kf-copiar>${IC.copiar}Copiar mensagem</button>${C.suporteEmail ? `<a class="kf-btn kf-sec" href="mailto:${esc(C.suporteEmail)}?subject=${encodeURIComponent(C.nome + ' ' + C.versao)}&body=${encodeURIComponent(textoDoRegistro(dados))}">${IC.email}Enviar por e-mail</a>` : ''}<button type="button" class="kf-btn kf-pri" data-kf-fechar autofocus>Fechar</button>`;
-    abrirDialogo({ titulo: ok ? 'Mensagem enviada' : 'Mensagem guardada', corpo, pe, classe: 'kf-curto', nome: 'feedback-resultado',
-      aoMontar: d => { const c = $('[data-kf-copiar]', d); if (c) c.onclick = () => copiar(textoDoRegistro(dados), 'Mensagem copiada.'); } });
+  function resultadoFeedback(dados) {
+    const texto = textoDoRegistro(dados), assunto = `${C.nome} ${C.versao}: ${(TIPO_TXT[dados.tipo] || 'Avaliação').toLowerCase()}`;
+    abrirDialogo({ titulo: 'Sua mensagem está pronta', classe: 'kf-curto', nome: 'feedback-resultado',
+      corpo: `<p class="kf-texto">${C.suporteEmail ? `Ela ainda não foi enviada. Mande por e-mail para <b>${esc(C.suporteEmail)}</b> ou copie o texto para mandar por outro meio.` : 'Ela ainda não foi enviada. Copie o texto e mande para quem faz o app.'}</p>
+        <pre class="kf-fb-texto" tabindex="0" aria-label="Texto da mensagem">${esc(texto)}</pre>`,
+      pe: `<button type="button" class="kf-btn ${C.suporteEmail ? 'kf-sec' : 'kf-pri'}" data-kf-copiar>${IC.copiar}Copiar</button>${C.suporteEmail ? `<a class="kf-btn kf-pri" data-kf-email href="mailto:${esc(C.suporteEmail)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto.replace(/\n/g, '\r\n'))}">${IC.email}Abrir o e-mail</a>` : ''}`,
+      aoMontar: d => { $('[data-kf-copiar]', d).onclick = () => copiar(texto, 'Mensagem copiada.'); } });
   }
 
   /* ================= Sobre o aplicativo e privacidade ================= */
@@ -577,8 +455,7 @@
   function itensPrivacidade() {
     const l = [...(C.privacidade || [])];
     l.push('Sincronização entre aparelhos: só quando você liga, os dados vão para um gist secreto da sua conta GitHub, criptografados neste aparelho (AES-256) com uma chave que sai do seu código de acesso. Só os seus aparelhos conseguem ler.');
-    l.push('Avaliações e relatos de problema: só o que você escreve no formulário, com o app, a versão e, quando você deixa marcado, informações técnicas do aparelho, vai para o banco de dados do projeto no Firebase (Google) e é apagado depois de 2 anos. O contato só vai quando você o escreve.');
-    if (((C.feedback || {}).appCheck || {}).siteKey) l.push('Proteção contra robôs: ao enviar uma avaliação, o app usa o reCAPTCHA do Google para provar que a mensagem saiu do app de verdade. Aplicam-se a Política de Privacidade e os Termos de Serviço do Google.');
+    l.push('Avaliações e relatos de problema: o app só monta o texto. Ele sai quando você o manda, pelo seu e-mail ou por outro meio, e o app não guarda cópia.');
     l.push('Sem anúncios, sem rastreamento de uso e sem venda de dados.');
     return l;
   }
@@ -760,7 +637,7 @@
      Sem a opção, vale como tela principal. Ajustes fica na navegação (KitFacil.nav.ajustes). */
   function topoHTML(o = {}) {
     const principal = o.principal !== false;
-    return `<div class="kf-topo" data-kf-topo><span class="kf-topo-par">${botaoNuvem()}${principal && apoioAtivo() ? botaoApoio() : ''}<button type="button" class="kf-topo-btn${fila.quantos() ? ' kf-com-pendente' : ''}" data-kf="feedback" aria-label="Avaliação e feedback" title="Avaliação e feedback">${IC.balao}<span class="kf-ponto" aria-hidden="true"></span></button></span></div>`;
+    return `<div class="kf-topo" data-kf-topo><span class="kf-topo-par">${botaoNuvem()}${principal && apoioAtivo() ? botaoApoio() : ''}<button type="button" class="kf-topo-btn" data-kf="feedback" aria-label="Avaliação e feedback" title="Avaliação e feedback">${IC.balao}</button></span></div>`;
   }
   function atualizarTopo() {
     const e = estadoNuvem(), r = ESTADOS[e].rotulo, det = detalheNuvem(e);
@@ -774,7 +651,6 @@
     $$('[data-kf-estado-nuvem]').forEach(el => { if (el.dataset.estado !== e || el.dataset.det !== det) el.outerHTML = estadoNuvemHTML(); });
     const em = !!(C.emAjustes && C.emAjustes());
     $$('[data-kf="ajustes"]').forEach(b => { b.setAttribute('aria-current', em ? 'page' : 'false'); if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', String(em)); });
-    $$('[data-kf="feedback"]').forEach(b => b.classList.toggle('kf-com-pendente', !!fila.quantos()));
     resumoAjustes('sincronizacao', resumoSincronizacao());
     resumoAjustes('conta', resumoConta());
     if (atual && atual.nome === 'nuvem' && document.contains(atual.dlg)) pintarDialogoNuvem(atual.dlg);
@@ -1643,7 +1519,7 @@
         : `<p class="kf-ajuda">Nenhuma conta está conectada neste aparelho. Os dados não saem daqui, a não ser quando você compartilha um arquivo ou envia uma avaliação.</p>`)
       + extra
       + bloco('Restaurar os padrões de fábrica', `<p class="kf-ajuda">O ${esc(C.nome)} volta como novo neste aparelho: saem os dados, o tema, as preferências e os ajustes. Útil para recomeçar do zero ou antes de devolver ou emprestar o aparelho.</p><button type="button" class="kf-btn kf-perigo-sec" data-kf="restaurar-fabrica">${IC.fabrica}Restaurar padrões de fábrica</button>`);
-    if (id === 'feedback') return bloco('', `<p class="kf-texto">Sua mensagem vai direto para quem faz o ${esc(C.nome)}. O balão no alto da tela abre as mesmas opções.</p>${escolhasHTML()}`) + extra;
+    if (id === 'feedback') return bloco('', `<p class="kf-texto">Escreva aqui e mande por e-mail para quem faz o ${esc(C.nome)}. O balão no alto da tela abre as mesmas opções.</p>${escolhasHTML()}`) + extra;
     if (id === 'sobre') return bloco('', sobreHTML()) + extra;
     return extra;
   }
@@ -1655,7 +1531,7 @@
     let ativa = secaoAtiva();
     if (ativa && !todas.some(s => s.id === ativa)) ativa = '';
     const resumos = { conta: resumoConta(), sincronizacao: resumoSincronizacao(), aparencia: tema.nome(), preferencias: C.apresentacao || C.guia ? 'Idioma, apresentação ao abrir e guia do app' : 'Idioma, região e instalação',
-      notificacoes: 'Sem notificações no aparelho', privacidade: 'Seus dados, segurança e padrões de fábrica', feedback: resumoFeedback(), sobre: `Versão ${C.versao}`, ...(o.resumos || {}) };
+      notificacoes: 'Sem notificações no aparelho', privacidade: 'Seus dados, segurança e padrões de fábrica', feedback: 'Avaliar o app ou relatar um problema', sobre: `Versão ${C.versao}`, ...(o.resumos || {}) };
     const item = s => `<li><button type="button" class="kf-aj-item" data-kf-aj-ir="${esc(s.id)}" aria-controls="kf-aj-${esc(s.id)}"${s.id === ativa ? ' aria-current="true"' : ''}>
         <span class="kf-aj-ic"><svg class="kf-i" viewBox="0 0 24 24" aria-hidden="true">${s.icone || P.ajustes}</svg></span>
         <span class="kf-aj-tx"><b>${esc(s.titulo)}</b><small data-kf-aj-resumo="${esc(s.id)}">${esc(s.resumo != null ? s.resumo : resumos[s.id] || '')}</small></span>${IC.chev}</button></li>`;
@@ -3540,7 +3416,7 @@
     dialogo: { abrir: abrirDialogo, fechar: fecharDialogo, aberto: dialogoAberto, confirmar },
     apontar,
     copiar,
-    feedback: { abrir: abrirFeedback, escolha: abrirEscolhaFeedback, pendentes: () => fila.quantos(), reenviar: () => fila.tentar(), _enviar: enviarRegistro, _fila: fila, _campos: camposFS, CATEGORIAS, GRAVIDADES },
+    feedback: { abrir: abrirFeedback, escolha: abrirEscolhaFeedback },
     sobre: { abrir: abrirSobre },
     topo: { html: topoHTML, atualizar: atualizarTopo, estado: estadoNuvem, ESTADOS },
     nav: { ajustes: navAjustesHTML, organizar: organizarNav, MAX: NAV_MAX, barra: barraHTML, trilho: trilhoHTML, mais: maisHTML },

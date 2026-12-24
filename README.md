@@ -176,7 +176,7 @@ Sem a sincronização, os dados ficam só no aparelho; toque na **nuvem** no alt
 | Os mesmos dados, com a sincronização ligada | gist secreto na conta GitHub do usuário, criptografado no aparelho (AES-256), no arquivo `eletrica-facil-4.json` |
 | Tema e apresentação vista | só neste aparelho (`eletricafacil.pref` e `eletricafacil.abertura`) |
 | Documentos e recibos em PDF | gerados no aparelho; só saem quando o usuário compartilha |
-| Avaliações e relatos de problema enviados | Firestore do projeto no Firebase (Google), coleção `feedback`; apagados depois de 2 anos |
+| Avaliações e relatos de problema | em lugar nenhum do app: ele monta o texto, e a pessoa o manda pelo próprio e-mail (8.3.0) |
 
 O app guarda dados pessoais dos clientes de quem usa (nome, telefone, endereço, CPF ou CNPJ).
 A guia **Ajustes → Privacidade e segurança** explica isso para quem usa o app.
@@ -201,7 +201,7 @@ npm test                          # testes do Kit Fácil e do app, sem internet
 npm run verificar                 # padrão do app, segredos e versão
 ```
 
-Os testes simulam o GitHub (sincronização) e o Firebase (avaliações); nada toca nos dados reais.
+Os testes simulam o GitHub (sincronização); nada toca nos dados reais.
 O modo sem internet (service worker) funciona em `https` e em `localhost`.
 
 ## Interface
@@ -274,7 +274,6 @@ entrada; o que falta é o total menos o que já entrou. A etapa acompanha o que 
 | Serviço | Para quê | Custo | O que configurar |
 |---|---|---|---|
 | GitHub (gist) | sincronização entre aparelhos | gratuito | nada no projeto; cada pessoa usa a própria conta |
-| Firebase (projeto `conta-facil-2c1f9`, dividido com outros apps) | receber as avaliações | plano gratuito | nada neste repositório: a regra é uma só para todos os apps, e a cópia oficial é o [`firestore.rules` do Conta Fácil](https://github.com/brunodecastrosilva/conta-facil/blob/main/firestore.rules). A de `comum/` é só referência dos testes: não publicar |
 | cdnjs | QR code e PDF | gratuito | nada |
 
 O PDF usa o jsPDF 2.5.1 e o QR code usa o qrcode-generator 1.4.4, os dois pelo cdnjs, com versão fixa e impressão

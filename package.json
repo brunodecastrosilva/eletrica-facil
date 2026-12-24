@@ -1,6 +1,6 @@
 {
   "name": "eletrica-facil",
-  "version": "8.2.0",
+  "version": "8.3.0",
   "description": "Elétrica Fácil: orçamento de serviços de elétrica, do pedido ao recibo, e a identificação do quadro de distribuição. App web instalável (PWA).",
   "private": true,
   "type": "module",
@@ -8,7 +8,6 @@
     "start": "node comum/servidor.mjs",
     "test": "node --test --test-concurrency=1 --test-force-exit comum/testes/kit.test.mjs tests/*.test.mjs",
     "verificar": "node comum/verificar.mjs",
-    "testar-regras": "node comum/testar-regras.mjs",
     "test:kit": "node comum/testar.mjs"
   },
   "devDependencies": {

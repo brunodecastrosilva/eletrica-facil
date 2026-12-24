@@ -11,13 +11,11 @@ rode `node comum/verificar.mjs --gerar` e a bateria completa (`npm test`). O his
 | `kit-jogo.js` | peça opcional (Kit 0.7.0): objetos em 3D que giram com o dedo (o presente do apoio e as tampinhas), confetes, vibração e níveis. O Kit busca sozinho para o presente; quem usa tampinhas carrega logo depois do `kit-facil.js` |
 | `CODIGO.md` | histórico: o Código do Projeto Fácil, que o app seguiu até 24/12/2026 |
 | `ANEXOS.md` | histórico: os anexos técnicos do Código (interface, dados, avaliação, movimento, abertura e guia, comandos e segurança) |
-| `regras-firestore-feedback.txt` | referência dos testes: a regra das avaliações. Não colar no console; a oficial fica no repositório do Conta Fácil |
 | `servidor.mjs` | servidor local (`npm start`) |
 | `verificar.mjs` | verificação do padrão (`npm run verificar`) |
 | `testar.mjs` | roda os testes do kit e do app (`npm test`) |
-| `testar-regras.mjs` | testa as regras do Firestore no projeto de verdade, sem deixar nada gravado (`npm run testar-regras`) |
 | `MANIFESTO.json` | impressão digital dos arquivos acima, para saber se as cópias são iguais |
-| `testes/` | testes do kit, a página de teste e o ambiente comum (GitHub e Firestore simulados, conferências do padrão) |
+| `testes/` | testes do kit, a página de teste e o ambiente comum (GitHub simulado, conferências do padrão) |
 
 ## Como o app usa o kit
 
@@ -146,7 +144,7 @@ pelo app em `aplicar`.
 
 ### Testes do padrão
 
-`comum/testes/ambiente.mjs` exporta, além do GitHub e do Firestore simulados:
+`comum/testes/ambiente.mjs` exporta, além do GitHub simulado:
 
 - `conferirTopo(page, { comAjustes })` — confere Ajustes, nuvem e balão: um de cada, ordem, alinhamento, 44 px,
   distância da borda direita e nomes acessíveis;
@@ -177,7 +175,7 @@ pelo app em `aplicar`.
   saída (caixas marcadas vazias, segmento sem realce).
 - **0.9.1 · 27/11/2026** (Código 0.14.0): o Estudo Fácil, app pessoal do Bruno, tem `fechado: true` em `FAMILIA` e não
   aparece na lista da família dos outros apps (continua na lista pelos prefixos e pela chave da sincronização). O teste
-  comum de acessibilidade abre os Ajustes pela tela Mais da navegação do Kit 0.7.0. A regra do Firestore e o teste das
+  comum de acessibilidade abre os Ajustes pela tela Mais da navegação do Kit 0.7.0. A regra do banco (que saiu na 8.3.0) e o teste das
   regras não têm mais a coleção `mesas`.
 - **0.9.0 · 15/11/2026** (Código 0.9, Proposta 4 do Conta Fácil; copiado aos quatro apps): a opção da janela de
   Avaliação e feedback tem nome próprio (`kf-fb-op`) e é uma linha com seta; antes dividia a classe `kf-escolha` com a

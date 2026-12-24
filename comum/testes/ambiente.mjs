@@ -1,7 +1,6 @@
 /* Kit Fácil · ambiente de testes comum aos apps (node:test + Playwright).
    Sobe o app num servidor local, abre o Chromium e responde no lugar da internet:
    - api.github.com: um GitHub de mentira, com gists guardados na memória (sincronização);
-   - firestore.googleapis.com: um Firestore de mentira que aplica a mesma regra de comum/regras-firestore-feedback.txt;
    - o resto (fontes, bibliotecas de CDN) é bloqueado, como se estivesse sem internet.
    Assim os testes rodam sem rede, sem contas e sem tocar nos dados reais. */
 import { servir } from '../servidor.mjs';
@@ -65,74 +64,15 @@ export function githubFalso({ token = TOKEN_TESTE, login = 'pessoa-teste', escop
   return { estado, lidar, arquivo: nome => { for (const g of estado.gists.values()) if (g.files[nome]) return { gist: g, conteudo: g.files[nome].content }; return null; } };
 }
 
-/* ---------- Firestore de mentira, com a mesma regra publicada no projeto ---------- */
-export function deFirestore(v) {
-  if (!v || typeof v !== 'object') return v;
-  if ('stringValue' in v) return v.stringValue;
-  if ('integerValue' in v) return { __int: Number(v.integerValue) };
-  if ('doubleValue' in v) return v.doubleValue;
-  if ('booleanValue' in v) return v.booleanValue;
-  if ('timestampValue' in v) return { __ts: v.timestampValue };
-  if ('mapValue' in v) return Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, deFirestore(x)]));
-  return v;
-}
-/* réplica em JavaScript de comum/regras-firestore-feedback.txt: devolve o motivo da recusa ou ''.
-   versao 'atual' = a regra deste kit (com categoria e gravidade); 'antiga' = a regra do Kit Fácil 1 */
-export function regraFeedback(d, versao = 'atual') {
-  const chaves = Object.keys(d);
-  const so = ['esquema', 'app', 'versao', 'nota', 'tipo', 'mensagem', 'contato', 'tela', 'tecnico', 'enviadoEm', ...(versao === 'atual' ? ['categoria', 'gravidade'] : [])];
-  const todas = ['esquema', 'app', 'versao', 'nota', 'tipo', 'mensagem', 'enviadoEm'];
-  const int = x => x && typeof x === 'object' && '__int' in x;
-  if (!chaves.every(k => so.includes(k))) return 'campo não permitido';
-  if (!todas.every(k => chaves.includes(k))) return 'campo obrigatório faltando';
-  if (!int(d.esquema) || d.esquema.__int !== 1) return 'esquema';
-  if (!['conta-facil', 'eletrica-facil', 'estudo-facil', 'guitarra-facil'].includes(d.app)) return 'app';
-  if (typeof d.versao !== 'string' || d.versao.length > 20) return 'versao';
-  if (!int(d.nota) || d.nota.__int < 0 || d.nota.__int > 5) return 'nota';
-  if (!['avaliacao', 'elogio', 'sugestao', 'critica', 'problema'].includes(d.tipo)) return 'tipo';
-  if (typeof d.mensagem !== 'string' || d.mensagem.length > 2000) return 'mensagem';
-  if (!(d.nota.__int > 0 || d.mensagem.length > 0)) return 'nota ou mensagem';
-  if ('contato' in d && (typeof d.contato !== 'string' || d.contato.length > 120)) return 'contato';
-  if ('tela' in d && (typeof d.tela !== 'string' || d.tela.length > 60)) return 'tela';
-  if ('categoria' in d && !['funcionamento', 'erro', 'dados', 'tela', 'outro'].includes(d.categoria)) return 'categoria';
-  if ('gravidade' in d && !['baixa', 'media', 'alta'].includes(d.gravidade)) return 'gravidade';
-  if ('tecnico' in d && (typeof d.tecnico !== 'object' || !Object.keys(d.tecnico).every(k => ['plataforma', 'navegador', 'tela', 'janela', 'instalado', 'idioma', 'erros'].includes(k)))) return 'tecnico';
-  if (!d.enviadoEm || !d.enviadoEm.__ts || isNaN(Date.parse(d.enviadoEm.__ts))) return 'enviadoEm';
-  return '';
-}
-export function firestoreFalso({ modo = 'aceitar', regra = 'atual' } = {}) {
-  // modo: 'aceitar' (regra publicada), 'recusar' (regra ainda não publicada) ou 'fora' (sem internet)
-  // regra: 'atual' (Kit Fácil 2, com categoria e gravidade) ou 'antiga' (Kit Fácil 1)
-  const estado = { docs: new Map(), modo, regra, chamadas: 0, recusas: [] };
-  async function lidar(route) {
-    const req = route.request();
-    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-    if (estado.modo === 'fora') return route.abort('internetdisconnected');
-    estado.chamadas++;
-    const u = new URL(req.url()), id = u.searchParams.get('documentId');
-    const resp = (status, obj) => route.fulfill({ status, headers: CORS, contentType: 'application/json', body: JSON.stringify(obj) });
-    if (estado.modo === 'recusar') return resp(403, { error: { code: 403, status: 'PERMISSION_DENIED', message: 'Missing or insufficient permissions.' } });
-    let corpo; try { corpo = JSON.parse(req.postData() || '{}'); } catch { return resp(400, { error: { code: 400 } }); }
-    const dados = deFirestore({ mapValue: { fields: corpo.fields || {} } });
-    const motivo = regraFeedback(dados, estado.regra);
-    if (motivo) { estado.recusas.push(motivo); return resp(403, { error: { code: 403, status: 'PERMISSION_DENIED', message: motivo } }); }
-    if (estado.docs.has(id)) return resp(409, { error: { code: 409, status: 'ALREADY_EXISTS' } });
-    estado.docs.set(id, { caminho: u.pathname, dados });
-    return resp(200, { name: `${u.pathname}/${id}`, fields: corpo.fields });
-  }
-  return { estado, lidar };
-}
-
 /* ---------- abrir o app num "aparelho" (contexto separado do navegador) ---------- */
 const RUIDO = /Failed to load resource|net::ERR_|ERR_INTERNET_DISCONNECTED|ERR_FAILED/;
-export async function aparelho(amb, { github, firestore, viewport = { width: 390, height: 844 }, caminho = '', antes, toque = false } = {}) {
+export async function aparelho(amb, { github, viewport = { width: 390, height: 844 }, caminho = '', antes, toque = false } = {}) {
   // toque: true simula um celular de verdade (tela de toque), para testar segurar e arrastar com o dedo
   const ctx = await amb.browser.newContext({ viewport, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', serviceWorkers: 'block', ...(toque ? { hasTouch: true, isMobile: true } : {}) });
   await ctx.route('**/*', route => {
     const u = new URL(route.request().url());
     if (u.hostname === '127.0.0.1' || u.hostname === 'localhost') return route.continue();
     if (u.hostname === 'api.github.com' && github) return github.lidar(route);
-    if (u.hostname === 'firestore.googleapis.com' && firestore) return firestore.lidar(route);
     return route.abort('internetdisconnected');
   });
   if (antes) await ctx.addInitScript(antes);

@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '8.2.0';
+const VERSAO = '8.3.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -361,15 +361,16 @@ const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').leng
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
 // só as da versão atual: é o que o Kit mostra. As anteriores estão no CHANGELOG.md
-const NOVIDADES = [{ versao: '8.2.0', itens: [
-  'O Elétrica Fácil agora é um app independente: a tela Sobre não lista mais outros apps.',
-  'O Pix do presente ao criador sai com o nome Eletrica Facil. A chave é a mesma.',
+const NOVIDADES = [{ versao: '8.3.0', itens: [
+  'Avaliar o app e relatar um problema agora são pelo seu e-mail: o app monta o texto, e você lê antes de mandar.',
+  'O app não usa mais nenhum serviço do Google.',
 ] }];
 // quem ainda vai ver a apresentação não recebe a janela de Novidades do Kit por cima dela
 if (String(LS.get('abertura', '')) !== '1' && !(navigator.webdriver && !window.EF_TESTE_ABERTURA)) { try { localStorage.setItem('kitfacil.eletrica-facil.visto', JSON.stringify(VERSAO)); } catch {} }
 KitFacil.iniciar({
   app: 'eletrica-facil', nome: 'Elétrica Fácil', versao: VERSAO, icone: 'icons/icon-192.png',
   resumo: 'Orçamento de serviços de elétrica, do pedido ao recibo: os serviços da sua lista de preços, a proposta em PDF ou pelo WhatsApp, o Pix e o recibo.',
+  suporteEmail: 'cas_bruno@outlook.com', // o contato que já era público no Código (Art. 20)
   tela: () => rota().nome, exemploDados: 'os orçamentos e os dados dos seus clientes',
   abrirAjustes: secao => { if (rota().nome !== 'ajustes') ir('/ajustes'); else if (!secao) voltar('/'); },
   emAjustes: () => rota().nome === 'ajustes',
