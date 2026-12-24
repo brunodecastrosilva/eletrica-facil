@@ -302,10 +302,10 @@ TELAS.doc = {
       ${d.mats.length ? `<div class="cx">${lin('data-j="mats"', IC.caixa, 'Lista de materiais · só para você', `${plural(listaMats(d).length, 'item', 'itens')} · ${plural(soma(d.mats.map(m => m.q)), 'peça', 'peças')}`)}</div>` : ''}
       ${anotaveis(d).length && (rel || ['aprovado', 'recebido'].includes(d.etapa)) ? `<section aria-labelledby="dc-tr"><h2 class="sec" id="dc-tr">Depois do serviço</h2><div class="cx">${lin('data-j="tempo"', IC.relogio, 'Tempo real', d.tempoOk ? 'Anotado' : 'Anotar quanto tempo levou', !d.tempoOk)}</div></section>` : ''}
       ${d.pagos.length ? `<section aria-labelledby="dc-pg"><h2 class="sec" id="dc-pg">Recebimentos</h2><div class="cx">${d.pagos.map(p => `<div class="pago"><span class="lin-ic">${IC.certo}</span><span class="lin-tx"><small>${dataBR(p.em)} · ${esc(p.meio)}</small><b class="num">${BRL(p.v)}</b></span><button type="button" class="kf-btn kf-sec kf-p" data-recibo="${esc(p.id)}">Recibo</button></div>`).join('')}</div></section>` : ''}
+      ${acoesDoc(d)}
     </main>
     <div class="pe-tela" id="pe-doc">
       <div class="pe-in">
-        <button type="button" class="bt-ic contorno" data-menu aria-label="Mais opções">${IC.mais}</button>
         <button type="button" class="kf-btn kf-pri pe-prox" data-prox="${px.id}">${esc(px.rotulo)}</button>
       </div>
     </div>`;
@@ -326,7 +326,7 @@ TELAS.doc = {
       if ((b = t.closest('[data-linha]'))) return mexer(d, () => janelaLinha(d, d.linhas.find(l => l.id === b.dataset.linha)));
       if ((b = t.closest('[data-j]'))) return b.dataset.j === 'tempo' ? janelaTempo(d) : b.dataset.j === 'mats' ? janelaMats(d) : mexer(d, () => b.dataset.j === 'cliente' ? janelaCliente(d) : janelaCond(d, b.dataset.j));
       if ((b = t.closest('[data-recibo]'))) return janelaRecibo(d, b.dataset.recibo);
-      if (t.closest('[data-menu]')) return janelaMenu(d);
+      if ((b = t.closest('[data-m]'))) return acaoDoc(d, b.dataset.m, b);
       if ((b = t.closest('[data-prox]'))) return avancar(d, b.dataset.prox, b);
     });
     $$('.pnl-med span', el).forEach(s => { s.style.flexGrow = s.dataset.v; });
@@ -939,39 +939,35 @@ function janelaRecibo(d, id) {
     }) });
 }
 
-/* ---------- Mais opções do documento ---------- */
-function janelaMenu(d) {
+/* ---------- o que se faz com o documento inteiro, à vista no fim da tela (8.6.0; antes, atrás de um botão "…" no pé) ---------- */
+// cada ação: [nome, ícone, texto]; a de excluir sai em vermelho e sem a seta
+const blocoAcoes = (titulo, L) => `<section class="acoes" aria-label="${titulo}"><h2 class="sec">${titulo}</h2><div class="cx">${L.filter(Boolean).map(([m, icone, texto]) => `<button type="button" class="lin${m === 'excluir' ? ' lin-perigo' : ''}" data-m="${m}"><span class="lin-ic">${icone}</span><span class="lin-tx"><b>${esc(texto)}</b></span>${m === 'excluir' ? '' : IC.seta}</button>`).join('')}</div></section>`;
+function acoesDoc(d) {
   const E = ETAPAS[d.tipo], i = E.indexOf(d.etapa);
-  const op = (dado, icone, titulo, texto, perigo) => `<button type="button" class="opcao${perigo ? ' perigo' : ''}" ${dado}><span class="op-ic">${icone}</span><span class="op-tx"><b>${titulo}</b><small>${texto}</small></span>${IC.seta}</button>`;
-  janela({ titulo: 'Mais opções', sub: nomeDoc(d),
-    corpo: `<div class="opcoes">
-      ${op('data-m="pdf"', IC.ver, 'Ver o PDF', 'Como o cliente recebe.')}
-      ${op('data-m="copia"', IC.copia, 'Duplicar', 'Um documento novo com os mesmos serviços.')}
-      ${d.exemplo ? '' : op('data-m="quadro"', PIC.quadro, quadros.some(q => q.doc === d.id) ? 'Abrir o quadro' : 'Identificar o quadro', 'Etiquetas e tabela dos circuitos.')}
-      ${i > 0 ? op('data-m="volta"', IC.desfazer, 'Voltar uma etapa', `De ${NOME_ETAPA[d.etapa]} para ${NOME_ETAPA[E[i - 1]]}.`) : ''}
-      ${d.tipo === 'orc' && d.etapa === 'enviado' ? op('data-m="recusa"', IC.recusa, 'O cliente recusou', 'O orçamento sai da lista de espera.') : ''}
-      </div><button type="button" class="kf-btn kf-perigo kf-cheio" data-m="excluir">${IC.lixo}Excluir documento</button>`,
-    aoMontar: j => j.addEventListener('click', async e => {
-      const b = e.target.closest('[data-m]'); if (!b) return;
-      const m = b.dataset.m;
-      if (m === 'pdf') { if (await gerarPDF(b, () => montarPDF(d), nomeArquivo(TIPO[d.tipo].arquivo, d))) fecharJanela(); return; }
-      seguir(() => {   // a opção seguinte entra no lugar desta janela (troca do Kit) ou troca de tela
-        if (m === 'quadro') { const q = quadros.find(x => x.doc === d.id); return q ? ir('/q/' + q.id) : janelaNovoQuadro({ cliente: d.cliente, doc: d.id }); }
-        if (m === 'copia') {
-          const n = acertaDoc({ ...clone(d), id: uid(), exemplo: false, etapa: 'rascunho', tempoOk: false, pagos: [], enviadoEm: null, aprovadoEm: null, criado: Date.now(), mudou: Date.now(), feito: d.tipo === 'rel' ? Date.now() : null });
-          n.linhas.forEach(l => { l.id = uid(); }); n.num = ++ajustes.seq; salvarAjustes(); docs.unshift(n); salvarDocs(); ir('/d/' + n.id, true); return aviso('Documento duplicado.');
-        }
-        if (m === 'volta') {
-          const antes = d.etapa, pg = d.pagos; d.etapa = E[i - 1]; if (antes === 'recebido') d.pagos = []; tocarDoc(d); redesenhar();
-          return aviso(`Voltou para ${NOME_ETAPA[d.etapa]}.${antes === 'recebido' ? ' Os recebimentos saíram.' : ''}`, { label: 'Desfazer', run: () => { d.etapa = antes; d.pagos = pg; tocarDoc(d); redesenhar(); } });
-        }
-        if (m === 'recusa') { d.etapa = 'recusado'; tocarDoc(d); redesenhar(); return aviso('Marcado como recusado.', { label: 'Desfazer', run: () => { d.etapa = 'enviado'; tocarDoc(d); redesenhar(); } }); }
-        if (m === 'excluir') confirmar(`Excluir ${nomeDoc(d).toLowerCase()}?`, `${d.cliente.nome ? `O documento de ${d.cliente.nome}` : 'Este documento'} sai deste aparelho${SY.ligada() ? ' e dos outros aparelhos conectados' : ''}.`, 'Excluir documento', () => {
-          const i2 = docs.indexOf(d); docs.splice(i2, 1); salvarDocs(); sairDoc();
-          aviso('Documento excluído.', { label: 'Desfazer', run: () => { docs.splice(Math.min(i2, docs.length), 0, d); d.mudou = Date.now(); salvarDocs(); redesenhar(); } });
-        }, { desfaz: 'Dá para desfazer logo depois.' });
-      });
-    }) });
+  return blocoAcoes(d.tipo === 'rel' ? 'Este relatório' : 'Este orçamento', [
+    ['pdf', IC.ver, 'Ver o PDF'],
+    d.tipo === 'orc' && d.etapa === 'enviado' ? ['recusa', IC.recusa, 'O cliente recusou'] : null,
+    i > 0 ? ['volta', IC.desfazer, `Voltar para ${NOME_ETAPA[E[i - 1]]}`] : null,
+    d.exemplo ? null : ['quadro', PIC.quadro, quadros.some(q => q.doc === d.id) ? 'Abrir o quadro' : 'Identificar o quadro'],
+    ['copia', IC.copia, 'Duplicar'], ['excluir', IC.lixo, 'Excluir documento']]);
+}
+function acaoDoc(d, m, botao) {
+  const E = ETAPAS[d.tipo], i = E.indexOf(d.etapa);
+  if (m === 'pdf') return gerarPDF(botao, () => montarPDF(d), nomeArquivo(TIPO[d.tipo].arquivo, d));
+  if (m === 'quadro') { const q = quadros.find(x => x.doc === d.id); return q ? ir('/q/' + q.id) : janelaNovoQuadro({ cliente: d.cliente, doc: d.id }); }
+  if (m === 'copia') {
+    const n = acertaDoc({ ...clone(d), id: uid(), exemplo: false, etapa: 'rascunho', tempoOk: false, pagos: [], enviadoEm: null, aprovadoEm: null, criado: Date.now(), mudou: Date.now(), feito: d.tipo === 'rel' ? Date.now() : null });
+    n.linhas.forEach(l => { l.id = uid(); }); n.num = ++ajustes.seq; salvarAjustes(); docs.unshift(n); salvarDocs(); ir('/d/' + n.id, true); return aviso('Documento duplicado.');
+  }
+  if (m === 'volta') {
+    const antes = d.etapa, pg = d.pagos; d.etapa = E[i - 1]; if (antes === 'recebido') d.pagos = []; tocarDoc(d); redesenhar();
+    return aviso(`Voltou para ${NOME_ETAPA[d.etapa]}.${antes === 'recebido' ? ' Os recebimentos saíram.' : ''}`, { label: 'Desfazer', run: () => { d.etapa = antes; d.pagos = pg; tocarDoc(d); redesenhar(); } });
+  }
+  if (m === 'recusa') { d.etapa = 'recusado'; tocarDoc(d); redesenhar(); return aviso('Marcado como recusado.', { label: 'Desfazer', run: () => { d.etapa = 'enviado'; tocarDoc(d); redesenhar(); } }); }
+  if (m === 'excluir') confirmar(`Excluir ${nomeDoc(d).toLowerCase()}?`, `${d.cliente.nome ? `O documento de ${d.cliente.nome}` : 'Este documento'} sai deste aparelho${SY.ligada() ? ' e dos outros aparelhos conectados' : ''}.`, 'Excluir documento', () => {
+    const i2 = docs.indexOf(d); docs.splice(i2, 1); salvarDocs(); sairDoc();
+    aviso('Documento excluído.', { label: 'Desfazer', run: () => { docs.splice(Math.min(i2, docs.length), 0, d); d.mudou = Date.now(); salvarDocs(); redesenhar(); } });
+  }, { desfaz: 'Dá para desfazer logo depois.' });
 }
 
 /* ================= Preços: a tabela (5.2.1). A hora, a busca, o filtro por categoria e as linhas por categoria ================= */

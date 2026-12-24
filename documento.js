@@ -245,9 +245,12 @@ async function montarRecibo(d, p) {
 let arquivoPendente = null;
 const slug = s => dobra(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const nomeArquivo = (tipo, d, suf = '') => `${tipo}-${d.exemplo ? 'exemplo' : String(d.num || 0).padStart(4, '0')}${suf}${d.cliente.nome ? '-' + slug(d.cliente.nome) : ''}.pdf`;
+// no celular e no tablet, o menu de compartilhar é o caminho do WhatsApp e da impressora; no computador, o arquivo vai para
+// os downloads (8.6.0: o Windows abria a janela Compartilhar dele, que nem tem a opção de salvar)
+const ehPortatil = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 async function entregarArquivo(nome, blob) {
   const arquivo = new File([blob], nome, { type: blob.type || 'application/octet-stream' });
-  if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+  if (ehPortatil() && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
     try { await navigator.share({ files: [arquivo] }); return true; }
     catch (e) {
       if (e && e.name === 'AbortError') return false;
@@ -257,12 +260,13 @@ async function entregarArquivo(nome, blob) {
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  aviso(`Baixado: ${nome}`);
   return true;
 }
 // gera o PDF com o botão avisando; devolve true quando o arquivo saiu
 async function gerarPDF(botao, fazer, nome) {
   // na linha de uma janela (Ver o PDF), só o nome dela vira "Gerando…": o ícone e a seta ficam
-  const rot = botao && ($('.op-tx b', botao) || botao), antes = rot && rot.innerHTML;
+  const rot = botao && ($('.op-tx b, .lin-tx b', botao) || botao), antes = rot && rot.innerHTML;
   if (botao) { botao.disabled = true; rot.textContent = 'Gerando…'; }
   let ok = false;
   try { ok = await entregarArquivo(nome, await fazer()); }

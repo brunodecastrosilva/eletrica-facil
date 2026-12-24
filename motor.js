@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '8.5.0';
+const VERSAO = '8.6.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -306,24 +306,21 @@ docs = (Array.isArray(docs) ? docs : []).map(acertaDoc);
 
 /* ================= o quadro de distribuição (5.13.0): só identificação =================
    Um quadro tem fileiras de módulos; em cada fileira, os aparelhos na ordem em que estão no trilho. A largura de cada
-   um, em módulos, é o número de polos. O app só registra o que o eletricista informa (descrição, disjuntor, condutor,
-   tensão e DR): não calcula nem confere dimensionamento (Regras do app, Arts. 14 e 18). As telas estão em circuitos.js. */
+   um, em módulos, é o número de polos. O app só registra o que o eletricista informa (descrição, polos e DR): não calcula nem confere dimensionamento (Regras do app, Arts. 14 e 18). As telas estão em circuitos.js. */
 const QD_TIPO = {
   circ: { nome: 'Circuito', rot: 'C', desc: '' },
   geral: { nome: 'Disjuntor geral', rot: 'GERAL', desc: 'Disjuntor geral' },
-  dr: { nome: 'DR', rot: 'DR', desc: '' },
+  dr: { nome: 'DR', rot: 'DR', desc: 'Proteção contra choques elétricos' },
   dps: { nome: 'DPS', rot: 'DPS', desc: 'Dispositivo de proteção contra surtos' },
   reserva: { nome: 'Reserva', rot: 'RESERVA', desc: 'Reserva' },
   outro: { nome: 'Outro', rot: '', desc: '' },
 };
-const QD_MODS = [4, 6, 8, 12, 16, 18, 24], QD_FILEIRAS = 6, QD_COND = ['1,5', '2,5', '4', '6', '10', '16', '25', '35'], QD_TENSAO = ['127', '220', '380'], QD_MA = [30, 100, 300], QD_ALTURAS = [9, 12, 15, 18];
+const QD_MODS = [4, 6, 8, 12, 16, 18, 24], QD_FILEIRAS = 6, QD_ALTURAS = [9, 12, 15, 18];
 function acertaItemQd(i) {
   i = i && typeof i === 'object' ? i : {};
-  const tipo = QD_TIPO[i.tipo] ? i.tipo : 'circ', semDisj = tipo === 'reserva' || tipo === 'dps';
+  const tipo = QD_TIPO[i.tipo] ? i.tipo : 'circ';
   return { id: idOk(i.id) || uid(), tipo, polos: tipo === 'dps' ? 1 : Math.max(1, Math.min(tipo === 'reserva' ? 36 : 4, Math.round(num(i.polos, 1)))),
-    amp: semDisj ? 0 : Math.max(0, Math.min(999, Math.round(num(i.amp)))), cond: tipo === 'reserva' ? '' : txt(i.cond).replace(/[^\d,]/g, '').slice(0, 5),
-    tensao: QD_TENSAO.includes(String(i.tensao)) && tipo !== 'reserva' ? String(i.tensao) : '', dr: tipo === 'circ' && !!i.dr,
-    ma: tipo === 'dr' ? (QD_MA.includes(+i.ma) ? +i.ma : 30) : 0, desc: tipo === 'reserva' ? '' : txt(i.desc).trim().slice(0, 60), rot: tipo === 'outro' || tipo === 'circ' ? txt(i.rot).trim().slice(0, 8) : '' };
+    dr: tipo === 'circ' && !!i.dr, desc: tipo === 'reserva' ? '' : txt(i.desc).trim().slice(0, 60), rot: tipo === 'outro' || tipo === 'circ' ? txt(i.rot).trim().slice(0, 8) : '' };
 }
 function acertaQuadro(q) {
   q = q && typeof q === 'object' ? q : {};
@@ -353,15 +350,16 @@ function qdRotulos(q) {
   const drs = I.filter(i => i.tipo === 'dr'); let k = 0;
   if (drs.length > 1) drs.forEach(i => { k++; while (escolhidos.has('DR' + k)) k++; R[i.id] = 'DR' + k; });
   return R; }
-const qdDesc = i => i.desc || (i.tipo === 'dr' ? `DR ${i.ma} mA` : QD_TIPO[i.tipo].desc);
-const qdDisj = i => i.tipo === 'reserva' ? '' : [i.tipo === 'outro' && !i.amp ? '' : i.polos + 'P', i.amp ? i.amp + ' A' : ''].filter(Boolean).join(' ');
-const qdCond = i => i.cond ? i.cond + ' mm²' : '';
-const qdTensao = i => i.tensao ? i.tensao + ' V' : '';
+const qdDesc = i => i.desc || QD_TIPO[i.tipo].desc;
+const qdPolos = i => i.tipo === 'reserva' || i.tipo === 'outro' ? '' : i.polos + 'P';
 const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').length; return `${plural(q.fileiras.length, 'fileira', 'fileiras')} de ${q.mods} módulos · ${n ? plural(n, 'circuito', 'circuitos') : 'nenhum circuito'}`; };
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
 // só as da versão atual: é o que o Kit mostra. As anteriores estão no CHANGELOG.md
-const NOVIDADES = [{ versao: '8.5.0', itens: [
+const NOVIDADES = [{ versao: '8.6.0', itens: [
+  'O quadro só identifica: saíram a corrente, o condutor e a tensão.',
+  'O botão com três pontos saiu: duplicar, excluir e as outras ações ficam no fim da tela.',
+  'No computador, o PDF vai direto para os downloads.',
   'No computador e no tablet, o menu ao lado mostra tudo direto: a hora, o Pix, os padrões, os seus dados e o guia.',
   'A folha do quadro tem desenho novo, e dá para escolher o texto da Advertência: o resumido ou o da NBR 5410.',
 ] }];

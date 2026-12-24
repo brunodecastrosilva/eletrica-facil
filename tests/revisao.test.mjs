@@ -61,7 +61,7 @@ test('em celular de tela baixa, a janela Condições rola até a última opção
 
 test('teclado: ao excluir, o foco começa em Cancelar; depois de um filtro ou de redesenhar, ele volta ao mesmo controle; por toque, sem contorno', async () => {
   const a = await aparelho(amb), p = a.page; await pronto(p); await comDados(p);
-  await p.evaluate(() => { ir('/d/d1'); janelaMenu(getDoc('d1')); }); await p.click('.kf-dlg [data-m="excluir"]'); await p.locator('.kf-confirmar').waitFor();
+  await p.evaluate(() => { ir('/d/d1'); }); await p.click('#conteudo [data-m="excluir"]'); await p.locator('.kf-confirmar').waitFor();
   await p.waitForTimeout(450); assert.match(await emFoco(p), /^data-kf-cancelar/);
   await p.keyboard.press('Enter'); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => !!getDoc('d1')), true, 'Enter no Cancelar não exclui');
   await p.evaluate(() => { fecharJanela(true); ir('/docs'); }); await p.locator('[data-filtro="orc"]').waitFor();

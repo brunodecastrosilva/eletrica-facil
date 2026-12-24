@@ -14,10 +14,10 @@ são desse período: os textos estão em `comum/`, como histórico, e não são 
 ## O que o app faz
 
 - **O quadro identificado (5.13.0).** Em Novo, **Quadro**: você diz quantos módulos tem cada fileira e o que há em cada
-  posição (circuito, geral, DR, DPS, reserva ou outro; descrição, polos, corrente, condutor, tensão e DR). O app devolve
+  posição (circuito, geral, DR, DPS, reserva ou outro; descrição, polos e DR). O app devolve
   a folha em PDF: as etiquetas de cada fileira em tamanho real, a Advertência (texto resumido ou o da ABNT NBR 5410:2004, 6.5.4.10; 8.4.0) e
   o Perigo da tampa e a tabela de circuitos. É só identificação: nenhuma conta de dimensionamento. O quadro nasce
-  sozinho ou de um orçamento (Mais opções, Identificar o quadro) e fica em Documentos. Desde a 5.14.0: descrições de
+  sozinho ou de um orçamento (no fim da tela dele, Identificar o quadro) e fica em Documentos. Desde a 5.14.0: descrições de
   todos os circuitos numa tela só, rótulo escolhido, mudança de fileira, medidas da etiqueta (17,5 ou 18 mm; 9 a 18 mm
   de altura) e régua de 100 mm na folha.
 
@@ -175,7 +175,7 @@ Sem a sincronização, os dados ficam só no aparelho; toque na **nuvem** no alt
 | Orçamentos, relatórios, quadros, dados dos clientes, preços, categorias e ajustes | neste aparelho (armazenamento do navegador, chaves `eletricafacil.docs`, `.quadros`, `.precos`, `.cats` e `.ajustes`) |
 | Os mesmos dados, com a sincronização ligada | gist secreto na conta GitHub do usuário, criptografado no aparelho (AES-256), no arquivo `eletrica-facil-4.json` |
 | Tema e apresentação vista | só neste aparelho (`eletricafacil.pref` e `eletricafacil.abertura`) |
-| Documentos e recibos em PDF | gerados no aparelho; só saem quando o usuário compartilha |
+| Documentos e recibos em PDF | gerados no aparelho; só saem quando o usuário compartilha (celular) ou baixa (computador) |
 | Avaliações e relatos de problema | em lugar nenhum do app: ele monta o texto, e a pessoa o manda pelo próprio e-mail (8.3.0) |
 
 O app guarda dados pessoais dos clientes de quem usa (nome, telefone, endereço, CPF ou CNPJ).

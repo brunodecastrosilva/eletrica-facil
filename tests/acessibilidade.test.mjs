@@ -79,6 +79,7 @@ for (const tema of ['light', 'dark']) {
     await p.locator('#pe-doc').waitFor(); await fechar(p);
     await p.click('#conteudo [data-j="mats"]'); await p.locator('.kf-dlg [data-por]').waitFor(); await varrer(p, `Lista de materiais (${nome})`);
     await p.click('.kf-dlg [data-por]'); await p.locator('#pm-0').waitFor(); await varrer(p, `preço do material (${nome})`); await fechar(p);
+    await p.evaluate(() => scrollTo(0, 0)); // com o carrossel à vista: rolada, a seta passa por baixo do painel preso no alto
     await varrer(p, `orçamento por cômodo (${nome})`);
     await p.click('#conteudo [data-cmd="Sala"]'); await p.locator('#cmd-n').waitFor(); await varrer(p, `janela do cômodo (${nome})`); await fechar(p);
     await p.click('#conteudo [data-vista]'); await p.locator('#conteudo .sec-g-bt').first().waitFor(); await varrer(p, `orçamento por cômodo, em lista (${nome})`); await p.click('#conteudo [data-vista]'); await p.locator('#dc-car').waitFor();
@@ -93,7 +94,6 @@ for (const tema of ['light', 'dark']) {
     await p.click('#pe-doc [data-prox="enviar"]'); await p.locator('#cl-nome').waitFor(); await p.click('.kf-dlg [data-salvar]'); await varrer(p, `Cliente, com o nome apontado (${nome})`);
     await p.fill('#cl-nome', 'Mariana Souza'); await p.click('.kf-dlg [data-salvar]'); await p.locator('.kf-dlg').waitFor({ state: 'detached' }); await semAviso(p);
     await p.click('#pe-doc [data-prox="enviar"]'); await p.locator('#ev-nome').waitFor(); await varrer(p, `Enviar (${nome})`); await fechar(p); await semAviso(p);
-    await p.click('#pe-doc [data-menu]'); await p.locator('.kf-dlg .opcoes').waitFor(); await varrer(p, `Mais opções (${nome})`); await fechar(p);
     await p.evaluate(() => { const d = getDoc('exemplo'); d.cliente.nome = 'Mariana Souza'; d.etapa = 'enviado'; tocarDoc(d); redesenhar(); }); await varrer(p, `orçamento enviado (${nome})`);
     await p.evaluate(() => { const d = getDoc('exemplo'); d.etapa = 'recusado'; tocarDoc(d); redesenhar(); }); await varrer(p, `orçamento recusado (${nome})`);
     await p.evaluate(() => { const d = getDoc('exemplo'); d.etapa = 'aprovado'; tocarDoc(d); redesenhar(); });
@@ -114,17 +114,15 @@ for (const tema of ['light', 'dark']) {
     await p.click('.kf-dlg [data-novo-tipo="qdr"]'); await p.locator('.kf-dlg [data-qm="12"]').waitFor(); await varrer(p, `Novo quadro (${nome})`);
     await p.click('.kf-dlg [data-salvar]'); await p.locator('#pe-qd').waitFor(); await varrer(p, `quadro vazio (${nome})`);
     await p.click('#conteudo [data-qsomar="0"]'); await p.locator('.kf-dlg [data-qt]').first().waitFor(); await varrer(p, `quadro, somar circuito (${nome})`);
-    await p.click('.kf-dlg [data-qa="x"]'); await varrer(p, `quadro, outra corrente (${nome})`);
     for (const t of ['geral', 'dr', 'dps', 'reserva', 'outro']) { await p.click(`.kf-dlg [data-qt="${t}"]`); await varrer(p, `quadro, somar ${t} (${nome})`); }
     await fechar(p);
-    await p.evaluate(() => { const q = getQuadro(rota().id); q.cliente = { nome: 'Mariana Souza', fone: '', end: 'Rua das Acácias, 120' }; q.fileiras = [[{ tipo: 'reserva' }, { tipo: 'dps' }, { tipo: 'geral', polos: 3, amp: 50 }, { tipo: 'dr', polos: 4, amp: 63 }, { tipo: 'circ', amp: 20, cond: '2,5', tensao: '220', dr: true, desc: 'Tomadas da cozinha' }, { tipo: 'circ', amp: 16 }, { tipo: 'outro', rot: 'TIMER', polos: 1 }].map(acertaItemQd)]; tocarQuadro(q); redesenhar(); });
+    await p.evaluate(() => { const q = getQuadro(rota().id); q.cliente = { nome: 'Mariana Souza', fone: '', end: 'Rua das Acácias, 120' }; q.fileiras = [[{ tipo: 'reserva' }, { tipo: 'dps' }, { tipo: 'geral', polos: 3 }, { tipo: 'dr', polos: 4 }, { tipo: 'circ', dr: true, desc: 'Tomadas da cozinha' }, { tipo: 'circ' }, { tipo: 'outro', rot: 'TIMER', polos: 1 }].map(acertaItemQd)]; tocarQuadro(q); redesenhar(); });
     await varrer(p, `quadro com aparelhos (${nome})`);
     await p.locator('#conteudo [data-qitem]').nth(4).click(); await p.locator('.kf-dlg [data-qmv]').first().waitFor(); await varrer(p, `quadro, um circuito (${nome})`); await fechar(p);
     await p.click('#conteudo [data-qj="descr"]'); await p.locator('#qd-d0').waitFor(); await varrer(p, `quadro, descrições (${nome})`); await fechar(p);
     await p.click('#conteudo [data-qj="tamanho"]'); await p.locator('.kf-dlg [data-qm]').first().waitFor(); await varrer(p, `quadro, tamanho (${nome})`); await fechar(p);
     await p.click('#conteudo [data-qj="local"]'); await p.locator('#ql-nome').waitFor(); await varrer(p, `quadro, local (${nome})`); await fechar(p);
     await p.click('#pe-qd [data-qprox]'); await p.locator('.kf-dlg [data-qpdf]').first().waitFor(); await varrer(p, `quadro, folha (${nome})`); await fechar(p);
-    await p.click('#pe-qd [data-menu]'); await p.locator('.kf-dlg .opcoes').waitFor(); await varrer(p, `quadro, mais opções (${nome})`); await fechar(p);
     await p.evaluate(() => ir('/docs', true)); await varrer(p, `Documentos, com quadro (${nome})`);
     await p.evaluate(() => ir('/precos', true)); await varrer(p, `Preços (${nome})`);
     await p.click('#conteudo [data-nova-cat]'); await p.locator('#ct-n').waitFor(); await varrer(p, `Nova categoria (${nome})`); await fechar(p);

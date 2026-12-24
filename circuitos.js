@@ -1,12 +1,12 @@
 /* Elétrica Fácil 5.13 · o quadro de distribuição identificado: as telas e a folha em PDF.
    O eletricista diz quantos módulos tem cada fileira e o que há em cada posição; o app devolve o que vai colado no
    quadro: as etiquetas de cada fileira, em tamanho real, a Advertência e o Perigo da tampa e a tabela de circuitos.
-   É só identificação: o app não calcula nem confere disjuntor, condutor ou DR (Regras do app, Arts. 14 e 18).
+   É só identificação: o app não calcula nem confere nada (Regras do app, Arts. 14 e 18).
    Os dados e os nomes (QD_TIPO, acertaQuadro, qdRotulos…) estão em motor.js. */
 'use strict';
 
 /* ================= peças ================= */
-const qdSub = i => [qdDisj(i), qdCond(i), qdTensao(i), i.tipo === 'circ' ? (i.dr ? 'com DR' : '') : ''].filter(Boolean).join(' · ');
+const qdSub = i => [qdPolos(i), i.tipo === 'circ' && i.dr ? 'com DR' : ''].filter(Boolean).join(' · ');
 const qdNomeLin = i => qdDesc(i) || (i.tipo === 'circ' ? 'Circuito sem descrição' : QD_TIPO[i.tipo].nome);
 const qdCurto = (i, R) => i.tipo === 'reserva' ? 'RES' : R[i.id];
 // a fileira desenhada como a etiqueta: cada aparelho com a largura dos seus módulos (--g) e a letra na medida do rótulo
@@ -16,7 +16,7 @@ function qdFaixa(q, k, R, sel = '') {
   const cel = i => {
     const cl = i.id === sel ? ' qi-sel' : '', rot = R[i.id];
     if (i.tipo === 'reserva') return `<span class="qi-cel qi-reserva${cl}"></span>`.repeat(i.polos);
-    return `<span class="qi-cel qi-${i.tipo}${i.polos === 1 && rot.length > 3 ? ' qi-vert' : ''}${cl}" style="flex-grow:${i.polos};--g:${i.polos};--n:${rot.length}"><b>${esc(rot)}</b><small>${i.amp ? `${i.amp} A` : ''}</small></span>`;
+    return `<span class="qi-cel qi-${i.tipo}${i.polos === 1 && rot.length > 3 ? ' qi-vert' : ''}${cl}" style="flex-grow:${i.polos};--g:${i.polos};--n:${rot.length}"><b>${esc(rot)}</b></span>`;
   };
   return `<div class="qi-faixa${q.mods > 12 ? ' qi-longa' : ''}" aria-hidden="true" style="--qi-m:${q.mods}">${f.map(cel).join('')}${'<span class="qi-cel qi-livre"></span>'.repeat(Math.max(0, livre))}</div>`;
 }
@@ -51,10 +51,10 @@ TELAS.quadro = {
       ${nCirc > 1 ? `<div class="cx">${lin('data-qj="descr"', IC.lapis, 'Descrições dos circuitos', `${nDesc} de ${nCirc} com descrição`, nDesc < nCirc)}</div>` : ''}
       ${q.fileiras.map((f, k) => qdFileira(q, k, R)).join('')}
       ${q.fileiras.length < QD_FILEIRAS ? KitFacil.ui.adicionar({ rotulo: 'Fileira', attrs: 'data-qfila' }) : ''}
+      ${acoesQd(q)}
     </main>
     <div class="pe-tela" id="pe-qd">
       <div class="pe-in">
-        <button type="button" class="bt-ic contorno" data-menu aria-label="Mais opções">${IC.mais}</button>
         <button type="button" class="kf-btn kf-pri pe-prox" data-qprox="${tem ? 'pdf' : 'somar'}">${tem ? 'Gerar PDF' : 'Somar na fileira 1'}</button>
       </div>
     </div>`;
@@ -68,7 +68,7 @@ TELAS.quadro = {
       if ((b = t.closest('[data-qsomar]'))) return janelaItemQd(q, +b.dataset.qsomar);
       if (t.closest('[data-qfila]')) { q.fileiras.push([]); tocarQuadro(q); redesenhar(); return aviso(`Fileira ${q.fileiras.length} criada.`); }
       if ((b = t.closest('[data-qj]'))) return b.dataset.qj === 'local' ? janelaLocalQd(q) : b.dataset.qj === 'descr' ? janelaDescricoesQd(q) : janelaTamanhoQd(q);
-      if (t.closest('[data-menu]')) return janelaMenuQd(q);
+      if ((b = t.closest('[data-m]'))) return acaoQd(q, b.dataset.m);
       if ((b = t.closest('[data-qprox]'))) return b.dataset.qprox === 'pdf' ? janelaFolhaQd(q) : janelaItemQd(q, Math.max(0, q.fileiras.findIndex(f => qdUsados(f) < q.mods)));
     });
   },
@@ -117,17 +117,16 @@ function janelaLocalQd(q) {
     pe: '<button type="button" class="kf-btn kf-pri" data-salvar>Salvar</button>',
     aoMontar: j => { $('[data-salvar]', j).onclick = () => { q.nome = $('#ql-nome', j).value.trim().slice(0, 40) || 'Quadro de distribuição'; q.cliente.nome = $('#ql-cli', j).value.trim(); q.cliente.end = $('#ql-end', j).value.trim(); tocarQuadro(q); fecharJanela(); redesenhar(); }; } });
 }
-/* Um aparelho numa posição da fileira. Ao somar, o circuito novo começa igual ao último (disjuntor, condutor, tensão e
-   DR), e "Quantos" põe vários de uma vez. O app não sugere nem confere valores: os botões só poupam digitação. */
-const QD_AMP = { circ: [6, 10, 16, 20, 25, 32, 40, 50, 63], geral: [25, 32, 40, 50, 63, 70, 80, 100, 125], dr: [25, 40, 63, 80, 100], outro: [] };
+/* Um aparelho numa posição da fileira. Ao somar, o circuito novo começa igual ao último (polos e DR), e "Quantos"
+   põe vários de uma vez. A corrente, o condutor e a tensão não são pedidos: a corrente já vem escrita no aparelho (8.6.0). */
 const QD_POLOS = { circ: [1, 2, 3], geral: [1, 2, 3, 4], dr: [2, 4], outro: [1, 2, 3, 4] };
 function janelaItemQd(q, k, item) {
   const novo = !item, f = q.fileiras[k];
   // o número que o app dá ao circuito sem rótulo escolhido: o do lugar dele (o novo entra no fim desta fileira)
   const nAuto = (() => { const c = clone(q), alvo = item ? c.fileiras.flat().find(i => i.id === item.id) : { id: '-novo-', tipo: 'circ', rot: '' }; if (!item) c.fileiras[k].push(alvo); alvo.rot = ''; alvo.tipo = 'circ'; return qdRotulos(c)[alvo.id]; })();
   const ult = [...qdItens(q)].reverse().find(i => i.tipo === 'circ');
-  let e = item ? { ...item } : acertaItemQd({ tipo: 'circ', polos: ult ? ult.polos : 1, amp: ult ? ult.amp : 0, cond: ult ? ult.cond : '', tensao: ult ? ult.tensao : '', dr: ult ? ult.dr : false });
-  let n = 1, outraAmp = !!e.amp && !(QD_AMP[e.tipo] || []).includes(e.amp);
+  let e = item ? { ...item } : acertaItemQd({ tipo: 'circ', polos: ult ? ult.polos : 1, dr: ult ? ult.dr : false });
+  let n = 1;
   const cabe = () => q.mods - qdUsados(f) + (item ? item.polos : 0);
   const esc1 = (rot, on, attrs) => KitFacil.ui.escolha({ rotulo: rot, on, attrs });
   const corpo = () => {
@@ -136,13 +135,8 @@ function janelaItemQd(q, k, item) {
       : `${qdFaixa(q, k, R, item.id)}<div class="qi-mover"><button type="button" class="kf-btn kf-sec kf-p" data-qmv="-1"${f.indexOf(item) === 0 ? ' disabled' : ''}>${IC.voltar}Para a esquerda</button><button type="button" class="kf-btn kf-sec kf-p" data-qmv="1"${f.indexOf(item) === f.length - 1 ? ' disabled' : ''}>Para a direita${IC.seta}</button></div>`}
       ${t === 'outro' ? campo('qi-rot', 'O que vai escrito na etiqueta', entrada('qi-rot', e.rot, 'maxlength="8" autocapitalize="characters" placeholder="Ex.: TIMER"')) : ''}
       ${t === 'circ' && !(novo && n > 1) ? campo('qi-rot', 'Rótulo na etiqueta', entrada('qi-rot', e.rot, `maxlength="8" autocapitalize="characters" placeholder="${nAuto}"`), `Em branco, o app numera sozinho: ${nAuto}.`) : ''}
-      ${t !== 'reserva' ? campo('qi-desc', 'Descrição', entrada('qi-desc', e.desc, `maxlength="60" placeholder="${t === 'circ' ? 'Ex.: Tomadas da cozinha' : t === 'dr' ? `DR ${e.ma} mA` : esc(QD_TIPO[t].desc) || 'Ex.: Contator da bomba'}"`), t === 'circ' ? 'É o que o morador lê na tabela para achar o disjuntor.' : '') : '<p class="kf-ajuda">Espaço livre no trilho. Na etiqueta, cada módulo sai tracejado, com a palavra RESERVA.</p>'}
+      ${t !== 'reserva' ? campo('qi-desc', 'Descrição', entrada('qi-desc', e.desc, `maxlength="60" placeholder="${t === 'circ' ? 'Ex.: Tomadas da cozinha' : esc(QD_TIPO[t].desc) || 'Ex.: Contator da bomba'}"`), t === 'circ' ? 'É o que o morador lê na tabela para achar o disjuntor.' : '') : '<p class="kf-ajuda">Espaço livre no trilho. Na etiqueta, cada módulo sai tracejado, com a palavra RESERVA.</p>'}
       ${comDisj ? `<div class="kf-campo"><span class="kf-rotulo">${t === 'outro' ? 'Módulos que ocupa' : 'Polos'}</span>${segmento(t === 'outro' ? 'Módulos que ocupa' : 'Polos', 'qp', QD_POLOS[t].map(p => [p, t === 'outro' ? String(p) : p + 'P']), e.polos)}</div>` : ''}
-      ${comDisj && t !== 'outro' ? `<div class="kf-campo"><span class="kf-rotulo">Corrente</span><div class="escolhas">${QD_AMP[t].map(a => esc1(a + ' A', !outraAmp && e.amp === a, `data-qa="${a}"`)).join('')}${esc1('Outra', outraAmp, 'data-qa="x"')}</div></div>
-        ${outraAmp ? campo('qi-amp', 'Corrente, em ampères', `<input id="qi-amp" class="kf-entrada" type="text" inputmode="numeric" maxlength="3" value="${e.amp || ''}" placeholder="Ex.: 13">`) : ''}` : ''}
-      ${t === 'dr' ? `<div class="kf-campo"><span class="kf-rotulo">Sensibilidade</span>${segmento('Sensibilidade', 'qma', QD_MA.map(m => [m, m + ' mA']), e.ma)}</div>` : ''}
-      ${t === 'circ' || t === 'geral' ? `<div class="kf-campo"><span class="kf-rotulo">Condutor, em mm²</span><div class="escolhas">${QD_COND.map(c => esc1(c, e.cond === c, `data-qc="${c}"`)).join('')}</div></div>
-        <div class="kf-campo"><span class="kf-rotulo">Tensão</span>${segmento('Tensão', 'qv', QD_TENSAO.map(v => [v, v + ' V']), e.tensao)}</div>` : ''}
       ${t === 'circ' ? `<label class="aj-chave"><span class="aj-chave-tx"><b>Protegido por DR</b><small>Sai "Sim" na coluna DR da tabela.</small></span>${KitFacil.ui.chave({ attrs: 'id="qi-dr"', on: e.dr })}</label>` : ''}
       ${t === 'reserva' ? `<div class="kf-campo"><label class="kf-rotulo" for="qi-n">Módulos</label>${KitFacil.ui.quantidade({ id: 'qi-n', valor: e.polos, min: 1, max: Math.max(1, cabe()), rotulo: 'módulos' })}<span class="kf-ajuda">${cabe() === 1 ? 'Sobra 1 módulo nesta fileira.' : `Sobram ${cabe()} módulos nesta fileira.`}</span></div>` : ''}
       ${!novo && q.fileiras.length > 1 ? `<div class="kf-campo"><span class="kf-rotulo">Fileira</span>${segmento('Fileira', 'qfm', q.fileiras.map((_, x) => [x, String(x + 1)]), k)}</div>` : ''}
@@ -152,7 +146,6 @@ function janelaItemQd(q, k, item) {
   const ler = j => {
     const v = id => { const el = $('#' + id, j); return el ? el.value : null; };
     if (v('qi-desc') !== null) e.desc = v('qi-desc').trim(); if (v('qi-rot') !== null) e.rot = v('qi-rot').trim();
-    if (v('qi-amp') !== null) e.amp = Math.max(0, Math.min(999, parseInt(v('qi-amp'), 10) || 0));
     if (v('qi-n') !== null) { const x = Math.max(1, parseInt(v('qi-n'), 10) || 1); if (e.tipo === 'reserva') { e.polos = x; n = 1; } else n = x; }
     const dr = $('#qi-dr', j); if (dr) e.dr = dr.checked;
   };
@@ -163,12 +156,8 @@ function janelaItemQd(q, k, item) {
       const refaz = sel => { const cx = $('#qi-corpo', j); cx.innerHTML = corpo(); prepararCampos(cx); const a = sel && $(sel, cx); if (a && !a.disabled) a.focus({ preventScroll: true }); else (j.closest('.kf-dlg') || j).focus?.({ preventScroll: true }); };
       j.addEventListener('click', ev => {
         const t = ev.target; let b, sel = '';
-        if ((b = t.closest('[data-qt]'))) { ler(j); const d = e.desc; e = acertaItemQd({ ...e, tipo: b.dataset.qt, polos: b.dataset.qt === 'dr' ? 2 : b.dataset.qt === 'geral' ? Math.max(e.polos, 1) : Math.min(e.polos, 3), desc: d }); outraAmp = !!e.amp && !(QD_AMP[e.tipo] || []).includes(e.amp); n = 1; sel = `[data-qt="${e.tipo}"]`; }
+        if ((b = t.closest('[data-qt]'))) { ler(j); const d = e.desc; e = acertaItemQd({ ...e, tipo: b.dataset.qt, polos: b.dataset.qt === 'dr' ? 2 : b.dataset.qt === 'geral' ? Math.max(e.polos, 1) : Math.min(e.polos, 3), desc: d }); n = 1; sel = `[data-qt="${e.tipo}"]`; }
         else if ((b = t.closest('[data-qp]'))) { ler(j); e.polos = +b.dataset.qp; sel = `[data-qp="${e.polos}"]`; }
-        else if ((b = t.closest('[data-qa]'))) { ler(j); if (b.dataset.qa === 'x') { outraAmp = true; sel = '#qi-amp'; } else { outraAmp = false; e.amp = e.amp === +b.dataset.qa ? 0 : +b.dataset.qa; sel = `[data-qa="${b.dataset.qa}"]`; } }
-        else if ((b = t.closest('[data-qma]'))) { ler(j); e.ma = +b.dataset.qma; sel = `[data-qma="${e.ma}"]`; }
-        else if ((b = t.closest('[data-qc]'))) { ler(j); e.cond = e.cond === b.dataset.qc ? '' : b.dataset.qc; sel = `[data-qc="${b.dataset.qc}"]`; }
-        else if ((b = t.closest('[data-qv]'))) { ler(j); e.tensao = e.tensao === b.dataset.qv ? '' : b.dataset.qv; sel = `[data-qv="${b.dataset.qv}"]`; }
         else if ((b = t.closest('[data-qfm]'))) {
           const z = +b.dataset.qfm, g = q.fileiras[z]; if (z === k) return;
           if (qdUsados(g) + item.polos > q.mods) return aviso(`Não cabe na fileira ${z + 1}: ${q.mods - qdUsados(g) === 1 ? 'sobra 1 módulo' : `sobram ${q.mods - qdUsados(g)} módulos`}.`);
@@ -205,26 +194,18 @@ function janelaDescricoesQd(q) {
       $('[data-salvar]', j).onclick = () => { C.forEach((i, x) => { i.desc = $('#qd-d' + x, j).value.trim().slice(0, 60); }); tocarQuadro(q); fecharJanela(); redesenhar(); aviso('Descrições salvas.'); };
     } });
 }
-function janelaMenuQd(q) {
-  const op = (dado, icone, titulo, texto) => `<button type="button" class="opcao" ${dado}><span class="op-ic">${icone}</span><span class="op-tx"><b>${titulo}</b><small>${texto}</small></span>${IC.seta}</button>`;
+// o que se faz com o quadro inteiro fica à vista, no fim da tela (8.6.0; antes, atrás de um botão "…" no pé)
+function acoesQd(q) {
   const d = q.doc && getDoc(q.doc);
-  janela({ titulo: 'Mais opções', sub: q.nome,
-    corpo: `<div class="opcoes">
-      ${op('data-m="copia"', IC.copia, 'Duplicar', 'Um quadro novo, igual a este, para outro cliente.')}
-      ${d ? op('data-m="doc"', IC.docs, `Abrir ${nomeDoc(d).toLowerCase()}`, 'O documento de onde este quadro nasceu.') : ''}
-      </div><button type="button" class="kf-btn kf-perigo kf-cheio" data-m="excluir">${IC.lixo}Excluir quadro</button>`,
-    aoMontar: j => j.addEventListener('click', e => {
-      const b = e.target.closest('[data-m]'); if (!b) return;
-      const m = b.dataset.m;
-      seguir(() => {   // a opção seguinte entra no lugar desta janela (troca do Kit) ou troca de tela
-        if (m === 'doc') return ir('/d/' + d.id);
-        if (m === 'copia') { const n = acertaQuadro({ ...clone(q), id: uid(), doc: '', cliente: {}, criado: Date.now(), mudou: Date.now() }); n.fileiras.forEach(f => f.forEach(i => { i.id = uid(); })); quadros.unshift(n); salvarQuadros(); ir('/q/' + n.id, true); return aviso('Quadro duplicado, sem o cliente.'); }
-        confirmar('Excluir o quadro?', `${q.cliente.nome ? `O quadro de ${q.cliente.nome}` : 'Este quadro'} sai deste aparelho${SY.ligada() ? ' e dos outros aparelhos conectados' : ''}.`, 'Excluir quadro', () => {
-          const a = quadros.indexOf(q); quadros.splice(a, 1); salvarQuadros(); ir('/docs', true);
-          aviso('Quadro excluído.', { label: 'Desfazer', run: () => { quadros.splice(Math.min(a, quadros.length), 0, q); q.mudou = Date.now(); salvarQuadros(); redesenhar(); } });
-        }, { desfaz: 'Dá para desfazer logo depois.' });
-      });
-    }) });
+  return blocoAcoes('Este quadro', [d ? ['doc', IC.docs, `Abrir ${nomeDoc(d).toLowerCase()}`] : null, ['copia', IC.copia, 'Duplicar para outro cliente'], ['excluir', IC.lixo, 'Excluir quadro']]);
+}
+function acaoQd(q, m) {
+  if (m === 'doc') return ir('/d/' + q.doc);
+  if (m === 'copia') { const n = acertaQuadro({ ...clone(q), id: uid(), doc: '', cliente: {}, criado: Date.now(), mudou: Date.now() }); n.fileiras.forEach(f => f.forEach(i => { i.id = uid(); })); quadros.unshift(n); salvarQuadros(); ir('/q/' + n.id, true); return aviso('Quadro duplicado, sem o cliente.'); }
+  confirmar('Excluir o quadro?', `${q.cliente.nome ? `O quadro de ${q.cliente.nome}` : 'Este quadro'} sai deste aparelho${SY.ligada() ? ' e dos outros aparelhos conectados' : ''}.`, 'Excluir quadro', () => {
+    const a = quadros.indexOf(q); quadros.splice(a, 1); salvarQuadros(); ir('/docs', true);
+    aviso('Quadro excluído.', { label: 'Desfazer', run: () => { quadros.splice(Math.min(a, quadros.length), 0, q); q.mudou = Date.now(); salvarQuadros(); redesenhar(); } });
+  }, { desfaz: 'Dá para desfazer logo depois.' });
 }
 // a folha: tudo num arquivo só ou cada parte no seu
 const QD_PARTES = { tudo: ['etq', 'tampa', 'tab'], etq: ['etq'], tampa: ['tampa'], tab: ['tab'] };
@@ -247,7 +228,7 @@ function janelaFolhaQd(q) {
       if (m) { const k = ['qmm', 'qalt', 'qadv'].find(x => m.dataset[x]); if (k === 'qmm') q.mm = +m.dataset.qmm; else if (k === 'qalt') q.alt = +m.dataset.qalt; else q.adv = m.dataset.qadv; tocarQuadro(q); $$(`[data-${k}]`, j).forEach(x => x.setAttribute('aria-pressed', String(x === m))); return; }
       const b = e.target.closest('[data-qpdf]'); if (!b) return;
       const k = b.dataset.qpdf, suf = { tudo: '', etq: '-etiquetas', tampa: '-tampa', tab: '-circuitos' }[k];
-      if (await gerarPDF(b, () => montarQuadroPDF(q, QD_PARTES[k]), `Quadro${suf}-${slug(q.cliente.nome || q.nome) || 'distribuicao'}.pdf`)) fecharJanela();
+      if (await gerarPDF(b, () => montarQuadroPDF(q, QD_PARTES[k]), `Quadro${suf}-${slug(q.cliente.nome || q.nome).replace(/^quadro-(de-)?/, '') || 'distribuicao'}.pdf`)) fecharJanela();
     }) });
 }
 
@@ -274,8 +255,8 @@ function qdPosicoes(q, f) {
 }
 function qdLinhasTabela(q) {
   const R = qdRotulos(q);
-  return q.fileiras.flatMap((f, k) => qdPosicoes(q, f).map(i => i.tipo === 'reserva' ? { fileira: k, tipo: 'reserva', rot: 'RESERVA', desc: 'Reserva', disj: '1P' }
-    : { fileira: k, tipo: i.tipo, rot: R[i.id], desc: qdDesc(i), disj: qdDisj(i), cond: qdCond(i), tensao: qdTensao(i), dr: i.tipo === 'circ' ? (i.dr ? 'Sim' : 'Não') : '' }));
+  return q.fileiras.flatMap((f, k) => qdPosicoes(q, f).map(i => i.tipo === 'reserva' ? { fileira: k, tipo: 'reserva', rot: 'RESERVA', desc: 'Reserva', dr: '' }
+    : { fileira: k, tipo: i.tipo, rot: R[i.id], desc: qdDesc(i), dr: i.tipo === 'circ' ? (i.dr ? 'Sim' : 'Não') : '' }));
 }
 /* as fontes do app em TTF (o PDF não aceita WOFF2 nem fonte variável) e as duas imagens; ficam na memória depois da primeira folha */
 const QD_FONTES = [['pdf-titulo.ttf', 'Titulo', 'normal'], ['pdf-texto.ttf', 'Texto', 'normal'], ['pdf-texto-forte.ttf', 'Texto', 'bold']];
@@ -340,19 +321,18 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
     tiras.forEach(t => {
       if (y + 3 + alt > H - 18) { doc.addPage('a4', giro('etq')); y = 14; pe(); }
       legenda(t.nome, y);
-      const ty = y + 3, a1 = alt * 0.73, e = alt / 15; let x = t.w > W - 2 * M ? (W - t.w) / 2 : M;
+      const ty = y + 3, e = alt / 15; let x = t.w > W - 2 * M ? (W - t.w) / 2 : M;
       const desenha = i => {
         const w = i.polos * mm, meio = x + w / 2;
         doc.setDrawColor(...TINTA); doc.setLineWidth(0.3);
         if (i.tipo === 'reserva') {
           doc.setLineDashPattern([1, 0.8], 0); doc.rect(x, ty, w, alt, 'S'); doc.setLineDashPattern([], 0);
-          const tam = cabe('RESERVA', w - 1.6, 9.2 * Math.min(1, alt / 12), 'titulo'); txt('RESERVA', meio, ty + a1 / 2 + tam * 0.1235, tam, 'titulo', CINZA, 'center');
+          const tam = cabe('RESERVA', w - 1.6, 9.2 * Math.min(1, alt / 12), 'titulo'); txt('RESERVA', meio, ty + alt / 2 + tam * 0.1235, tam, 'titulo', CINZA, 'center');
         } else {
           const rot = R[i.id];
-          caixa(x, ty, w, a1, i.tipo === 'geral' ? TINTA : i.tipo === 'dr' ? AMARELO : BEGE); caixa(x, ty + a1, w, alt - a1, BRANCO);
-          doc.rect(x, ty, w, alt, 'S'); doc.line(x, ty + a1, x + w, ty + a1);
-          const tam = cabe(rot, w - 2, 19.2 * e, 'titulo'); txt(rot, meio, ty + a1 / 2 + tam * 0.1235, tam, 'titulo', i.tipo === 'geral' ? BRANCO : TINTA, 'center');
-          if (i.amp) { const ta = 6.9 * Math.min(1, alt / 12); txt(`${i.amp} A`, meio, ty + a1 + (alt - a1) / 2 + ta * 0.119, ta, 'forte', TINTA, 'center'); }
+          caixa(x, ty, w, alt, i.tipo === 'geral' ? TINTA : i.tipo === 'dr' ? AMARELO : BEGE);
+          doc.rect(x, ty, w, alt, 'S');
+          const tam = cabe(rot, w - 2, 19.2 * e, 'titulo'); txt(rot, meio, ty + alt / 2 + tam * 0.1235, tam, 'titulo', i.tipo === 'geral' ? BRANCO : TINTA, 'center');
         }
         x += w;
       };
@@ -399,13 +379,13 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
 
   /* ---------- a tabela de circuitos ---------- */
   function tabela() {
-    const H = 297, CW = 190, X = [2.5, 24.5, 96.5, 120.5, 144.5, 166.5].map(v => M + v), h0 = 7.4;
+    const H = 297, CW = 190, X = [2.5, 24.5, 166.5].map(v => M + v), h0 = 7.4;
     let y = 27;
     legenda('Identificação dos circuitos · fixar na parte interna da tampa', 14);
     icone(M, 17, 7); txt(q.nome, 19, 22.3, cabe(q.nome, 181, 13, 'titulo'), 'titulo');
     const local = [q.cliente.nome, q.cliente.end].filter(Boolean).join(' · ');
     if (local) { quebra(local, CW, 8.6).forEach(l => { txt(l, M, y + 2.2, 8.6, '', APOIO); y += 4.2; }); y += 1.4; }
-    const cabecalho = () => { doc.setFillColor(...TINTA); doc.roundedRect(M, y, CW, h0, 1.5, 1.5, 'F'); ['Circuito', 'Descrição', 'Disjuntor', 'Condutor', 'Tensão', 'DR'].forEach((c, k) => txt(c, X[k], y + 5, 8.6, 'forte', BRANCO)); y += h0; };
+    const cabecalho = () => { doc.setFillColor(...TINTA); doc.roundedRect(M, y, CW, h0, 1.5, 1.5, 'F'); ['Circuito', 'Descrição', 'DR'].forEach((c, k) => txt(c, X[k], y + 5, 8.6, 'forte', BRANCO)); y += h0; };
     cabecalho();
     qdLinhasTabela(q).forEach((l, n) => {
       const D = quebra(l.desc || '', X[2] - X[1] - 3, 8.6), h = h0 + (Math.max(1, D.length) - 1) * 4;
@@ -413,7 +393,7 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
       if (l.tipo === 'dr') caixa(M, y, CW, h, [255, 243, 204]); else if (n % 2) caixa(M, y, CW, h, [245, 242, 240]);
       txt(l.rot, X[0], y + 5, cabe(l.rot, 20.5, 8.8, 'titulo'), 'titulo');
       D.forEach((s, k) => txt(s, X[1], y + 5 + k * 4, 8.6));
-      [l.disj, l.cond, l.tensao, l.dr].forEach((v, k) => { if (v) txt(v, X[k + 2], y + 5, 8.6); });
+      if (l.dr) txt(l.dr, X[2], y + 5, 8.6);
       y += h; linha(M, y, CW, 0.15, [224, 222, 214]);
     });
     const nota = `Manter esta tabela atualizada a cada alteração no quadro.${resp.length ? ` Eletricista responsável: ${resp.join(' · ')}.` : ''} Emitida em ${hoje}.`;

@@ -3,6 +3,16 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.6.0 · 2026-12-24
+
+- O quadro só identifica, por decisão do Bruno: saíram a corrente, a sensibilidade do DR, o condutor e a tensão. A corrente
+  já vem escrita no aparelho. A etiqueta traz só o rótulo, na altura toda, e a tabela em PDF fica com circuito, descrição
+  e DR. O que estava guardado nesses campos é apagado do quadro.
+- O botão com três pontos saiu do pé do quadro e dos documentos. O que ele escondia (ver o PDF, duplicar, voltar uma etapa,
+  excluir) fica escrito no fim da tela, e o botão principal ocupa o pé inteiro.
+- No computador, os PDFs e a cópia de segurança vão direto para os downloads. Antes, abria a janela Compartilhar do
+  Windows, que não tem a opção de salvar. No celular e no tablet, o menu de compartilhar continua.
+
 ## 8.5.0 · 2026-12-24
 
 - No computador e no tablet, o Mais saiu do menu ao lado: o que ele guardava aparece direto. Em "Seu trabalho" ficam Sua
