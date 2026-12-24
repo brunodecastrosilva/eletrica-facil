@@ -2,49 +2,27 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<!-- Código 3.1, segurança: só carrega código e dados dos endereços listados (CSP) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://www.gstatic.com https://www.google.com/recaptcha/; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://firestore.googleapis.com https://content-firebaseappcheck.googleapis.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com https://www.gstatic.com; worker-src 'self' blob:; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
 <title>Elétrica Fácil</title>
-<meta name="description" content="Orçamento de serviços de elétrica, do pedido ao recibo">
-<meta name="theme-color" content="#F4F3EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Elétrica Fácil">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<!-- as fontes são do app (5.18.0): nada é pedido ao Google ao abrir -->
-<link rel="preload" href="fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/red-hat-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="comum/kit-facil.css">
-<link rel="stylesheet" href="estilo.css">
-<link rel="stylesheet" href="quadro.css">
-<!-- com defer (5.18.0): os arquivos vêm todos juntos, e rodam nesta ordem. Antes, no fim da página, vinham um por vez -->
-<script defer src="comum/kit-facil.js"></script>
-<script defer src="comum/kit-jogo.js"></script>
-<script defer src="icones.js"></script>
-<script defer src="motor.js"></script>
-<script defer src="documento.js"></script>
-<script defer src="quadro.js"></script>
-<script defer src="telas.js"></script>
-<script defer src="circuitos.js"></script>
-<script defer src="raio.js"></script>
-<script defer src="guia.js"></script>
-<script defer src="casca.js"></script>
-<!-- o tema escolhido vale desde a primeira pintura -->
-<script src="tema.js"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pagina.css">
+<script src="copia.js" defer></script>
 </head>
-<body class="kf-casca" data-tela="inicio">
-<a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<!-- a barra de cima já vem na página: aparece antes de o código rodar, e o app a troca pela dele, igual -->
-<div id="app"><header class="kf-barra barra-app"><div class="kf-barra-in"><div class="kf-marca"><span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span></div></div></header></div>
-<aside class="kf-trilho" id="trilho" aria-label="Seções do app"><div class="kf-marca"><span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span></div>
-  <nav class="trilho-lista" id="trilho-lista" aria-label="Seções"></nav>
-</aside>
-<nav class="kf-nav" id="nav" aria-label="Seções" hidden></nav>
-
+<body>
+<main>
+<h1>O Elétrica Fácil saiu do ar</h1>
+<p>No lugar dele vem um app de orçamento novo, para qualquer serviço.</p>
+<section id="guardados" hidden>
+<h2>Seus documentos continuam neste aparelho</h2>
+<p id="resumo"></p>
+<p>Baixe agora. Se você limpar os dados do navegador, eles se perdem.</p>
+<p class="acoes"><button type="button" id="ler">Baixar para ler</button> <button type="button" id="copia">Baixar cópia completa</button></p>
+<p class="apoio">“Para ler” é um texto com clientes, serviços e valores. A cópia completa guarda tudo, inclusive preços e quadros.</p>
+<p id="aviso" role="status"></p>
+<ul id="lista"></ul>
+</section>
+</main>
 </body>
 </html>

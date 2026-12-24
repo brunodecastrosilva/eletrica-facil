@@ -1,12 +1,12 @@
 {
   "name": "eletrica-facil",
-  "version": "5.18.1",
-  "description": "Elétrica Fácil: orçamento de serviços de elétrica, do pedido ao recibo, e a identificação do quadro de distribuição. App web instalável (PWA) do Projeto Fácil.",
+  "version": "6.0.0",
+  "description": "App de orçamento para qualquer serviço, em construção no repositório que era do Elétrica Fácil. Projeto Fácil.",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node comum/servidor.mjs",
-    "test": "node --test --test-concurrency=1 --test-force-exit comum/testes/kit.test.mjs tests/*.test.mjs",
+    "test": "node --test --test-concurrency=1 --test-force-exit comum/testes/kit.test.mjs",
     "verificar": "node comum/verificar.mjs",
     "testar-regras": "node comum/testar-regras.mjs",
     "test:kit": "node comum/testar.mjs"
