@@ -294,7 +294,7 @@ function carregarPecasQd() {
 // "Tudo" tenta primeiro uma folha só (8.8.0): quem imprime em papel adesivo gasta uma folha, não duas
 async function montarQuadroPDF(q, partes = QD_PARTES.tudo, uma = partes.length === 3 && q.folha !== 'sep') {
   const [JsPDF, P] = await Promise.all([carregarPDF(), carregarPecasQd()]);
-  const mm = q.mm, alt = q.alt, M = 10, R = qdRotulos(q), hoje = dataBR(Date.now()), resp = qdResponsavel();
+  const mm = q.mm, alt = q.alt, M = uma ? 6 : 10, R = qdRotulos(q), hoje = dataBR(Date.now()), resp = qdResponsavel();
   const num1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
   // cada fileira é uma tira; a mais larga que a folha deitada sai em partes, cortadas entre dois aparelhos
   const porTira = Math.floor(281 / mm), tiras = [];
@@ -442,7 +442,7 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo, uma = partes.length =
     const A = legendas(), V = 3, XV = 188, ALTO = 279, fixo = 85 + V + 57.5 + (A.length ? V + A[0].h - 6 : 0); let melhor = null;
     if (A.length < 2) for (let b = 0; b < 1 << T.length; b++) {
       const pe = T.filter((_, k) => b >> k & 1), dt = T.filter((_, k) => !(b >> k & 1));
-      if (dt.some(t => t.w > 175) || (pe.length && XV + alt > 204)) continue;
+      if (dt.some(t => t.w > 180) || (pe.length && XV + alt > 204)) continue;
       const hE = fixo + dt.length * (alt + V), hD = soma(pe.map(t => t.w + V)) - V, h = Math.max(hE, hD);
       if (h <= ALTO && (!melhor || h < melhor.h)) melhor = { h, pe, dt };
     }

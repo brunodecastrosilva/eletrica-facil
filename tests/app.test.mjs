@@ -1229,6 +1229,7 @@ test('5.14.0: o quadro: descrições numa tela só, rótulo escolhido, mudar de 
   await p.click('#pe-qd [data-qprox="pdf"]'); await p.click('.kf-dlg [data-qadv="norma"]');
   assert.deepEqual(await p.evaluate(() => [getQuadro(rota().id).adv, document.querySelector('.kf-dlg [data-qadv="modelo"]').getAttribute('aria-pressed')]), ['norma', 'false']); await fecharJanela(p);
   assert.deepEqual(await p.evaluate(async () => { const n = []; for (const [mods, f] of [[10, 1], [10, 2], [10, 3], [12, 1]]) { await montarQuadroPDF(acertaQuadro({ id: 'x', mods, fileiras: Array.from({ length: f }, () => [{ tipo: 'circ', desc: 'Sala' }]), cliente: {} })); n.push(window.__pdf.pg); } return n; }), [1, 1, 1, 1], 'tudo numa folha só');
+  assert.equal(await p.evaluate(async () => { const c = n => Array.from({ length: n }, () => ({ tipo: 'circ', desc: 'Sala' })); await montarQuadroPDF(acertaQuadro({ mods: 10, mm: 18, fileiras: [c(10), c(10), c(1)] })); return window.__pdf.pg; }), 1, 'dez módulos de 18 mm cabem na folha única');
   await p.click('#pe-qd [data-qprox="pdf"]'); await p.click('.kf-dlg [data-qfo="sep"]'); await p.click('.kf-dlg [data-qre="com"]');
   assert.deepEqual(await p.evaluate(() => { const q = acertaQuadro(clone(getQuadro(rota().id))); return [q.folha, q.res]; }), ['sep', 'com']); await fecharJanela(p);
   const etq = await p.evaluate(async () => { await montarQuadroPDF(getQuadro(rota().id), ['etq']); return window.__pdf.t.join('\n'); });

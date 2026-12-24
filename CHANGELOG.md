@@ -3,6 +3,10 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.9.1 · 2026-12-24
+
+- A folha única aceita tiras de até 180 mm deitadas (dez módulos de 18 mm). Antes, esse quadro gastava duas folhas.
+
 ## 8.9.0 · 2026-12-24
 
 - Na janela da folha do quadro, duas escolhas novas, guardadas em cada quadro: uma folha só ou folhas separadas, e com ou
