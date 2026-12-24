@@ -11,7 +11,7 @@ rode `node comum/verificar.mjs --gerar` e a bateria completa (`npm test`). O his
 | `kit-jogo.js` | peça opcional (Kit 0.7.0): objetos em 3D que giram com o dedo (o presente do apoio e as tampinhas), confetes, vibração e níveis. O Kit busca sozinho para o presente; quem usa tampinhas carrega logo depois do `kit-facil.js` |
 | `CODIGO.md` | histórico: o Código do Projeto Fácil, que o app seguiu até 24/12/2026 |
 | `ANEXOS.md` | histórico: os anexos técnicos do Código (interface, dados, avaliação, movimento, abertura e guia, comandos e segurança) |
-| `regras-firestore-feedback.txt` | regras inteiras do Firestore: avaliações (colar no console do Firebase) |
+| `regras-firestore-feedback.txt` | referência dos testes: a regra das avaliações. Não colar no console; a oficial fica no repositório do Conta Fácil |
 | `servidor.mjs` | servidor local (`npm start`) |
 | `verificar.mjs` | verificação do padrão (`npm run verificar`) |
 | `testar.mjs` | roda os testes do kit e do app (`npm test`) |

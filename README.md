@@ -274,7 +274,7 @@ entrada; o que falta é o total menos o que já entrou. A etapa acompanha o que 
 | Serviço | Para quê | Custo | O que configurar |
 |---|---|---|---|
 | GitHub (gist) | sincronização entre aparelhos | gratuito | nada no projeto; cada pessoa usa a própria conta |
-| Firebase (projeto `conta-facil-2c1f9`, dividido com outros apps) | receber as avaliações | plano gratuito | publicar a regra inteira de [`firestore.rules`](firestore.rules), que tem todos os apps; a de `comum/` só tem as avaliações, e publicá-la sozinha fecharia o login do Estudo Fácil |
+| Firebase (projeto `conta-facil-2c1f9`, dividido com outros apps) | receber as avaliações | plano gratuito | nada neste repositório: a regra é uma só para todos os apps, e a cópia oficial é o [`firestore.rules` do Conta Fácil](https://github.com/brunodecastrosilva/conta-facil/blob/main/firestore.rules). A de `comum/` é só referência dos testes: não publicar |
 | cdnjs | QR code e PDF | gratuito | nada |
 
 O PDF usa o jsPDF 2.5.1 e o QR code usa o qrcode-generator 1.4.4, os dois pelo cdnjs, com versão fixa e impressão
