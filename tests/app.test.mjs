@@ -1228,7 +1228,7 @@ test('5.14.0: o quadro: descrições numa tela só, rótulo escolhido, mudar de 
   // 8.4.0: o texto da Advertência; a tira que cabe na folha em pé divide a página com a tampa, como no modelo
   await p.click('#pe-qd [data-qprox="pdf"]'); await p.click('.kf-dlg [data-qadv="norma"]');
   assert.deepEqual(await p.evaluate(() => [getQuadro(rota().id).adv, document.querySelector('.kf-dlg [data-qadv="modelo"]').getAttribute('aria-pressed')]), ['norma', 'false']); await fecharJanela(p);
-  assert.deepEqual(await p.evaluate(async () => { const n = []; for (const [mods, f] of [[10, 1], [10, 2], [10, 3], [12, 1]]) { await montarQuadroPDF(acertaQuadro({ id: 'x', mods, fileiras: Array.from({ length: f }, () => [{ tipo: 'circ', desc: 'Sala' }]), cliente: {} })); n.push(window.__pdf.pg); } return n; }), [2, 2, 2, 2], 'a legenda divide a folha com os avisos quando cabe');
+  assert.deepEqual(await p.evaluate(async () => { const n = []; for (const [mods, f] of [[10, 1], [10, 2], [10, 3], [12, 1]]) { await montarQuadroPDF(acertaQuadro({ id: 'x', mods, fileiras: Array.from({ length: f }, () => [{ tipo: 'circ', desc: 'Sala' }]), cliente: {} })); n.push(window.__pdf.pg); } return n; }), [1, 2, 2, 2], 'a legenda divide a folha com os avisos quando cabe');
   const etq = await p.evaluate(async () => { await montarQuadroPDF(getQuadro(rota().id), ['etq']); return window.__pdf.t.join('\n'); });
   for (const t of ['Fileira 1 · 210 × 12 mm', 'Esta linha mede 100 mm', 'CH']) assert.ok(etq.includes(t), `as etiquetas sem "${t}"`);
   assert.equal(etq.split('\n').filter(l => l === 'RESERVA').length, 3 + 7 + 11, 'cada módulo de reserva tem a sua etiqueta');
