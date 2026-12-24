@@ -68,3 +68,7 @@ test('os dados do app antigo não são tocados, nem ao restaurar de fábrica, e 
   await p.goBack(); await p.waitForSelector('#view'); await p.evaluate(() => { const b = document.createElement('button'); b.dataset.kf = 'restaurar-fabrica'; document.body.append(b); b.click(); }); await p.locator('.kf-dlg button', { hasText: 'Apagar e recomeçar' }).click(); await p.waitForTimeout(500);
   assert.deepEqual(await p.evaluate(() => [localStorage.getItem('eletricafacil.docs').length, localStorage.getItem('orcamentofacil.dados')]), [velho.length, null]); await a.fechar();
 });
+test('conexão lenta: o último arquivo demora e nada quebra', async () => {
+  const a = await abrir(amb, { antes: 'window.KF_TESTE_ABERTURA=true' }), p = a.page; await a.ctx.route('**/casca.js*', async r => { await new Promise(s => setTimeout(s, 2500)); await r.continue(); });
+  await p.reload(); await p.waitForSelector('.comecos'); assert.deepEqual(a.erros, []); await a.fechar();
+});

@@ -1,5 +1,10 @@
 # Mudanças
 
+## 7.0.1 · 2026-12-24
+
+- Em conexão lenta, o app acusava um erro no console enquanto carregava. A abertura não mostra mais o contorno de
+  teclado no título.
+
 ## 7.0.0 · 2026-12-24
 
 - App novo de orçamento, para qualquer serviço, no celular, no tablet e no computador. Nome provisório: Orçamento Fácil.
