@@ -23,7 +23,7 @@ const viewInicio = {
   html() {
     const ordem = { cobrar: 0, rascunho: 1, enviado: 2 }, L = DB.docs.filter(d => estado(d) in ordem).sort((a, b) => ordem[estado(a)] - ordem[estado(b)] || porData(a, b));
     const falta = soma(DB.docs.filter(d => estado(d) === 'cobrar'), d => conta(d).falta);
-    return `<h1 class="tit">O serviço já foi feito?</h1><div class="comecos">${blocoComecar('orc', I.docs, 'Ainda não', 'Fazer um orçamento')}${blocoComecar('rel', I.check, 'Já foi feito', 'Fazer um relatório para cobrar')}</div>
+    return `<h1 class="tit">Novo documento</h1><div class="comecos">${blocoComecar('orc', I.docs, 'Orçamento', 'Antes do serviço')}${blocoComecar('rel', I.check, 'Relatório', 'Serviço já feito')}</div>
       ${L.length ? `<section class="cont-l"><div class="sec-cab"><h2>Continuar</h2>${falta ? `<p>Falta receber <b>${BRL(falta)}</b></p>` : ''}</div><ul class="itens">${L.slice(0, 6).map(d => linhaDoc(d)).join('')}</ul>${L.length > 6 ? `<button type="button" class="lig" data-kf-ir="documentos">Ver todos</button>` : ''}</section>`
         : `<p class="texto vaz">${DB.docs.length ? 'Nada para enviar nem para receber agora.' : 'O que falta enviar, aprovar ou receber vai aparecer aqui.'}</p>`}`;
   },
@@ -49,12 +49,12 @@ const bt = (act, d, t, cl = 'cheio claro') => `<button type="button" class="${cl
 function telaDoc(d) {
   const c = conta(d), s = estado(d, c), q = cobrar(d, c), orc = d.tipo === 'orc';
   const T = { rascunho: ['Falta enviar', 'Confira e mande para o cliente.'], enviado: ['Esperando resposta', `Vale até ${dataBR(validoAte(d))}${validoAte(d) < hojeISO() ? ', prazo que já passou' : ''}.`], cobrar: [`Falta receber ${BRL(c.falta)}`, q.que === 'entrada' ? `Agora, a entrada: ${BRL(q.v)}.` : c.pago ? `Já entraram ${BRL(c.pago)}.` : orc ? 'O cliente aprovou.' : 'Relatório enviado.'], recebido: ['Tudo recebido', `${BRL(c.pago)} no total.`], recusado: ['O cliente não quis', 'O documento fica guardado.'] }[s];
-  const A = { rascunho: bt('continuar', d, d.num ? 'Conferir e enviar' : 'Continuar', 'cheio'), enviado: bt('aprovar', d, 'O cliente aprovou', 'cheio') + zap(d, mensagem(d), 'Enviar de novo', 'cheio claro') + bt('recusar', d, 'Não quis'), cobrar: bt('receber', d, 'Recebi', 'cheio') + zap(d, mensagemCobranca(d), 'Cobrar', 'cheio claro'), recebido: '', recusado: bt('reabrir', d, 'Reabrir') }[s];
+  const A = { rascunho: bt('editar', d, 'Abrir a folha', 'cheio'), enviado: bt('aprovar', d, 'O cliente aprovou', 'cheio') + zap(d, mensagem(d), 'Enviar de novo', 'cheio claro') + bt('recusar', d, 'Não quis'), cobrar: bt('receber', d, 'Recebi', 'cheio') + zap(d, mensagemCobranca(d), 'Cobrar', 'cheio claro'), recebido: '', recusado: bt('reabrir', d, 'Reabrir') }[s];
   return `<header class="doc-topo"><button type="button" class="volta" data-act="fechar-doc" aria-label="Voltar para Documentos">${I.volta}</button><div><h1 id="doc-t" tabindex="-1">${esc(d.cliente.nome || 'Sem nome')}</h1><p>${nomeDoc(d)}</p></div></header>
     <section class="situ e-${s}"><h2>${T[0]}</h2><p>${T[1]}</p>${A ? `<div class="situ-a">${A}</div>` : ''}</section>
     ${d.pagos.length ? `<section class="recs"><h2>Recibos</h2><ul class="itens">${d.pagos.map(p => `<li class="rec"><span class="bl-tx"><b>${BRL(p.v)}</b><small>${esc(p.meio)}, ${dataBR(p.em)} · nº ${reciboNum(d, p)}</small></span><span class="rec-a"><a class="pilula" href="${esc(linkWhats(d.cliente.fone, mensagemRecibo(d, p)))}" target="_blank" rel="noopener" aria-label="Enviar o recibo de ${BRL(p.v)} pelo WhatsApp">WhatsApp</a><button type="button" class="pilula" data-act="recibo" data-id="${esc(d.id)}" data-p="${esc(p.id)}" aria-label="Recibo de ${BRL(p.v)} em PDF">PDF</button><button type="button" class="pilula" data-act="tirar-pago" data-id="${esc(d.id)}" data-p="${esc(p.id)}" aria-label="Excluir o recebimento de ${BRL(p.v)}">Excluir</button></span></li>`).join('')}</ul></section>` : ''}
     <div class="doc-papel">${folha(d)}</div>
-    <div class="doc-ac">${s === 'rascunho' && !d.num ? '' : bt('pdf', d, 'PDF', 'pilula')}${bt('editar', d, 'Editar', 'pilula')}${bt('duplicar', d, 'Fazer outro igual', 'pilula')}${bt('excluir-doc', d, 'Excluir', 'pilula perigo')}</div>`;
+    <div class="doc-ac">${s === 'rascunho' && !d.num ? '' : bt('pdf', d, 'PDF', 'pilula')}${s === 'rascunho' ? '' : bt('editar', d, 'Editar', 'pilula')}${bt('duplicar', d, 'Fazer outro igual', 'pilula')}${bt('excluir-doc', d, 'Excluir', 'pilula perigo')}</div>`;
 }
 function abrirDoc(id) { docAberto = id; tab = 'documentos'; camada(true); render(); scrollTo({ top: 0 }); $('#doc-t')?.focus({ preventScroll: true }); }
 function janelaReceber(d) {
@@ -84,13 +84,6 @@ function janelaServico(s) {
     aoMontar: el => { pinta(el); el.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { modo = b.dataset.m; pinta(el); } }); el.addEventListener('input', () => pinta(el));
       $('#f-s', el).addEventListener('submit', e => { e.preventDefault(); const nome = txt(val('s-n'), 120), S = s && DB.servicos.find(x => x.id === s.id); if (!nome) return pedir('s-n'); if (DB.servicos.some(x => x !== S && norm(x.nome) === norm(nome))) { avisar('Já existe um serviço com esse nome.'); return pedir('s-n'); } if (modo === 'hora' && !min()) return pedir('s-h'); if (modo === 'fixo' && !valor('s-v')) return pedir('s-v');
         const o = { nome, un: $('#s-u').value, modo, min: modo === 'hora' ? min() : 0, preco: modo === 'fixo' ? valor('s-v') : 0 }; if (S) Object.assign(S, o); else DB.servicos.push({ id: novoId(), uso: 0, ...o }); fecharJanela(); salvar(); avisar('Serviço salvo.'); }); } });
-}
-/* um item do documento: nome, quantidade e o caminho para mudar o tempo ou o preço */
-function janelaItem(i) {
-  abrirJanela({ titulo: 'Mudar o item', corpo: `<form id="f-i" class="form">${campo('i-n', 'Nome', `<input id="i-n" class="kf-entrada" maxlength="120" autocomplete="off" value="${esc(i.nome)}">`)}<div class="qtd">${campo('i-q', 'Quantidade', `<input id="i-q" class="kf-entrada" inputmode="decimal" maxlength="8" autocomplete="off" value="${num(i.q)}">`)}<div class="kf-campo"><label class="kf-rotulo" for="i-u">Medida</label><select id="i-u">${opUn(i.un)}</select></div></div>${conta1('Total', BRL(totalItem(i)))}<button type="button" class="lig" data-act="item-preco" data-id="${esc(i.id)}">${i.modo === 'hora' ? 'Mudar o tempo ou o preço' : 'Mudar o preço'}</button></form>`,
-    pe: `<button type="button" class="kf-btn kf-perigo-sec" data-act="item-tirar" data-id="${esc(i.id)}">Tirar</button><button type="submit" form="f-i" class="kf-btn kf-pri">Salvar item</button>`,
-    aoMontar: el => { $('#i-q', el).addEventListener('input', () => { $('#conta1 b', el).textContent = BRL(totalItem({ ...i, q: lerNum(val('i-q')) })); });
-      $('#f-i', el).addEventListener('submit', e => { e.preventDefault(); const x = fDoc().itens.find(y => y.id === i.id), n = txt(val('i-n'), 120), q = lerNum(val('i-q')); if (!n) return pedir('i-n'); if (!q) return pedir('i-q'); Object.assign(x, { nome: n, q, un: $('#i-u').value }); fecharJanela(); salvar(); }); } });
 }
 
 /* ---------- Clientes e Mais ---------- */

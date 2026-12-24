@@ -22,8 +22,6 @@ export async function abrir(amb, { w = 390, h = 844, google, exemplo = false, ca
   await a.page.waitForTimeout(250); return a;
 }
 export const ir = (p, t) => p.locator(`[data-kf-ir="${t}"]:visible`).first().click();
-export const ok = p => p.locator('#p-ok').click();
-export const titulo = p => p.locator('#p-t').innerText();
 
 /* Google de mentira: a biblioteca do login (gstatic) e o banco, que repete a regra de firestore.rules */
 export function googleFalso() {

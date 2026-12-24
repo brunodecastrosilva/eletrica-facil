@@ -1,6 +1,6 @@
 {
   "name": "eletrica-facil",
-  "version": "7.0.1",
+  "version": "7.1.0",
   "description": "App de orçamento para profissionais autônomos: orçamento, relatório de serviço e recibo, no celular, no tablet e no computador. Projeto Fácil.",
   "private": true,
   "type": "module",

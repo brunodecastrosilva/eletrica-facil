@@ -2,10 +2,10 @@
 "use strict";
 let tab = 'inicio';
 const TELAS = { inicio: viewInicio, documentos: viewDocumentos, servicos: viewServicos, clientes: viewClientes, mais: viewMais };
-const TITULOS = { inicio: 'Início', documentos: 'Documentos', servicos: 'Serviços', clientes: 'Clientes', mais: 'Mais', ajustes: 'Ajustes', pergunta: 'Perguntas' };
+const TITULOS = { inicio: 'Início', documentos: 'Documentos', servicos: 'Serviços', clientes: 'Clientes', mais: 'Mais', ajustes: 'Ajustes', editor: 'Documento' };
 function irPara(t) {
   if (t === 'ajustes') { abrirAjustes(); return; }
-  sairDosAjustes(); fecharJanela(true); if (tab === 'pergunta') { sairPergunta(t); return; }
+  sairDosAjustes(); fecharJanela(true); if (tab === 'editor') { sairEditor(t); return; }
   if (t === 'documentos' && !largo()) docAberto = ''; tab = t; camada(false); render(); scrollTo({ top: 0 });
 }
 function pintarNav() {
@@ -14,7 +14,7 @@ function pintarNav() {
   por($('#tabs'), KitFacil.nav.barra({ itens: [i, d, s], mais: { atual: ['mais', 'clientes'].includes(tab) } }));
   por($('#trilho'), KitFacil.nav.trilho({ itens: [i, d, s, it('clientes', 'Clientes', I.pessoa)], mais: { atual: tab === 'mais' } }));
 }
-/* o botão voltar do aparelho: dentro das perguntas volta uma pergunta; no documento aberto, volta para a lista */
+/* o botão voltar do aparelho: sai da folha, com tudo salvo, ou volta do documento para a lista */
 let naCamada = false, ignorar = 0;
 function camada(on) { if (on === naCamada) return; naCamada = on; try { if (on) history.pushState({ camada: true }, ''); else if (history.state && history.state.camada) { ignorar++; history.back(); } } catch {} }
 addEventListener('popstate', () => {
@@ -22,40 +22,34 @@ addEventListener('popstate', () => {
   if (tab === 'ajustes') { if (!(history.state && history.state.ajustes)) { tab = tabAntes; fecharJanela(true); render(); scrollTo({ top: 0 }); } return; }
   if (!naCamada || (history.state && history.state.camada)) return;
   naCamada = false; if (KitFacil.dialogo.aberto()) { fecharJanela(); camada(true); return; }
-  if (tab === 'pergunta') { voltarPergunta(); if (tab === 'pergunta') camada(true); } else { docAberto = ''; render(); }
+  if (tab === 'editor') sairEditor(); else { docAberto = ''; render(); }
 });
 
 /* ---------- ações ---------- */
 const D = b => doc(b.dataset.id);
 const mudar = (d, o, msg) => { const antes = { etapa: d.etapa, enviado: d.enviado }; Object.assign(d, o); salvar(); avisar(msg, { label: 'Desfazer', run: () => { const x = doc(d.id); if (x) { Object.assign(x, antes); salvar(); } } }); };
-function marcarEnviado(d) { const antes = { etapa: d.etapa, enviado: d.enviado }; fluxo = null; guardarFluxo(); d.etapa = 'enviado'; d.enviado = hojeISO(); salvar({ quieto: true }); abrirDoc(d.id); avisar('Marcado como enviado.', { label: 'Não enviei', run: () => { const x = doc(d.id); if (x) { Object.assign(x, antes); salvar(); } } }); }
-const editar = d => { const ir = () => { d.etapa = 'rascunho'; continuar(d); }; if (d.etapa === 'rascunho') continuar(d);
+function marcarEnviado(d) { const antes = { etapa: d.etapa, enviado: d.enviado }; ed = null; guardarEditor(); d.etapa = 'enviado'; d.enviado = hojeISO(); salvar({ quieto: true }); abrirDoc(d.id); avisar('Marcado como enviado.', { label: 'Não enviei', run: () => { const x = doc(d.id); if (x) { Object.assign(x, antes); salvar(); } } }); }
+const editar = d => { const ir = () => { d.etapa = 'rascunho'; abrirEditor(d); }; if (d.etapa === 'rascunho') abrirEditor(d);
   else if (estado(d) === 'cobrar' || estado(d) === 'recebido') confirmar('Mudar o documento?', `${d.tipo === 'orc' ? 'O cliente já aprovou, e a lei pede um novo acordo para mudar.' : 'O cliente já recebeu este relatório.'} O documento volta para rascunho e precisa ser enviado de novo.${d.pagos.length ? ' Os recibos continuam.' : ''}`, 'Mudar o documento', ir, ''); else ir(); };
+const porTempo = (i, m) => { i.min = m; $('#p-min').value = fmtTempo(m); marcarTempo(i); vivo(); salvar({ quieto: true }); };
 const ACOES = {
-  comecar: b => comecar(b.dataset.v), avancar: () => avancar(), pular: () => avancar(true), voltar: () => voltarPergunta(), 'sair-perg': () => sairPergunta(),
-  'usar-cliente': b => { const c = DB.clientes.find(x => x.id === b.dataset.id), d = fDoc(), px = usarCliente(d, c); if (fluxo.ret && px !== 'fone' && px !== 'feito') { delete fluxo.ret; fluxo.hist = []; irPergunta('conferir', { hist: false }); } else irPergunta(px); },
-  somar: b => { const id = b.dataset.id; if (!somando.delete(id)) somando.add(id); b.setAttribute('aria-pressed', somando.has(id)); pintarPe(); },
-  cont: b => { Q[fluxo.q].cont(+b.dataset.v); vivo(); }, minutos: b => { fItem().min = +b.dataset.v; vivo(); }, qtd: () => { fluxo.qtd = true; render(); $('#p-q')?.focus(); },
-  'sem-horas': () => { const i = fItem(); if (!i.preco) i.preco = i.hora ? Math.round(i.min * i.hora / 60) : 0; i.modo = 'fixo'; irPergunta('preco', { hist: false }); },
-  'com-horas': () => { const i = fItem(); i.modo = 'hora'; i.min ||= 60; i.hora ||= eu().hora; irPergunta(i.hora ? 'tempo' : 'hora', { hist: false }); },
-  descobrir: () => { delete fluxo.calculou; irPergunta('ganho'); },
-  'mais-servico': () => { fluxo.item = ''; irPergunta('servico'); }, 'mais-material': () => irPergunta('material'),
-  'mais-desl': () => { const i = limparItem({ id: novoId(), tipo: 'desl', nome: 'Deslocamento' }); fDoc().itens.push(i); fluxo.item = fluxo.novo = i.id; irPergunta('preco'); },
-  item: b => janelaItem(fDoc().itens.find(i => i.id === b.dataset.id)),
-  'item-preco': b => { fecharJanela(true); fluxo.item = b.dataset.id; irPergunta(fItem().modo === 'hora' ? 'tempo' : 'preco'); },
+  comecar: b => comecar(b.dataset.v), 'sair-editor': () => sairEditor(), abrir: b => abrirLinha(b.dataset.v), 'novo-item': b => novoItem(b.dataset.v), previa: () => janelaPrevia(),
+  'usar-cliente': b => { const d = fDoc(); usarCliente(d, DB.clientes.find(c => c.id === b.dataset.id)); if (d.cliente.fone) abrirLinha('cliente'); else { vivo(); pintarSugestoes(); salvar({ quieto: true }); $('#p-fone').focus(); } },
+  somar: b => somarServico(DB.servicos.find(s => s.id === b.dataset.id)),
+  cont: b => { const i = itemAberto(), n = +b.dataset.v, p = passoTempo(n < 0 ? i.min - 1 : i.min); porTempo(i, clamp((n > 0 ? Math.floor(i.min / p) + 1 : Math.ceil(i.min / p) - 1) * p, 15, 60000)); }, minutos: b => porTempo(itemAberto(), +b.dataset.v),
+  modo: b => { const i = itemAberto(); if (i.modo === b.dataset.v) return; if (b.dataset.v === 'fixo') { i.preco ||= Math.round(i.min * i.hora / 60); i.modo = 'fixo'; } else { i.modo = 'hora'; i.min ||= 60; i.hora ||= eu().hora; } vivo(); salvar(); },
   'item-tirar': b => { const d = fDoc(), k = d.itens.findIndex(i => i.id === b.dataset.id), i = d.itens[k]; fecharJanela(); d.itens.splice(k, 1); salvar(); avisar('Item tirado.', { label: 'Desfazer', run: () => { const x = doc(d.id); if (x) { x.itens.splice(k, 0, i); salvar(); } } }); },
   quando: b => { fDoc().ini = b.dataset.v === 'dia' ? fDoc().ini || maisDias(hojeISO(), 1) : ''; render(); }, pag: b => { fDoc().pag = b.dataset.v; render(); }, dur: b => { fDoc().dur = b.dataset.v === '1'; render(); }, garad: b => { fDoc().garAd = +b.dataset.v; render(); },
-  mudar: b => { fluxo.ret = true; fluxo.hist = []; irPergunta(b.dataset.v); },
-  // o link abre o WhatsApp; aqui só fica marcado
-  enviar: () => { const d = fDoc(); setTimeout(() => marcarEnviado(d), 60); return true; },
-  pdf: async b => { const d = D(b), env = b.dataset.env; darNumero(d); if (await gerarPDF(b, () => montarPDF(d), nomeArquivo(d.tipo === 'rel' ? 'relatorio' : 'orcamento', d, numero(d))) && env && fluxo && fluxo.id === d.id) marcarEnviado(d); },
-  'abrir-doc': b => abrirDoc(b.dataset.id), 'fechar-doc': () => { docAberto = ''; camada(false); render(); }, filtro: b => { filtro = b.dataset.v; if (largo()) docAberto = ''; render(); },
-  continuar: b => continuar(D(b)), editar: b => editar(D(b)), aprovar: b => mudar(D(b), { etapa: 'aprovado' }, 'Aprovado.'), recusar: b => mudar(D(b), { etapa: 'recusado' }, 'Marcado como recusado.'), reabrir: b => mudar(D(b), { etapa: 'rascunho' }, 'Voltou para rascunho.'),
+  // o link abre o WhatsApp; aqui o documento é conferido, ganha número e fica marcado
+  enviar: b => { const d = fDoc(); if (!pronto(d)) return false; const url = linkWhats(d.cliente.fone, mensagem(d)); if (b.isConnected) { b.href = url; setTimeout(() => marcarEnviado(d), 60); return true; } window.open(url, '_blank', 'noopener'); marcarEnviado(d); return false; },
+  pdf: async b => { const d = D(b), env = b.dataset.env; if (env) { if (!pronto(d)) return; b = $('.ed-pe [data-act="pdf"]'); } darNumero(d); if (await gerarPDF(b, () => montarPDF(d), nomeArquivo(d.tipo === 'rel' ? 'relatorio' : 'orcamento', d, numero(d))) && env && ed && ed.id === d.id) marcarEnviado(d); },
+  'abrir-doc': b => { const d = D(b); if (d.etapa === 'rascunho' && !d.pagos.length) abrirEditor(d); else abrirDoc(d.id); }, 'fechar-doc': () => { docAberto = ''; camada(false); render(); }, filtro: b => { filtro = b.dataset.v; if (largo()) docAberto = ''; render(); },
+  editar: b => editar(D(b)), aprovar: b => mudar(D(b), { etapa: 'aprovado' }, 'Aprovado.'), recusar: b => mudar(D(b), { etapa: 'recusado' }, 'Marcado como recusado.'), reabrir: b => mudar(D(b), { etapa: 'rascunho' }, 'Voltou para rascunho.'),
   receber: b => janelaReceber(D(b)), recibo: b => { const d = D(b), p = d.pagos.find(x => x.id === b.dataset.p); gerarPDF(b, () => montarRecibo(d, p), nomeArquivo('recibo', d, reciboNum(d, p))); },
   'tirar-pago': b => { const d = D(b), p = d.pagos.find(x => x.id === b.dataset.p); confirmar('Excluir este recebimento?', `O recibo de ${BRL(p.v)} deixa de existir aqui. O que já foi enviado continua com o cliente.`, 'Excluir recebimento', () => { const x = doc(d.id); x.pagos = x.pagos.filter(y => y.id !== p.id); salvar(); avisar('Recebimento excluído.'); }); },
-  duplicar: b => { const d = D(b), n = LIMPAR.docs({ ...JSON.parse(JSON.stringify(d)), id: novoId(), num: 0, etapa: 'rascunho', em: hojeISO(), enviado: '', pagos: [], ini: '', feito: d.tipo === 'rel' ? hojeISO() : '' }); n.itens.forEach(i => { i.id = novoId(); }); DB.docs.push(n); fluxo = { id: n.id, q: 'cliente', item: '', hist: [], volta: 'documentos', diasOk: true }; n.cli = ''; n.cliente = limparCliente({}); salvar({ quieto: true }); abrirPergunta(); },
-  'excluir-doc': b => { const d = D(b); confirmar(`Excluir ${d.tipo === 'rel' ? 'este relatório' : 'este orçamento'}?`, `${d.pagos.length ? 'Saem também os recibos dele. ' : ''}O que já foi enviado continua com o cliente.`, 'Excluir documento', () => { DB.docs = DB.docs.filter(x => x.id !== d.id); LS.del('ponto-' + d.id); docAberto = ''; camada(false); salvar(); avisar('Documento excluído.'); }); },
-  'minha-hora': () => perguntarHora(), servico: b => janelaServico(DB.servicos.find(s => s.id === b.dataset.id)), 'excluir-servico': b => { const id = b.dataset.id; confirmar('Excluir este serviço?', 'Os documentos que já usam o serviço não mudam.', 'Excluir serviço', () => { DB.servicos = DB.servicos.filter(s => s.id !== id); salvar(); avisar('Serviço excluído.'); }); },
+  duplicar: b => { const d = D(b), n = LIMPAR.docs({ ...JSON.parse(JSON.stringify(d)), id: novoId(), num: 0, etapa: 'rascunho', em: hojeISO(), enviado: '', pagos: [], ini: '', feito: d.tipo === 'rel' ? hojeISO() : '' }); n.itens.forEach(i => { i.id = novoId(); }); DB.docs.push(n); n.cli = ''; n.cliente = limparCliente({}); abrirEditor(n); abrirLinha('cliente', { foco: '#p-nome' }); },
+  'excluir-doc': b => { const d = D(b); confirmar(`Excluir ${d.tipo === 'rel' ? 'este relatório' : 'este orçamento'}?`, `${d.pagos.length ? 'Saem também os recibos dele. ' : ''}O que já foi enviado continua com o cliente.`, 'Excluir documento', () => { DB.docs = DB.docs.filter(x => x.id !== d.id); docAberto = ''; if (tab === 'editor') { tab = ed.volta; ed = null; guardarEditor(); } camada(false); salvar(); avisar('Documento excluído.'); }); },
+  'minha-hora': () => janelaHora(), servico: b => janelaServico(DB.servicos.find(s => s.id === b.dataset.id)), 'excluir-servico': b => { const id = b.dataset.id; confirmar('Excluir este serviço?', 'Os documentos que já usam o serviço não mudam.', 'Excluir serviço', () => { DB.servicos = DB.servicos.filter(s => s.id !== id); salvar(); avisar('Serviço excluído.'); }); },
   cliente: b => janelaCliente(DB.clientes.find(c => c.id === b.dataset.id)), 'orc-cliente': b => comecar('orc', DB.clientes.find(c => c.id === b.dataset.id)), 'excluir-cliente': b => { const id = b.dataset.id; confirmar('Excluir este cliente?', 'O nome continua nos documentos que você já fez para ele.', 'Excluir cliente', () => { DB.clientes = DB.clientes.filter(c => c.id !== id); salvar(); avisar('Cliente excluído.'); }); },
   eu: janelaEu, antigos: () => { location.href = 'antigos.html'; }, abertura: () => aberturaAbrir(true),
   conta: () => CONTA.janela(), 'conta-entrar': async b => { b.disabled = true; const ok = await CONTA.entrar(); b.disabled = false; if (ok) { if (KitFacil.dialogo.aberto() && $('.kf-dlg [data-conta-corpo]')) fecharJanela(); render(); } }, 'conta-agora': async () => { if (await CONTA.agora({ manual: true })) avisar('Tudo sincronizado.'); }, 'conta-sair': () => CONTA.sair(), 'conta-excluir': () => CONTA.excluir(),
@@ -71,12 +65,12 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 /* ---------- desenhar ---------- */
 function render() {
-  if (tab === 'pergunta' && (!fluxo || !Q[fluxo.q] || (fluxo.id && !fDoc()) || (['tempo', 'preco'].includes(fluxo.q) && !fItem()))) { fluxo = null; guardarFluxo(); tab = 'inicio'; camada(false); }
-  const v = $('#view'), tela = tab === 'ajustes' ? viewAjustes : tab === 'pergunta' ? viewPergunta : TELAS[tab], chave = tab === 'pergunta' ? 'pergunta-' + fluxo.q : tab === 'documentos' && !largo() ? 'documentos-' + docAberto : tab, trocou = v.dataset.tela !== chave; v.dataset.tela = chave;
-  document.body.classList.toggle('em-pergunta', tab === 'pergunta'); document.body.classList.toggle('em-doc', tab === 'documentos' && !!docAberto); pintarNav();
+  if (tab === 'editor' && !fDoc()) { ed = null; guardarEditor(); tab = 'inicio'; camada(false); }
+  const v = $('#view'), tela = tab === 'ajustes' ? viewAjustes : tab === 'editor' ? viewEditor : TELAS[tab], chave = tab === 'editor' ? 'editor-' + ed.id : tab === 'documentos' && !largo() ? 'documentos-' + docAberto : tab, trocou = v.dataset.tela !== chave; v.dataset.tela = chave;
+  document.body.classList.toggle('em-editor', tab === 'editor'); document.body.classList.toggle('em-doc', tab === 'documentos' && !!docAberto); pintarNav();
   const at = document.activeElement, volta = !trocou && at && v.contains(at) ? at.id ? '#' + CSS.escape(at.id) : at.dataset.act ? `[data-act="${at.dataset.act}"]${['id', 'v', 'p'].filter(k => at.dataset[k] != null).map(k => `[data-${k}="${CSS.escape(at.dataset[k])}"]`).join('')}` : '' : '';
   const desenhar = () => { v.innerHTML = `<section class="view v-${tab}">${tela.html()}</section>`; tela.ligar?.(v); KitFacil.campo.preparar(v); if (volta) $(volta, v)?.focus({ preventScroll: true }); };
-  if (trocou) { desenhar(); KitFacil.movimento.entrar(tab === 'pergunta' ? $('.pg-c', v) : v, { de: 'tela' }); document.title = tab === 'inicio' ? NOME : `${TITULOS[tab]} · ${NOME}`; } else KitFacil.movimento.redesenhar(v, desenhar);
+  if (trocou) { desenhar(); KitFacil.movimento.entrar(v, { de: 'tela' }); document.title = tab === 'inicio' ? NOME : `${TITULOS[tab]} · ${NOME}`; } else KitFacil.movimento.redesenhar(v, desenhar);
   KitFacil.topo.atualizar();
 }
 addEventListener('scroll', () => $('#barra').classList.toggle('kf-rolou', scrollY > 4), { passive: true });
@@ -94,14 +88,14 @@ const viewAjustes = {
   ] }),
   ligar(v) { KitFacil.ajustes.ligar(v); CONTA.ligarAjustes(v); CONTA.preparar(); },
 };
-ACOES['hora-aj'] = () => { sairDosAjustes(); tab = 'servicos'; setTimeout(perguntarHora, 60); };
+ACOES['hora-aj'] = () => { sairDosAjustes(); tab = 'servicos'; setTimeout(() => { render(); janelaHora(); }, 60); };
 
 /* ---------- abertura ---------- */
 function aberturaAbrir(rever = false) {
-  let m = 120; const demo = () => `<div class="ab-d">${contador('ab-min', fmtTempo(m), 'Menos tempo no exemplo', 'Mais tempo no exemplo').replace(/data-act="cont"/g, 'data-ab')}${conta1(`${fmtTempo(m)} × R$ 60,00, a sua hora`, BRL(m * 100))}</div>`;
+  let m = 120; const demo = () => `<div class="ab-d"><div class="tempo"><button type="button" class="redondo" data-ab data-v="-1" aria-label="Menos tempo no exemplo">${I.menos}</button><output aria-live="polite">${fmtTempo(m)}</output><button type="button" class="redondo" data-ab data-v="1" aria-label="Mais tempo no exemplo">${I.mais}</button></div><p class="ab-c"><span>${fmtTempo(m)} × R$ 60,00, a sua hora</span><b>${BRL(m * 100)}</b></p></div>`;
   const papel = `<div class="ab-f"><b>Orçamento 0001</b><span>Pintar a sala</span><i></i><span>Material</span><i></i><strong>R$ 840,00</strong></div>`;
   KitFacil.abertura.abrir({ rever, rotulo: `Apresentação do ${NOME}`, fim: rever ? 'Concluir' : 'Começar', extra: rever ? null : { rotulo: 'Entrar com o Google' }, telas: [
-    { arte: papel, titulo: 'Uma pergunta por vez', texto: 'Responda, e o documento se monta sozinho: orçamento antes do serviço ou relatório depois dele.' },
+    { arte: papel, titulo: 'Tudo em uma folha só', texto: 'Cliente, serviços, prazo e total à vista. Toque no que quiser mudar, na ordem que preferir.' },
     { arte: demo, falada: true, titulo: 'O preço sai da sua hora', texto: 'Diga quanto tempo leva. O app faz a conta, e o cliente só vê o preço.' },
     { arte: `<div class="ab-f"><b>Recibo 0001-1</b><span>Recebi de Renata</span><i></i><strong>R$ 840,00</strong></div>`, titulo: 'Do envio ao recibo', texto: 'Mande pelo WhatsApp ou em PDF, com o Pix no valor certo. Quando o dinheiro entrar, o recibo já está pronto.' }],
     aoMontar: (el, { redesenharArte }) => el.addEventListener('click', e => { const b = e.target.closest('[data-ab]'); if (b) { m = clamp(m + b.dataset.v * 30, 30, 960); redesenharArte(); $(`[data-ab][data-v="${b.dataset.v}"]`, el)?.focus({ preventScroll: true }); } }),
@@ -114,7 +108,8 @@ $('#topo').outerHTML = KitFacil.topo.html({ principal: true });
 CONTA.ligarTopo();
 if (!KitFacil.abertura.vista()) try { localStorage.setItem('kitfacil.eletrica-facil.visto', JSON.stringify(VERSAO)); } catch {}
 if (history.state && (history.state.camada || history.state.ajustes)) try { history.replaceState(null, ''); } catch {}
-if (fluxo && fluxo.id && fDoc()) { tab = 'pergunta'; camada(true); } else fluxo = null; // recarregou no meio: continua da mesma pergunta
+if (fDoc()) { tab = 'editor'; camada(true); } else ed = null; // recarregou no meio: continua na mesma folha
+for (const k of Object.keys(localStorage)) if (k === KEY + 'fluxo' || k.startsWith(KEY + 'ponto-')) localStorage.removeItem(k); // sobras do passo a passo da 7.0
 render(); CONTA.iniciar();
 if (!DB.docs.length && !KitFacil.abertura.vista() && !(navigator.webdriver && !window.EF_TESTE_ABERTURA)) aberturaAbrir();
 try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e)); } catch (e) { console.warn('sw', e); }

@@ -19,7 +19,7 @@ const qtdTxt = i => i.q === 1 && i.un === 'un' ? '' : `${num(i.q)} ${i.un} × ${
 const codigoPix = v => eu().pix && v > 0 ? KitFacil.pix.codigo({ chave: chavePix(eu().pix), nome: eu().nome || 'Recebedor', cidade: eu().cidade, valor: v }) : '';
 
 /* ---------- a folha na tela: o que o cliente vai receber ---------- */
-function folha(d, { fazendo = false } = {}) {
+function folha(d) {
   const c = conta(d), e = eu(), q = cobrar(d, c), falta = t => `<span class="fo-falta">${t}</span>`;
   const lin = (r, v, cl = '') => `<div class="${cl}"><dt>${r}</dt><dd>${v}</dd></div>`;
   const cond = (t, x) => `<section><h4>${t}</h4><p>${esc(x)}</p></section>`;
@@ -27,9 +27,9 @@ function folha(d, { fazendo = false } = {}) {
     <header><b class="fo-quem">${e.nome ? esc(e.nome) : falta('Seu nome')}</b><span>${nomeDoc(d)} · ${dataBR(dataDoc(d))}</span></header>
     <div class="fo-para"><span>Para</span><b>${d.cliente.nome ? esc(d.cliente.nome) : falta('Nome do cliente')}</b>${d.cliente.end ? `<span>${esc(d.cliente.end)}</span>` : ''}</div>
     ${d.tipo === 'rel' && d.feito ? `<p class="fo-feito">Serviço feito em ${dataBR(d.feito)}</p>` : ''}
-    <ul class="fo-itens">${d.itens.map(i => `<li><span>${esc(i.nome) || falta('Serviço')}${qtdTxt(i) ? `<small>${esc(qtdTxt(i))}</small>` : ''}</span><b>${BRL(totalItem(i))}</b></li>`).join('')}${fazendo ? `<li class="fo-prox">${d.itens.length ? 'Os próximos itens entram aqui' : 'Os serviços entram aqui'}</li>` : ''}</ul>
-    <dl class="fo-soma">${lin('Mão de obra', BRL(c.mao))}${c.desl ? lin('Deslocamento', BRL(c.desl)) : ''}${lin('Material', c.mat ? BRL(c.mat) : 'não incluído')}${c.desc ? lin('Desconto', '- ' + BRL(c.desc)) : ''}${lin(fazendo ? 'Total até aqui' : 'Total', BRL(c.total), 'fo-total')}${c.pago ? lin('Já recebido', BRL(c.pago)) + lin('Falta receber', BRL(c.falta)) : ''}</dl>
-    ${fazendo ? '' : `<div class="fo-cond">${d.tipo === 'orc' ? cond('Prazo', prazoTxt(d)) : ''}${cond('Pagamento', pagamentoTxt(d, c))}${cond('Garantia', garantiaTxt(d))}${d.tipo === 'orc' ? cond('Validade', validadeTxt(d)) : ''}${d.obs ? cond('Observações', d.obs) : ''}${e.pix && q.v ? cond('Pix', `${e.pix}. O PDF leva o QR code de ${BRL(q.v)}.`) : ''}</div>`}
+    <ul class="fo-itens">${d.itens.map(i => `<li><span>${esc(i.nome) || falta('Serviço')}${qtdTxt(i) ? `<small>${esc(qtdTxt(i))}</small>` : ''}</span><b>${BRL(totalItem(i))}</b></li>`).join('')}</ul>
+    <dl class="fo-soma">${lin('Mão de obra', BRL(c.mao))}${c.desl ? lin('Deslocamento', BRL(c.desl)) : ''}${lin('Material', c.mat ? BRL(c.mat) : 'não incluído')}${c.desc ? lin('Desconto', '- ' + BRL(c.desc)) : ''}${lin('Total', BRL(c.total), 'fo-total')}${c.pago ? lin('Já recebido', BRL(c.pago)) + lin('Falta receber', BRL(c.falta)) : ''}</dl>
+    <div class="fo-cond">${d.tipo === 'orc' ? cond('Prazo', prazoTxt(d)) : ''}${cond('Pagamento', pagamentoTxt(d, c))}${cond('Garantia', garantiaTxt(d))}${d.tipo === 'orc' ? cond('Validade', validadeTxt(d)) : ''}${d.obs ? cond('Observações', d.obs) : ''}${e.pix && q.v ? cond('Pix', `${e.pix}. O PDF leva o QR code de ${BRL(q.v)}.`) : ''}</div>
   </article>`;
 }
 

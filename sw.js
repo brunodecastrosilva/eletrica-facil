@@ -2,8 +2,8 @@
 // Arquivos do app: busca a versão nova primeiro e usa a guardada se estiver sem internet.
 // Bibliotecas (fontes) têm versão fixa: usa a guardada.
 // O cache leva a versão do app (package.json); cada app só apaga as próprias cópias antigas.
-const CACHE = 'eletrica-facil-7.0.1';
-const APP = ['./', './index.html', './estilo.css', './comum/kit-facil.js', './comum/kit-facil.css', './comum/kit-jogo.js', './dados.js', './conta.js', './documento.js', './telas.js', './perguntas.js', './casca.js', './antigos.html', './pagina.css', './copia.js', './fonts/atkinson-next.woff2', './fonts/outfit.woff2', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/favicon-32.png'];
+const CACHE = 'eletrica-facil-7.1.0';
+const APP = ['./', './index.html', './estilo.css', './comum/kit-facil.js', './comum/kit-facil.css', './comum/kit-jogo.js', './dados.js', './conta.js', './documento.js', './telas.js', './editor.js', './casca.js', './antigos.html', './pagina.css', './copia.js', './fonts/atkinson-next.woff2', './fonts/outfit.woff2', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/favicon-32.png'];
 const LIBS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {

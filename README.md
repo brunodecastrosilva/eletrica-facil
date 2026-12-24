@@ -10,7 +10,7 @@ Faz parte do **Projeto Fácil** e segue o [Código do Projeto Fácil](comum/CODI
 
 ## Arquivos
 
-- `dados.js`: modelo, contas, armazenamento e Kit Fácil. `perguntas.js`: o passo a passo. `telas.js`: Início, Documentos,
+- `dados.js`: modelo, contas, armazenamento e Kit Fácil. `editor.js`: a folha de montar o documento. `telas.js`: Início, Documentos,
   Serviços, Clientes e Mais. `documento.js`: a folha do cliente, o PDF, as mensagens, o Pix e o recibo. `conta.js`: login
   com o Google e nuvem. `casca.js`: navegação, ações, Ajustes e arranque.
 - `antigos.html`, `pagina.css`, `copia.js`: os documentos que o Elétrica Fácil deixou no aparelho. Só leitura.

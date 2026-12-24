@@ -116,7 +116,7 @@ const CONTA = (() => {
   }
   function agendar(ms = 2500) { if (!ligada()) return; carimbar(); if (!est.sujo) return; clearTimeout(timer); timer = setTimeout(() => agora(), ms); pintar(); }
   // não redesenha a tela no meio de uma digitação ou com uma janela aberta: espera
-  let espera = false; const ocupado = () => KitFacil.dialogo.aberto() || KitFacil.abertura.ativa() || tab === 'pergunta' || !!(document.activeElement && document.activeElement.matches('input:not([type=checkbox]),textarea,select'));
+  let espera = false; const ocupado = () => KitFacil.dialogo.aberto() || KitFacil.abertura.ativa() || tab === 'editor' || !!(document.activeElement && document.activeElement.matches('input:not([type=checkbox]),textarea,select'));
   function redesenhar() { if (ocupado()) { espera = true; return; } espera = false; render(); }
   setInterval(() => { if (espera) redesenhar(); }, 1500);
 
@@ -144,7 +144,7 @@ const CONTA = (() => {
     if (ok) avisar('Conta conectada. Os seus documentos estão guardados nela.'); return ok;
   }
   // sair ou excluir tira os dados deste aparelho
-  function esvaziar() { DB = { v: 1, eu: [], clientes: [], servicos: [], docs: [] }; LS.del('fluxo'); docAberto = ''; salvar(); irPara('inicio'); }
+  function esvaziar() { DB = { v: 1, eu: [], clientes: [], servicos: [], docs: [] }; LS.del('editor'); docAberto = ''; salvar(); irPara('inicio'); }
   async function sair() {
     carimbar(); if (est.sujo && !(await agora())) { avisar('Há alterações que ainda não foram para a nuvem. Conecte à internet antes de sair.'); return; }
     confirmar('Sair da conta?', 'Os documentos, os clientes e os serviços saem deste aparelho e continuam guardados na conta.', 'Sair da conta', () => { largar(); carregar().then(s => s.au.signOut(s.auth)).catch(() => {}); esvaziar(); avisar('Você saiu da conta.'); }, 'Entre de novo para trazer tudo de volta.');

@@ -1,8 +1,8 @@
 /* App de orçamento · motor: documentos, contas, clientes, serviços salvos, datas e o Kit Fácil.
-   As perguntas ficam em perguntas.js; as telas, em telas.js; o papel do cliente (tela, PDF, mensagem e recibo), em
+   A folha em que o documento é montado fica em editor.js; as telas, em telas.js; o papel do cliente (tela, PDF, mensagem e recibo), em
    documento.js; o login com o Google e a nuvem, em conta.js; a moldura e o arranque, em casca.js. */
 "use strict";
-const VERSAO = '7.0.1';
+const VERSAO = '7.1.0';
 const NOME = 'Orçamento Fácil'; // provisório: o Bruno ainda vai escolher
 const KEY = 'orcamentofacil.';  // as chaves eletricafacil.* são do app antigo: este app nunca grava nelas
 
@@ -164,8 +164,8 @@ KitFacil.iniciar({
   tela: () => (typeof tab !== 'undefined' ? tab : 'inicio'), exemploDados: 'os documentos, os clientes e os serviços',
   abrirAjustes: secao => { if (secao || tab !== 'ajustes') abrirAjustes(); else fecharAjustes(); },
   emAjustes: () => typeof tab !== 'undefined' && tab === 'ajustes',
-  novidades: [{ versao: '7.0.0', itens: ['App novo, para qualquer serviço: uma pergunta por vez, do orçamento ao recibo.', 'O preço sai da sua hora de trabalho, e o app ajuda a descobrir quanto ela vale.', 'Entre com a conta Google e continue no celular, no tablet ou no computador.'] }],
-  ocupado: () => typeof tab === 'undefined' || KitFacil.abertura.ativa() || tab === 'pergunta',
+  novidades: [{ versao: '7.1.0', itens: ['O orçamento inteiro em uma tela só: toque no que quiser mudar, na ordem que preferir, com o total sempre à vista.', 'Serviço já usado entra com um toque, sem sair da folha.', 'O valor da sua hora e a conta para descobrir ficam na mesma janela.'] }, { versao: '7.0.0', itens: ['App novo, para qualquer serviço: uma pergunta por vez, do orçamento ao recibo.', 'O preço sai da sua hora de trabalho, e o app ajuda a descobrir quanto ela vale.', 'Entre com a conta Google e continue no celular, no tablet ou no computador.'] }],
+  ocupado: () => typeof tab === 'undefined' || KitFacil.abertura.ativa() || tab === 'editor',
   copia: { descricao: 'Baixe um arquivo com os documentos, os clientes, os serviços e os seus dados.', baixar: () => KitFacil.copia.baixar(DB, 1), restaurar: f => restaurarCopia(f) },
   textos: { notificacoes: `O ${NOME} não envia notificações. O que falta enviar ou receber aparece no Início.` },
   privacidade: ['Documentos, clientes, serviços e os seus dados ficam guardados neste aparelho.', 'O cliente só recebe o que você envia. As horas e o valor da sua hora não aparecem para ele.', 'Os dados dos clientes são responsabilidade sua: guarde só o que o serviço pede.'],

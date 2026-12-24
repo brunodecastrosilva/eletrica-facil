@@ -1,5 +1,14 @@
 # Mudanças
 
+## 7.1.0 · 2026-12-24
+
+- O passo a passo saiu, a pedido do Bruno: era lento e só mostrava o todo no fim. No lugar, uma folha só, com cliente,
+  itens, total e condições à vista. Cada linha abre ali mesmo, em qualquer ordem, e tudo é gravado enquanto se digita.
+- Serviço já usado entra com um toque. O tempo pode ser digitado (1,5, 1h30 ou 45 min). O prazo acompanha o tempo dos
+  serviços até a pessoa mudar o número.
+- O valor da hora e a conta para descobrir ficam em uma janela só. Ao enviar, o app aponta o que falta, no lugar certo.
+- Em tablet e computador, itens e condições lado a lado.
+
 ## 7.0.1 · 2026-12-24
 
 - Em conexão lenta, o app acusava um erro no console enquanto carregava. A abertura não mostra mais o contorno de
