@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.8.0 · 2026-12-24
+
+- "Tudo" sai numa folha A4 só, quando cabe, para gastar uma folha de adesivo: as tiras vão sem a reserva das pontas, e os
+  avisos e a legenda, sem a folga em volta (o corte é na moldura). Os tamanhos não mudam. Quando não cabe, sai como antes.
+
 ## 8.7.0 · 2026-12-24
 
 - A folha do quadro traz a legenda dos circuitos, um adesivo da largura da Advertência para colar junto com os avisos: cada

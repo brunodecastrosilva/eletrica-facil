@@ -215,14 +215,14 @@ function janelaFolhaQd(q) {
   const op = (k, icone, titulo, texto) => `<button type="button" class="opcao" data-qpdf="${k}"><span class="op-ic">${icone}</span><span class="op-tx"><b>${titulo}</b><small>${texto}</small></span>${IC.seta}</button>`;
   janela({ titulo: 'Folha do quadro', sub: 'Em PDF, para imprimir em tamanho real (100%).',
     corpo: `<div class="opcoes">
-      ${op('tudo', IC.pdf, 'Tudo', 'As etiquetas, os avisos da tampa e a legenda, num arquivo só.')}
+      ${op('tudo', IC.pdf, 'Tudo', 'Etiquetas, avisos e legenda, numa folha só quando cabe.')}
       ${op('etq', IC.lista, 'Etiquetas das fileiras', 'Uma tira por fileira, em tamanho real, com a régua de conferência.')}
       ${op('tampa', IC.escudo, 'Advertência e Perigo', 'As duas etiquetas da tampa, com o seu nome e telefone.')}
       ${qdLegenda(q).length ? op('leg', IC.docs, 'Legenda', 'O que é C1, C2, C3… Para colar na parte interna da tampa.') : ''}
     </div>
     <div class="kf-campo"><span class="kf-rotulo">Texto da Advertência</span>${segmento('Texto da Advertência', 'qadv', [['modelo', 'Resumido'], ['norma', 'Da NBR 5410']], q.adv)}<span class="kf-ajuda">A NBR 5410 (6.5.4.10) pede o texto dela, na íntegra, nos quadros de casas e apartamentos.</span></div>
     <div class="kf-campo"><span class="kf-rotulo">Largura de cada módulo na etiqueta</span>${segmento('Largura de cada módulo', 'qmm', [[18, '18 mm'], [17.5, '17,5 mm']], q.mm)}</div>
-    <div class="kf-campo"><span class="kf-rotulo">Altura da etiqueta</span>${segmento('Altura da etiqueta', 'qalt', QD_ALTURAS.map(a => [a, a + ' mm']), q.alt)}<span class="kf-ajuda">A folha traz uma régua de 100 mm: se ela medir 100 mm no papel, a impressão saiu em tamanho real.</span></div>`,
+    <div class="kf-campo"><span class="kf-rotulo">Altura da etiqueta</span>${segmento('Altura da etiqueta', 'qalt', QD_ALTURAS.map(a => [a, a + ' mm']), q.alt)}<span class="kf-ajuda">A folha traz uma régua: se ela tiver no papel a medida que está escrita, a impressão saiu em tamanho real.</span></div>`,
     aoMontar: j => j.addEventListener('click', async e => {
       const m = e.target.closest('[data-qmm],[data-qalt],[data-qadv]');
       if (m) { const k = ['qmm', 'qalt', 'qadv'].find(x => m.dataset[x]); if (k === 'qmm') q.mm = +m.dataset.qmm; else if (k === 'qalt') q.alt = +m.dataset.qalt; else q.adv = m.dataset.qadv; tocarQuadro(q); $$(`[data-${k}]`, j).forEach(x => x.setAttribute('aria-pressed', String(x === m))); return; }
@@ -282,7 +282,8 @@ function carregarPecasQd() {
     .then(L => ({ fontes: L.slice(0, 3), icone: 'data:image/png;base64,' + L[3], perigo: 'data:image/jpeg;base64,' + L[4] })).catch(e => { qdPecas = null; throw e; });
   return qdPecas;
 }
-async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
+// "Tudo" tenta primeiro uma folha só (8.8.0): quem imprime em papel adesivo gasta uma folha, não duas
+async function montarQuadroPDF(q, partes = QD_PARTES.tudo, uma = partes.length === 3) {
   const [JsPDF, P] = await Promise.all([carregarPDF(), carregarPecasQd()]);
   const mm = q.mm, alt = q.alt, M = 10, R = qdRotulos(q), hoje = dataBR(Date.now()), resp = qdResponsavel();
   const num1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
@@ -294,7 +295,7 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
     T.forEach((itens, n) => { const w = soma(itens.map(i => i.polos)) * mm; tiras.push({ itens, w, nome: `Fileira ${k + 1}${T.length > 1 ? `, parte ${n + 1} de ${T.length}` : ''} · ${num1(w)} × ${alt} mm` }); });
   });
   // em pé quando as tiras cabem na largura (a tampa entra na mesma folha, se houver altura); deitada quando não cabem
-  const deitada = Math.max(...tiras.map(t => t.w)) > 190, giro = p => p === 'etq' && deitada ? 'landscape' : 'portrait';
+  const deitada = Math.max(...tiras.map(t => t.w)) > 190, giro = p => p === 'etq' && deitada && !uma ? 'landscape' : 'portrait';
   const doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: giro(partes[0]), compress: true });
   QD_FONTES.forEach(([arq, nome, estilo], k) => { doc.addFileToVFS(arq, P.fontes[k]); doc.addFont(arq, nome, estilo); });
 
@@ -355,8 +356,8 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
   /* ---------- a tampa: Advertência e Perigo ---------- */
   const TAMPA_ALT = 173.5; // da legenda da Advertência ao corte do Perigo
   function placa(y, w, h) { // o corte tracejado, a borda e a faixa listrada; devolve o canto de dentro
-    doc.setDrawColor(...CORTE); doc.setLineWidth(0.15); doc.setLineDashPattern([1, 1], 0); doc.rect(M, y, w, h, 'S'); doc.setLineDashPattern([], 0);
-    const x = M + 3, t = y + 3, iw = w - 6, ih = h - 6;
+    doc.setDrawColor(...CORTE); doc.setLineWidth(0.15); if (!uma) { doc.setLineDashPattern([1, 1], 0); doc.rect(M, y, w, h, 'S'); doc.setLineDashPattern([], 0); }
+    const x = uma ? M : M + 3, t = uma ? y : y + 3, iw = w - 6, ih = h - 6;
     caixa(x, t, iw, 4, AMARELO);
     recorte(() => doc.rect(x, t, iw, 4, null), () => { doc.setFillColor(...TINTA); for (let a = x - 4; a < x + iw; a += 5) doc.lines([[2.5, 0], [4, -4], [-2.5, 0]], a, t + 4, [1, 1], 'F', true); });
     doc.setDrawColor(...TINTA); doc.setLineWidth(0.4); doc.rect(x, t, iw, ih, 'S');
@@ -371,8 +372,8 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
   }
   function tampa(y) {
     const norma = q.adv === 'norma';
-    legenda(`Advertência · tampa do quadro · 176 × 91 mm no corte${norma ? ' · texto da ABNT NBR 5410:2004, 6.5.4.10' : ''}`, y);
-    let [x, t, iw] = placa(y + 3, 176, 91);
+    if (!uma) legenda(`Advertência · tampa do quadro · 176 × 91 mm no corte${norma ? ' · texto da ABNT NBR 5410:2004, 6.5.4.10' : ''}`, y);
+    let [x, t, iw] = placa(uma ? y : y + 3, 176, 91);
     icone(x + 6.5, t + 9, 10.5); txt('ADVERTÊNCIA', x + 20, t + 17.7, 27, 'titulo');
     const cw = 75, cx = k => x + 6.5 + k * 82;
     if (norma) {
@@ -380,9 +381,9 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
       for (;; tam -= 0.1) { cols = QD_ADV_NORMA.map((s, k) => quebra(`${k + 1}. ${s}`, cw, tam)); if (tam <= 6 || topo + (Math.max(...cols.map(c => c.length)) - 1) * lh() <= fim) break; }
       cols.forEach((c, k) => c.forEach((l, n) => txt(l, cx(k), topo + n * lh(), tam, '', CORPO)));
     } else QD_ADV.forEach(([titulo, s], k) => { txt(titulo, cx(k), t + 27.9, 11.3, 'forte'); quebra(s, cw, 9.9).forEach((l, n) => txt(l, cx(k), t + 33.9 + n * 5.24, 9.9, '', CORPO)); });
-    y += 107;
-    legenda('Perigo · tampa do quadro · 141 × 63,5 mm no corte', y);
-    [x, t, iw] = placa(y + 3, 141, 63.5);
+    y += uma ? 88 : 107;
+    if (!uma) legenda('Perigo · tampa do quadro · 141 × 63,5 mm no corte', y);
+    [x, t, iw] = placa(uma ? y : y + 3, 141, 63.5);
     doc.addImage(P.perigo, 'JPEG', x + 6.5, t + 8.5, 37.5, 34.5, 'perigo');
     txt('PERIGO', x + 49.5, t + 21.5, 32.6, 'titulo'); txt(QD_PERIGO[0], x + 49.5, t + 29.5, 14.2, 'forte');
     quebra(QD_PERIGO[1], iw - 56, 9.9).forEach((l, n) => txt(l, x + 49.5, t + 36 + n * 5.24, 9.9, '', CORPO));
@@ -405,9 +406,9 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
     return A;
   }
   function legendaCircuitos(a, y) {
-    legenda(`Legenda · parte interna da tampa · ${LEG_W} × ${a.h} mm no corte`, y); y += 3;
-    doc.setDrawColor(...CORTE); doc.setLineWidth(0.15); doc.setLineDashPattern([1, 1], 0); doc.rect(M, y, LEG_W, a.h, 'S'); doc.setLineDashPattern([], 0);
-    const x = M + 3, t = y + 3; doc.setDrawColor(...TINTA); doc.setLineWidth(0.4); doc.rect(x, t, LEG_W - 6, a.h - 6, 'S');
+    if (!uma) { legenda(`Legenda · parte interna da tampa · ${LEG_W} × ${a.h} mm no corte`, y); y += 3;
+    doc.setDrawColor(...CORTE); doc.setLineWidth(0.15); doc.setLineDashPattern([1, 1], 0); doc.rect(M, y, LEG_W, a.h, 'S'); doc.setLineDashPattern([], 0); }
+    const x = uma ? M : M + 3, t = uma ? y : y + 3; doc.setDrawColor(...TINTA); doc.setLineWidth(0.4); doc.rect(x, t, LEG_W - 6, a.h - 6, 'S');
     txt('LEGENDA', x + 5, t + 10.8, 21, 'titulo');
     if (q.nome !== 'Quadro de distribuição') txt(q.nome, x + 165, t + 10.4, cabe(q.nome, 105, 11, 'forte'), 'forte', APOIO, 'right');
     a.cols.forEach((L, k) => {
@@ -422,6 +423,39 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
     });
     a.nota.forEach((s, n) => txt(s, x + 5, t + LEG_TOPO + a.corpo + 4.5 + n * 4, 9, 'forte'));
     return y + a.h + 10;
+  }
+
+  /* ---------- tudo numa folha A4 em pé, em tamanho real ----------
+     À esquerda, os avisos e a legenda, sem a folga em volta (o corte é na moldura); as tiras vão sem a reserva das pontas,
+     deitadas no alto ou de pé na faixa que sobra à direita. Se não couber, a folha sai como antes, em mais de uma. */
+  if (uma) {
+    const T = q.fileiras.map(f => { const L = qdPosicoes(q, f); while (L.length && L[0].tipo === 'reserva') L.shift(); while (L.length && L[L.length - 1].tipo === 'reserva') L.pop(); return { L, w: soma(L.map(i => i.polos)) * mm }; }).filter(t => t.w);
+    const A = legendas(), V = 3, XV = 188, ALTO = 279, fixo = 85 + V + 57.5 + (A.length ? V + A[0].h - 6 : 0); let melhor = null;
+    if (A.length < 2) for (let b = 0; b < 1 << T.length; b++) {
+      const pe = T.filter((_, k) => b >> k & 1), dt = T.filter((_, k) => !(b >> k & 1));
+      if (dt.some(t => t.w > 175) || (pe.length && XV + alt > 204)) continue;
+      const hE = fixo + dt.length * (alt + V), hD = soma(pe.map(t => t.w + V)) - V, h = Math.max(hE, hD);
+      if (h <= ALTO && (!melhor || h < melhor.h)) melhor = { h, pe, dt };
+    }
+    if (!melhor) return montarQuadroPDF(q, partes, false);
+    const e = alt / 15, topo = (297 - melhor.h) / 2; let ye = topo, yd = topo;
+    const tira = (t, x, y0, emPe) => { let a = 0; t.L.forEach(i => {
+      const w = i.polos * mm, res = i.tipo === 'reserva', rot = res ? 'RESERVA' : R[i.id], cor = res ? CINZA : i.tipo === 'geral' ? BRANCO : TINTA;
+      const [rx, ry, rw, rh] = emPe ? [x, y0 + t.w - a - w, alt, w] : [x + a, y0, w, alt];
+      if (!res) caixa(rx, ry, rw, rh, i.tipo === 'geral' ? TINTA : i.tipo === 'dr' ? AMARELO : BEGE);
+      doc.setDrawColor(...TINTA); doc.setLineWidth(0.3); doc.rect(rx, ry, rw, rh, 'S');
+      const tam = cabe(rot, w - 2, (res ? 9.2 : 19.2) * e, 'titulo'), lt = larg(rot, tam, 'titulo'); doc.setTextColor(...cor);
+      if (emPe) doc.text(rot, rx + alt / 2 + tam * 0.1235, ry + w / 2 + lt / 2, { angle: 90 }); else doc.text(rot, rx + w / 2 - lt / 2, ry + alt / 2 + tam * 0.1235);
+      a += w; }); };
+    melhor.dt.forEach(t => { tira(t, M, ye, false); ye += alt + V; });
+    melhor.pe.forEach(t => { tira(t, XV, yd, true); yd += t.w + V; });
+    tampa(ye); const yp = ye + 88; ye = yp + 57.5 + V;
+    if (A.length) legendaCircuitos(A[0], ye);
+    // a régua de conferência, no vão ao lado do Perigo
+    doc.setDrawColor(...APOIO); doc.setLineWidth(0.2); doc.line(152, yp + 3, 152, yp + 53);
+    for (let k = 0; k <= 5; k++) doc.line(152, yp + 3 + k * 10, 152 + (k % 5 ? 1.4 : 2.6), yp + 3 + k * 10);
+    ['Imprima em tamanho', 'real (100%). Esta', 'linha mede 50 mm.'].forEach((l, n) => txt(l, 156, yp + 25 + n * 3.6, 7.4, '', APOIO));
+    return doc.output('blob');
   }
 
   // cada parte começa onde a anterior parou, se couber na folha; senão, numa folha nova
