@@ -300,7 +300,7 @@ function mensagemRecibo(d, p) {
   return [`Olá${nome ? ', ' + nome : ''}!`, `Recebi ${BRL(p.v)} (${p.meio.toLowerCase()}) em ${dataBR(p.em)}, referente a ${(d.titulo || 'serviços elétricos').trim()}. Obrigado!`, reciboSituacao(d, p), `Recibo ${reciboNum(d, p)}.`, ...(a.length ? ['', a.join(' · ')] : [])].join('\n');
 }
 
-/* ================= cópia de segurança no formato comum da família ================= */
+/* ================= cópia de segurança em arquivo ================= */
 function baixarCopia() {
   const env = KitFacil.copia.envelope({ ajustes, cats, precos, docs: docs.filter(d => !d.exemplo), quadros: quadros.filter(q => !quadroVazio(q)) }, 4);
   entregarArquivo(`eletrica-facil-copia-${dataISO()}.json`, new Blob([JSON.stringify(env, null, 1)], { type: 'application/json' }));

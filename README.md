@@ -2,12 +2,14 @@
 
 Orçamento de serviços de elétrica, do pedido ao recibo, direto no celular, no tablet ou no computador.
 
-Kit Fácil 0.9.5 · app web em <https://brunodecastrosilva.github.io/eletrica-facil/>
+App web em <https://brunodecastrosilva.github.io/eletrica-facil/>
 
-Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
-[Código do Projeto Fácil](comum/CODIGO.md). Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só,
-o orçamento de serviços de elétrica, e fecha a cobrança. A moldura, os componentes e o comportamento dos controles são
-os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
+App independente, para o eletricista autônomo. Na 4.0.0 o app recomeçou enxuto, por decisão do Bruno: faz uma coisa só, o
+orçamento de serviços de elétrica, e fecha a cobrança. O fluxo, o desenho das telas e os ícones são do eletricista; a
+moldura e os componentes vêm da pasta [`comum/`](comum/LEIAME.md).
+
+Fez parte do Projeto Fácil até 24/12/2026 (8.2.0). As citações "Código, Art. N" e "Anexo" neste README e nos comentários
+são desse período: os textos estão em `comum/`, como histórico, e não são mais regra do app.
 
 ## O que o app faz
 
@@ -52,7 +54,7 @@ os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
 - **O raio.** De tempos em tempos um raio rasga a tela, sozinho, com ou sem toque. É enfeite: não recebe toque, não
   cai com alguém digitando nem com janela aberta, respeita o movimento reduzido e pode ser desligado em Ajustes
   (Animações e apresentação).
-- **Da família:** primeiro uso de quatro telas (a proposta, os seus dados, a sua hora e o convite ao guia), guia único (o app faz cada passo na tela), sincronização entre
+- **E também:** primeiro uso de quatro telas (a proposta, os seus dados, a sua hora e o convite ao guia), guia único (o app faz cada passo na tela), sincronização entre
   aparelhos, cópia de segurança, temas claro, escuro e automático, avaliação e apoio.
 
 Saíram na 4.0.0, com a aprovação do Bruno: conquistas e lâmpadas, Obra (levar, comprar, estoque e ferramentas),
@@ -196,7 +198,7 @@ npm start                         # abre em http://localhost:8080/eletrica-facil
 npm install                       # primeira vez: instala o Playwright e o axe, usados nos testes
 npx playwright install chromium   # primeira vez: baixa o navegador dos testes
 npm test                          # testes do Kit Fácil e do app, sem internet
-npm run verificar                 # Código do Projeto Fácil, segredos e versão
+npm run verificar                 # padrão do app, segredos e versão
 ```
 
 Os testes simulam o GitHub (sincronização) e o Firebase (avaliações); nada toca nos dados reais.
@@ -255,7 +257,7 @@ O modo sem internet (service worker) funciona em `https` e em `localhost`.
 | `guia.js` | o roteiro do guia único |
 | `casca.js` | troca de tela, navegação, Ajustes, apresentação e cadastro, troca de dados do guia e arranque |
 | `sw.js`, `manifest.webmanifest`, `icons/` | uso sem internet, abertura rápida e instalação |
-| `comum/` | Kit Fácil 0.9.5, igual nos quatro repositórios (não se altera aqui) |
+| `comum/` | o Kit do app (moldura, componentes, sincronização e verificação); partiu do Kit Fácil 0.9.5 e muda aqui |
 | `tests/` | testes do app, do service worker e varredura de acessibilidade (axe, WCAG 2.2 AA, claro e escuro) |
 
 **Como o app abre (5.18.0).** Na instalação, o `sw.js` guarda todos os arquivos de uma versão. A cada abertura, ele faz
@@ -272,7 +274,7 @@ entrada; o que falta é o total menos o que já entrou. A etapa acompanha o que 
 | Serviço | Para quê | Custo | O que configurar |
 |---|---|---|---|
 | GitHub (gist) | sincronização entre aparelhos | gratuito | nada no projeto; cada pessoa usa a própria conta |
-| Firebase (projeto `conta-facil-2c1f9`, compartilhado pelo projeto) | receber as avaliações | plano gratuito | publicar a regra inteira de [`firestore.rules`](firestore.rules), que tem todos os apps; a de `comum/` só tem as avaliações, e publicá-la sozinha fecharia o login do Estudo Fácil |
+| Firebase (projeto `conta-facil-2c1f9`, dividido com outros apps) | receber as avaliações | plano gratuito | publicar a regra inteira de [`firestore.rules`](firestore.rules), que tem todos os apps; a de `comum/` só tem as avaliações, e publicá-la sozinha fecharia o login do Estudo Fácil |
 | cdnjs | QR code e PDF | gratuito | nada |
 
 O PDF usa o jsPDF 2.5.1 e o QR code usa o qrcode-generator 1.4.4, os dois pelo cdnjs, com versão fixa e impressão
@@ -283,52 +285,45 @@ digital (SRI), baixados só quando a função é usada (Código, Art. 21).
 - **Testes comuns que ainda procuram a navegação antiga:** `abrirAjustesPelaNav` e `irPelaNav`
   (`comum/testes/ambiente.mjs`) e a varredura `comum/testes/acessibilidade.test.mjs` procuram os Ajustes na barra de
   baixo ou numa janela "Mais". Com a navegação do Kit 0.7.0, Mais é uma tela. O app usa a sua varredura
-  (`tests/acessibilidade.test.mjs`), como o Conta Fácil; por isso `npm test` lista os arquivos em vez de chamar
+  (`tests/acessibilidade.test.mjs`); por isso `npm test` lista os arquivos em vez de chamar
   `comum/testar.mjs`. Desde o Kit 0.9.1, `abrirAjustesPelaNav` e a varredura comum já conhecem a tela Mais; falta
-  `irPelaNav` (fila do Kit, no Painel do Integrador).
+  `irPelaNav`.
 - **Apresentação em tela baixa:** no Kit, o palco da abertura encolhe (`min-height:0`) e, em celular pequeno, o texto
-  passa por baixo dos botões. Aqui o palco não encolhe além do conteúdo e a abertura rola (`estilo.css`). Na fila do Kit (Painel do
-  Integrador): o Kit fazer o mesmo.
-- **Marca que leva ao começo:** no Conta Fácil a marca do alto é um botão; o teste comum `conferirTopo` acusa qualquer
-  botão a mais em `.kf-barra-in`. Aqui a marca ficou sem toque. Na fila do Kit (Painel do Integrador): o Kit dizer qual dos dois vale.
+  passa por baixo dos botões. Aqui o palco não encolhe além do conteúdo e a abertura rola (`estilo.css`).
+- **Marca que leva ao começo:** o Kit prevê a marca do alto como botão; o teste comum `conferirTopo` acusa qualquer
+  botão a mais em `.kf-barra-in`. Aqui a marca ficou sem toque.
 - **Rótulo da navegação em celular de 320 px:** o Kit corta com reticências o rótulo que não cabe, e "Documentos"
   sairia "Docume…". Só nessa largura (até 359 px), o app diminui a letra do rótulo para 10 px, tira a margem lateral do
-  item e diminui o nome da marca na barra de cima (`estilo.css`, fim do arquivo). Na fila do Kit (Painel do Integrador): a
-  navegação do Kit ajustar a letra quando há cinco itens e a tela é estreita.
+  item e diminui o nome da marca na barra de cima (`estilo.css`, fim do arquivo).
 - **Título da tela na fonte de caráter:** `.kf-titulo` usa a fonte do texto; aqui ele usa `--kf-font-display`
-  (`estilo.css`), como o Art. 56, IV, permite. Na fila do Kit (Painel do Integrador): o título do Kit já usar a fonte de caráter.
+  (`estilo.css`), como o Art. 56, IV, permite.
 - **Aviso rápido nas telas internas:** o Kit põe o aviso logo acima do lugar da barra de baixo; nas telas internas ele
-  cobriria a doca do pé (e o botão do próximo passo). Só nelas o aviso sobe para cima da doca (`estilo.css`). Na fila do Kit
-  (Painel do Integrador): o Kit medir a barra fixa do app, como já mede o pé das janelas.
+  cobriria a doca do pé (e o botão do próximo passo). Só nelas o aviso sobe para cima da doca (`estilo.css`).
 - **Guia nas telas internas:** a janela do guia fica acima do lugar da barra de baixo, mesmo quando a tela não tem a
-  barra; o conteúdo aparecia nessa fresta. Só nelas o app fecha a fresta com a cor da página (`estilo.css`). Na fila do Kit
-  (Painel do Integrador): a janela do guia descer até o pé quando a tela não tem barra de baixo.
+  barra; o conteúdo aparecia nessa fresta. Só nelas o app fecha a fresta com a cor da página (`estilo.css`).
 - **Cores do destaque nas peças do Kit:** o Kit usa `--kf-accent` tanto para o botão cheio quanto para o que marca estado
   (chave ligada, dia escolhido). No claro, amarelo sobre branco não dá 3:1; então `--kf-accent` é a tinta, e o app pinta
-  o botão cheio e o de começar de amarelo (`estilo.css`). Não muda medida nem comportamento. Na fila do Kit (Painel do Integrador):
-  o Kit separar a cor do botão cheio da cor de estado.
+  o botão cheio e o de começar de amarelo (`estilo.css`). Não muda medida nem comportamento.
 
 - **Linhas do Mais com valor à direita (5.4.0):** o Mais do Kit (`KitFacil.nav.mais`) só tem ícone, título, apoio e
   seta. As linhas de "Seu trabalho" e "Ajuda" usam as mesmas classes do Kit, com o valor à direita (`telas.js`,
-  `linhaMais`); a linha de Ajustes continua vindo do Kit. Na fila do Kit (Painel do Integrador): o Kit aceitar `valor` na linha.
+  `linhaMais`); a linha de Ajustes continua vindo do Kit.
 - **Aviso que cobria botões e campos (5.3.1):** o Kit põe o aviso no pé e, com janela aberta, acima dos botões do pé
   dela; em janela alta e na abertura ele cobria campos e botões. Com janela ou abertura na tela, o app procura o primeiro
   lugar livre (o do Kit, logo acima da janela, o alto da tela) e, ao trocar de tela, tira o aviso da tela anterior
-  (`casca.js`, `posicionarAviso`). Na fila do Kit (Painel do Integrador): o Kit fazer isso.
+  (`casca.js`, `posicionarAviso`).
 - **Trilho no tablet (5.3.1):** o Kit liga o trilho lateral só a partir de 1024 px. De 768 a 1023 px o app aplica as
-  mesmas regras (cópia dos blocos `min-width:1024px` do Kit e do app, no fim do `estilo.css`). Na fila do Kit (Painel do
-  Integrador): o Kit ligar o trilho a partir de 768 px.
+  mesmas regras (cópia dos blocos `min-width:1024px` do Kit e do app, no fim do `estilo.css`).
 - **Duração em rodas (5.3.1):** o relógio do Kit marca a hora do dia (0 a 23, "Agora"). Para tempo de serviço o app
   usa o mesmo desenho e o mesmo comportamento, com horas de 0 a 12, minutos de 5 em 5 e o texto "1h30" (`telas.js`,
-  `rodaTempo`). Na fila do Kit (Painel do Integrador): o Kit ter o seletor de duração.
+  `rodaTempo`).
 
 - **Primeiro uso numa abertura só (5.5.0):** a abertura do Kit tem até quatro telas e o "Pular" dela fecha tudo. O app
   usa uma abertura só, de quatro telas (a proposta, os seus dados, a sua hora e o convite ao guia), e faz o "Pular"
   passar só a tela em que se está; "Continuar" confere os dados e a hora (`casca.js`, `aberturaAbrir`). O pé da abertura
-  fica preso ao pé da tela, e o título não mostra a moldura de foco (`estilo.css`). Na fila do Kit (Painel do Integrador): o Kit ter
-  Pular tela a tela, pé preso e título sem moldura.
+  fica preso ao pé da tela, e o título não mostra a moldura de foco (`estilo.css`).
 
-- **Acertos da revisão da 5.18.0** (`estilo.css`, `casca.js` e `motor.js`; todos na fila do Kit, no Painel do Integrador):
+- **Acertos da revisão da 5.18.0** (`estilo.css`, `casca.js` e `motor.js`):
   - **Foco:** o Kit dá canto de 8 px a tudo o que recebe o foco, também ao campo tocado, que mudava de forma. Aqui o
     contorno segue a forma de cada peça, só aparece para quem usa o teclado (depois de um toque, só nos campos de
     escrever) e a janela, que recebe o foco ao abrir, fica sem moldura.
@@ -344,8 +339,7 @@ digital (SRI), baixados só quando a função é usada (Código, Art. 21).
   - **Troca de tela:** só o conteúdo e o pé entram; a barra de cima e a navegação ficam paradas.
 
 - **Ícones do Kit:** a nuvem, o presente, o balão, o Mais da navegação e as guias comuns dos Ajustes são desenhados no
-  Kit (`comum/kit-facil.js`) e iguais nos quatro apps. O app não os troca, para não quebrar a família (Art. 3º).
-  Na fila do Kit (Painel do Integrador): o Kit adotar a Lucide nesses ícones, nos quatro apps.
+  Kit (`comum/kit-facil.js`) e ainda não são da Lucide.
 
 As cores e a fonte dos títulos do Elétrica Fácil (fundo `#F4F3EF` e `#141518`; destaque e começar `#FFD21F` com letra
 `#16171A` nos dois temas; Red Hat Display) estão no Anexo I desde o Código 0.13.1 (27/11/2026).
@@ -357,8 +351,7 @@ As cores e a fonte dos títulos do Elétrica Fácil (fundo `#F4F3EF` e `#141518`
 
 - **Lista de escolha e calendário do Kit perto do pé de uma janela:** o Kit só rola quando a lista passa do fim da
   janela do navegador; dentro de uma janela do app, a lista pode ficar atrás do rodapé. O app completa: depois de
-  abrir, rola o que falta para o último item aparecer (correção em `casca.js`, sem mexer no `comum/`). A levar ao
-  Integrador como correção do Kit, para os quatro apps.
+  abrir, rola o que falta para o último item aparecer (correção em `casca.js`, sem mexer no `comum/`).
 
 - **Quantidade só em número inteiro:** o passo a passo de quantidade do Kit (Art. 65, XIII) não aceita vírgula. Metro
   quebrado entra arredondado, ou como duas linhas.

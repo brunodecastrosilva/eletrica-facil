@@ -1,5 +1,7 @@
 # Código do Projeto Fácil
 
+> **Histórico desde 24/12/2026.** O Elétrica Fácil saiu do Projeto Fácil e não segue mais este texto. Ele fica aqui, sem alteração, só porque comentários do código e do README citam artigos dele.
+
 Versão **0.15.2 (rascunho)** · 08/12/2026 · Kit Fácil **0.9.5**
 
 Princípios comuns dos aplicativos do Projeto Fácil, em artigos. Os detalhes (medidas, cores, nomes de funções, o

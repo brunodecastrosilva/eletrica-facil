@@ -1,4 +1,4 @@
-# Testes automáticos (Código do Projeto Fácil, Art. 12; Anexo VII): a cada envio para a main,
+# Testes automáticos do Elétrica Fácil: a cada envio para a main,
 # roda a verificação do padrão e a bateria completa, sem internet para o app (GitHub e Firebase simulados).
 name: Testes
 on:
@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - name: Dependências de desenvolvimento
         run: npm install --no-audit --no-fund
-      - name: Fonte da família (Atkinson Hyperlegible), para os testes medirem com a fonte de verdade
+      - name: Fonte do texto (Atkinson Hyperlegible), para os testes medirem com a fonte de verdade
         run: |
           mkdir -p ~/.fonts
           curl -fsSL -o ~/.fonts/AtkinsonHyperlegibleNext.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext%5Bwght%5D.ttf"

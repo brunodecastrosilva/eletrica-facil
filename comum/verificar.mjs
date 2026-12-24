@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-/* Kit Fácil · verificação do padrão do Projeto Integrador. Uso: npm run verificar
+/* Kit Fácil · verificação do padrão do Elétrica Fácil. Uso: npm run verificar
    Confere, sem precisar de internet:
-   1. se a pasta comum/ é igual à dos outros apps (pelo MANIFESTO.json);
+   1. se a pasta comum/ mudou sem o manifesto ser refeito (MANIFESTO.json);
    2. se não há segredos no repositório (chaves do GitHub, chaves privadas, senhas);
    3. se a versão é a mesma no package.json, no app, no service worker e no CHANGELOG;
    4. se o service worker guarda arquivos que existem;
    5. regras de acessibilidade da página (idioma e zoom liberado) e se o Kit Fácil está carregado;
-   6. a interface comum: fonte da família, moldura (barra, navegação e trilho), área superior com nuvem, presente e
+   6. a interface comum: fonte do texto, moldura (barra, navegação e trilho), área superior com nuvem, presente e
       balão, a navegação do Kit 0.7.0 (barra baixa com a ação principal no centro e Mais; trilho com Mais e Ajustes no
       pé), a tela de Ajustes em guias e um relógio só (nada de trocar a duração das animações do Kit);
-   7. o manifesto do app web: id, start_url e scope do próprio caminho (os três apps dividem o mesmo endereço);
+   7. o manifesto do app web: id, start_url e scope do próprio caminho (há outros apps no mesmo endereço);
    8. componentes (Kit 0.9.0): botão, segmento, cartão, faixa e guias com as medidas comuns do Kit.
    Para atualizar o manifesto depois de mudar o kit: node comum/verificar.mjs --gerar */
 import { readFile, writeFile, readdir, stat } from 'node:fs/promises';
@@ -44,7 +44,7 @@ async function manifesto() {
 if (process.argv.includes('--gerar')) {
   const m = await manifesto();
   await writeFile(join(COMUM, 'MANIFESTO.json'), JSON.stringify(m, null, 2) + '\n');
-  console.log(`MANIFESTO.json atualizado (Kit Fácil ${m.kit}). Copie a pasta comum/ inteira para os outros apps.`);
+  console.log(`MANIFESTO.json atualizado (Kit Fácil ${m.kit}).`);
   process.exit(0);
 }
 
@@ -54,7 +54,7 @@ try {
   const agora = await manifesto();
   const dif = COMPARTILHADOS.filter(f => salvo.arquivos[f] !== agora.arquivos[f]);
   if (salvo.kit !== agora.kit) falha(`versão do kit ${agora.kit} diferente do manifesto (${salvo.kit})`);
-  if (dif.length) falha(`arquivos do kit diferentes do manifesto: ${dif.join(', ')}. Copie a pasta comum/ do app de referência ou rode --gerar e copie para os outros apps.`);
+  if (dif.length) falha(`arquivos do kit diferentes do manifesto: ${dif.join(', ')}. Se a mudança foi de propósito, rode node comum/verificar.mjs --gerar.`);
   else ok(`comum/ igual ao manifesto (Kit Fácil ${agora.kit})`);
 } catch (e) { falha('comum/MANIFESTO.json ausente ou inválido: ' + e.message); }
 
@@ -182,8 +182,8 @@ const fonteLocal = async () => {
   }
   return false;
 };
-if (/fonts\.googleapis\.com\/css2\?[^"']*family=Atkinson\+Hyperlegible\+Next/.test(html)) ok('fonte da família (Atkinson Hyperlegible, do Google Fonts)');
-else if (await fonteLocal()) ok('fonte da família (Atkinson Hyperlegible, guardada no app)');
+if (/fonts\.googleapis\.com\/css2\?[^"']*family=Atkinson\+Hyperlegible\+Next/.test(html)) ok('fonte do texto (Atkinson Hyperlegible, do Google Fonts)');
+else if (await fonteLocal()) ok('fonte do texto (Atkinson Hyperlegible, guardada no app)');
 else falha('index.html não carrega a fonte comum (Atkinson Hyperlegible Next) — veja o ANEXOS.md, Anexos II e IX');
 if (/class="kf-casca"/.test(html) && /kf-barra/.test(codigo) && /kf-nav/.test(codigo) && /kf-trilho/.test(codigo)) ok('moldura comum: barra de cima, navegação embaixo e trilho lateral');
 else falha('moldura comum incompleta: use body.kf-casca, kf-barra, kf-nav e kf-trilho (ANEXOS.md, Anexo IX)');

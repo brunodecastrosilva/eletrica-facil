@@ -546,8 +546,7 @@ body:not(.kf-com-guia):is([data-tela="doc"],[data-tela="quadro"]) .kf-toast{bott
 /* ================= 5.3.1 · tablet com o trilho (Art. 30-A) =================
    O Kit liga o trilho lateral só a partir de 1024 px; no tablet (820 px) o documento ficava numa coluna estreita, com a
    barra de baixo de celular. Aqui, de 768 a 1023 px, valem as mesmas regras que o Kit e o app usam a partir de 1024 px
-   (cópia gerada dos blocos "min-width:1024px" do comum/kit-facil.css e deste arquivo). Proposta para o Integrador: o Kit
-   ligar o trilho a partir de 768 px. A janela continua com a barrinha de puxar, que é do toque. */
+   (cópia gerada dos blocos "min-width:1024px" do comum/kit-facil.css e deste arquivo). A janela continua com a barrinha de puxar, que é do toque. */
 @media (min-width:768px) and (max-width:1023px){
   /* --- */
   .kf-nav{display:none!important}

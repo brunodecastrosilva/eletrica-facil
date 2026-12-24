@@ -1,15 +1,16 @@
-# Kit Fácil (pasta `comum/`)
+# Kit do Elétrica Fácil (pasta `comum/`)
 
-Código e regras comuns aos apps do Projeto Fácil. **Esta pasta é igual no Conta Fácil, no Elétrica Fácil, no
-Estudo Fácil e no Guitarra Fácil.** Não altere só num repositório: siga o Art. 30 do [CODIGO.md](CODIGO.md) e rode `npm run verificar`.
+Moldura, componentes, sincronização, avaliação e verificação do app. **Desde 24/12/2026 esta pasta é só do Elétrica
+Fácil:** partiu da versão 0.9.5 do Kit Fácil, não recebe mais versões do Projeto Fácil e pode mudar aqui. Depois de mudar,
+rode `node comum/verificar.mjs --gerar` e a bateria completa (`npm test`). O histórico de versões abaixo é o do Kit Fácil.
 
 | Arquivo | Para quê |
 |---|---|
 | `kit-facil.js` | área superior (Ajustes, nuvem, balão), tela de Ajustes em guias, avaliação e relato de problema, Sobre, tema, instalar, cópia de segurança, apagar dados do aparelho e o motor de sincronização |
 | `kit-facil.css` | sistema de design comum: tokens, moldura (barra, navegação, trilho) e componentes. Usa as variáveis `--kf-*` de cada app |
 | `kit-jogo.js` | peça opcional (Kit 0.7.0): objetos em 3D que giram com o dedo (o presente do apoio e as tampinhas), confetes, vibração e níveis. O Kit busca sozinho para o presente; quem usa tampinhas carrega logo depois do `kit-facil.js` |
-| `CODIGO.md` | o Código do Projeto Fácil, em artigos |
-| `ANEXOS.md` | os anexos técnicos do Código (interface, dados, avaliação, movimento, abertura e guia, comandos e segurança) |
+| `CODIGO.md` | histórico: o Código do Projeto Fácil, que o app seguiu até 24/12/2026 |
+| `ANEXOS.md` | histórico: os anexos técnicos do Código (interface, dados, avaliação, movimento, abertura e guia, comandos e segurança) |
 | `regras-firestore-feedback.txt` | regras inteiras do Firestore: avaliações (colar no console do Firebase) |
 | `servidor.mjs` | servidor local (`npm start`) |
 | `verificar.mjs` | verificação do padrão (`npm run verificar`) |

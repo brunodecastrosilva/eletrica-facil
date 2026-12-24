@@ -1,19 +1,19 @@
 {
   "kit": "0.9.5",
   "arquivos": {
-    "kit-facil.js": "a092316986e5876d9db8657140c4057ff8a510b269c4740e1698b7f5ed7b08a5",
-    "kit-facil.css": "85a00d26dbbe86ae066b4599f686bdcb3ddfff753f3ee57fefb7b5e93281b764",
+    "kit-facil.js": "b00577ae53b1a9aa94b816ceb57d400c12197ca1b114a73370b3c22e11f5c873",
+    "kit-facil.css": "d535a8c804e5613639e4988d9f3b21b9340c9f94f264e4a3b55cf811b0196825",
     "kit-jogo.js": "734c45912999f01878410feed5f0593b80c32d4eddde977ade20457aa4657513",
     "regras-firestore-feedback.txt": "27a01d8fc680a5ce0ad2e2cb9150bd925ea00dad7c588ead63bca521957260a3",
     "servidor.mjs": "b6cc0deb2154acb2a59d00ad2223d2a69214d40c28680bc05b29777e2b273b57",
-    "verificar.mjs": "6c03def35c23e419bccb8a1ca0ba251970cea956406cde94c5e3bec474933130",
+    "verificar.mjs": "63d9420e789726a1a853063280b68de9d4234506e989d6796a36089f52c6ab1c",
     "testar.mjs": "53f0ed2efb8b8baaecaabe416fc373b3bc95a574025acf8dd5aec97f68a3642b",
     "testar-regras.mjs": "560d6eeae8516e5aeb18c70206dcc31d492f3d3a42dde9d2f71442f9e72121e1",
-    "CODIGO.md": "46efe11435896e81993f4cdb75eae0cb8953717c9f9cee5daa8d7fe24a4efa10",
-    "ANEXOS.md": "3ac797cb053215209681ad9da6cc3de1af76a486b57bba168ccfe039d247ac14",
-    "LEIAME.md": "7401828e80fa9bb1903e32048c7eb6bd1fe3f1b2a3428fdcb9a84186857e3b21",
+    "CODIGO.md": "2b9adf146963e09dcfc50f5fa48b9f4ae05b4b4d9efd5d1a49fcd78f17316f30",
+    "ANEXOS.md": "da644328e83e9891f0066aea4bf5c0c4f0250a7050987707257d74ae4505343a",
+    "LEIAME.md": "eb3bf4aca1eb36800aea9ff589ac0d014450681f0cdcc04237d73bd0dd22aa73",
     "testes/ambiente.mjs": "c4ff9617d04b1cb0d9bbc7daa6dae032098318044de1a81acd077a15bdf169f8",
-    "testes/kit.test.mjs": "f32d7722f5e813d188a5963ad1414c727c33b7de9cd332a9d6156171d5d8050d",
+    "testes/kit.test.mjs": "da03e4a335ae13bfe61ee52dd6a43744ad7dd999389d9096ff1d2d5145500e75",
     "testes/pagina-kit.html": "4a231c1d11efba94db3d536e21c44d03cc6900019e3f81013858ea82389fd988"
   }
 }

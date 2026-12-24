@@ -1,9 +1,8 @@
-/* Kit Fácil · padrão comum do Projeto Integrador (Conta Fácil, Elétrica Fácil, Estudo Fácil).
-   A mesma cópia fica na pasta comum/ dos três repositórios. Para mudar: altere uma cópia, copie para as
-   outras duas e rode `npm run verificar` em cada repositório (o MANIFESTO.json acusa cópias diferentes).
+/* Kit do Elétrica Fácil · parte da versão 0.9.5 do Kit Fácil, congelada em 24/12/2026, e segue só neste app.
+   Para mudar: altere aqui, rode `node comum/verificar.mjs --gerar` (refaz o MANIFESTO.json) e a bateria completa.
    Sem dependências e sem etapa de build: script clássico que cria window.KitFacil.
 
-   O que tem aqui (veja comum/CODIGO.md, o Código do Projeto Fácil):
+   O que tem aqui (os artigos citados nos comentários estão em comum/CODIGO.md e comum/ANEXOS.md, guardados como histórico):
    - área superior direita padronizada: nuvem (estado real da sincronização), presente (apoio ao criador, só nas telas
      principais) e balão (avaliação e feedback); Ajustes fica na navegação (barra de baixo e trilho)
    - apoio ao criador: "Mande um presente para o criador!", com o presente 3D do Kit, QR code e código Pix copia e cola
@@ -19,12 +18,9 @@
   'use strict';
   const VERSAO = '0.9.5';
 
-  /* ================= família de apps (mesmo endereço no GitHub Pages) ================= */
+  /* ================= o app (saiu da família do Projeto Fácil em 24/12/2026; aqui só há ele) ================= */
   const FAMILIA = [
-    { app: 'conta-facil', nome: 'Conta Fácil', prefixo: 'contafacil.', resumo: 'Divide a comanda do bar sem calculadora.' },
     { app: 'eletrica-facil', nome: 'Elétrica Fácil', prefixo: 'eletricafacil.', resumo: 'Orçamentos de elétrica prontos em minutos.' },
-    { app: 'estudo-facil', nome: 'Estudo Fácil', prefixo: 'estudofacil.', resumo: 'Plano de estudos para concursos, dia a dia.', fechado: true }, // app pessoal do Bruno: fica na lista pelos prefixos e pela chave da sincronização, mas não aparece para os outros apps (Código 0.14.0)
-    { app: 'guitarra-facil', nome: 'Guitarra Fácil', prefixo: 'guitarrafacil.', resumo: 'Suas playlists, todas as escalas e a técnica em dia.' },
   ];
 
   /* Destino das avaliações: banco Firestore do projeto no Firebase (plano gratuito).
@@ -41,11 +37,11 @@
   /* endereço oficial: Sobre o aplicativo mostra, para quem usa reconhecer cópias falsas */
   const ENDERECO_OFICIAL = 'https://brunodecastrosilva.github.io/';
 
-  /* Apoio ao criador (lei 13): Pix do criador, igual em todos os apps. A chave é ALEATÓRIA, de propósito: o repositório é
+  /* Apoio ao criador (lei 13): Pix do criador. A chave é ALEATÓRIA, de propósito: o repositório é
      público e uma chave de CPF, telefone ou e-mail exporia dado pessoal. Nome (até 25 letras) e cidade (até 15) entram no
      código Pix copia e cola, como manda o padrão do Banco Central. Sem chave, o presente não aparece. */
   // nome não pessoal de propósito (decisão do criador): o banco de quem paga mostra o nome real, vindo do cadastro da chave
-  const APOIO_PADRAO = { chave: '35b9f895-679e-478f-8bc0-4cc62745a031', nome: 'Projeto Facil', cidade: 'Gama' };
+  const APOIO_PADRAO = { chave: '35b9f895-679e-478f-8bc0-4cc62745a031', nome: 'Eletrica Facil', cidade: 'Gama' };
   const QR_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
   const QR_SRI = 'sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1'; // impressão digital do arquivo (SRI)
 
@@ -601,7 +597,7 @@
         ${apoioAtivo() ? `<div><dt>Chave Pix do apoio</dt><dd>termina em ${esc(String(C.apoio.chave).slice(-4))}</dd></div>` : ''}</dl>
       <p class="kf-ajuda">O app é gratuito e nunca cobra para funcionar. Desconfie de cópias em outro endereço${apoioAtivo() ? ' ou com outra chave Pix' : ''}.</p>
       ${outros.length ? `<h3 class="kf-sub">Outros apps da família</h3><ul class="kf-apps">${outros.map(f => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener"><b>${esc(f.nome)}</b><span>${esc(f.resumo)}</span>${IC.externo}</a></li>`).join('')}</ul>` : ''}
-      <p class="kf-rodape">${esc(C.nome)} ${esc(C.versao)} · Kit Fácil ${VERSAO}</p>`;
+      <p class="kf-rodape">${esc(C.nome)} ${esc(C.versao)}</p>`;
   }
   function abrirSobre() {
     abrirDialogo({ titulo: 'Sobre o aplicativo', nome: 'sobre',
@@ -688,7 +684,6 @@
     return antigos && j && typeof j === 'object' ? { antigo: j } : null;
   }
   const prefixosApp = () => [C.prefixo, `kitfacil.${C.app}.`];
-  const prefixosFamilia = () => [...FAMILIA.map(f => f.prefixo), 'kitfacil.', C.prefixo];
   function bytesDe(prefixos) {
     let n = 0;
     try {
@@ -701,8 +696,8 @@
   }
   const tamanho = n => n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1).replace('.', ',')} MB`;
   function armazenamentoHTML() {
-    const meu = bytesDe(prefixosApp()), todos = bytesDe(prefixosFamilia());
-    return `<p class="kf-ajuda">O ${esc(C.nome)} ocupa <b>${tamanho(meu)}</b> neste navegador. Os apps do projeto dividem o mesmo espaço, de cerca de 5 MB, e juntos usam ${tamanho(todos)}.</p>`;
+    const meu = bytesDe(prefixosApp()), todos = bytesDe(['']);
+    return `<p class="kf-ajuda">O ${esc(C.nome)} ocupa <b>${tamanho(meu)}</b> neste navegador. O espaço é de cerca de 5 MB para tudo o que vem do mesmo endereço, que hoje usa ${tamanho(todos)}.</p>`;
   }
   let apagando = false;
   function apagarDadosDoAparelho() {
@@ -1914,7 +1909,7 @@
           <ol class="kf-passos">
             <li><b>Crie uma chave de acesso no GitHub</b><span>Na página que vai abrir, em <b>Expiration</b> escolha <b>No expiration</b>. Deixe marcada só a opção <b>gist</b> e toque em <b>Generate token</b>, no fim da página. Se ainda não tem conta no GitHub, crie uma (é gratuita).</span>
               <a class="kf-btn kf-sec kf-p" href="${TOKEN_URL}" target="_blank" rel="noopener">${IC.externo}Abrir o GitHub</a></li>
-            <li><b>Copie a chave e cole aqui</b><span>Ela começa com <b>ghp_</b>. A mesma chave serve para todos os apps da família Fácil.</span>
+            <li><b>Copie a chave e cole aqui</b><span>Ela começa com <b>ghp_</b>.</span>
               <input id="kf-token" class="kf-entrada" type="text" placeholder="ghp_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Chave do GitHub"></li>
             <li><b>Nos outros aparelhos</b><span>Depois de conectar, toque em <b>Outro aparelho</b> para mandar um link para você mesmo, ou cole a mesma chave.</span></li>
           </ol>

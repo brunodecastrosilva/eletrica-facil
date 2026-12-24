@@ -3,6 +3,17 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.2.0 · 2026-12-24
+
+- O Elétrica Fácil saiu do Projeto Fácil, por decisão do Bruno, e passa a ser um app independente. Os documentos, os
+  clientes, os preços e a sincronização continuam como estavam.
+- A tela Sobre não lista mais outros apps nem a versão do Kit, e o texto do armazenamento deixou de falar em família.
+- Ao ligar a sincronização, o app não oferece mais a chave usada por outro app do mesmo aparelho. Quem já sincroniza
+  continua ligado.
+- O Pix do presente ao criador sai com o nome "Eletrica Facil"; a chave é a mesma.
+- A pasta `comum/` partiu do Kit Fácil 0.9.5 e agora é só deste app. O Código do Projeto Fácil e os Anexos ficam nela
+  como histórico.
+
 ## 8.1.1 · 2026-12-24
 
 - O Início não mostra mais nenhum valor em dinheiro, a pedido do Bruno. No alto fica quantos trabalhos estão em

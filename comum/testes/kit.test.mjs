@@ -327,10 +327,9 @@ test('Ajustes: conteúdo das guias comuns (conta, sincronização, armazenamento
   assert.match(priv, /As notas de teste ficam guardadas neste aparelho/); assert.match(priv, /gist secreto/); assert.match(priv, /Restaurar padrões de fábrica/);
   assert.match(await texto('feedback'), /Avaliar o app[\s\S]*Relatar um problema/);
   const sobre = await texto('sobre');
-  assert.match(sobre, /Versão 0\.0\.0-teste/); assert.match(sobre, /Termos de uso/); assert.match(sobre, /Kit Fácil \d+\.\d+\.\d+/);
+  assert.match(sobre, /Versão 0\.0\.0-teste/); assert.match(sobre, /Termos de uso/); assert.doesNotMatch(sobre, /Projeto F[áa]cil|Kit Fácil|família/);
   const links = await p.$$eval('#kf-aj-sobre .kf-apps a', l => l.map(x => x.getAttribute('href')));
-  assert.equal(links.length, amb.app === 'estudo-facil' ? 3 : 2, 'os outros apps da família, sem o Estudo Fácil, que é pessoal (fechado: true)');
-  for (const h of links) assert.match(h, /^\/(conta|eletrica|estudo|guitarra)-facil\/$/);
+  assert.equal(links.length, 0, 'o Sobre não lista outros apps (8.2.0)');
   // o resumo da guia acompanha a escolha do tema
   await p.click('[data-kf-aj-ir="aparencia"]');
   await p.click('[data-kf="tema"][data-v="escuro"]');
@@ -455,15 +454,23 @@ test('sincronização: dois aparelhos, dados criptografados, exclusão e a alter
   await A.fechar(); await B.fechar();
 });
 
-test('sincronização: aproveita a chave de outro app da família no mesmo aparelho', async () => {
+test('sincronização: não oferece a chave de outro app do mesmo endereço (8.2.0)', async () => {
   const gh = githubFalso();
-  const outro = ['conta-facil', 'eletrica-facil', 'estudo-facil'].find(x => x !== amb.app).replace('-', '');
-  const A = await aparelho(amb, { github: gh, caminho: pagina(), antes: `localStorage.setItem('${outro}.sync', JSON.stringify({ token: '${TOKEN_TESTE}', login: 'pessoa-teste' }))` });
+  const A = await aparelho(amb, { github: gh, caminho: pagina(), antes: `localStorage.setItem('contafacil.sync', JSON.stringify({ token: '${TOKEN_TESTE}', login: 'pessoa-teste' }))` });
   await A.page.click('[data-kf-nuvem]');
   await A.page.click('.kf-dlg [data-kf="sync-ativar"]');
-  await A.page.click('[data-kf-irma]');
-  assert.ok(await sincronizado(A.page));
+  await A.page.locator('#kf-token').waitFor();
+  assert.equal(await A.page.locator('[data-kf-irma]').count(), 0);
+  assert.doesNotMatch(await A.page.textContent('.kf-dlg'), /Conta Fácil|família/);
   await A.fechar();
+});
+
+test('presente: o Pix de apoio leva o nome do app (8.2.0)', async () => {
+  const a = await aparelho(amb, {});
+  const cod = await a.page.evaluate(() => KitFacil.apoio.codigo());
+  assert.ok(cod.includes('5914Eletrica Facil') || cod.includes('5914ELETRICA FACIL'), cod);
+  assert.ok(cod.includes('35b9f895-679e-478f-8bc0-4cc62745a031'));
+  await a.fechar();
 });
 
 test('sincronização: link "Outro aparelho" conecta depois de confirmar', async () => {
