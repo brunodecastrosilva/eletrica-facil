@@ -1,7 +1,7 @@
 /* Elétrica Fácil 5 · testes do app (npm test). Rodam num Chromium, sem internet: o GitHub (sincronização) é simulado por
    comum/testes/ambiente.mjs. Escritos junto com o app enxuto: seguem o orçamento e o relatório, o botão do pé, os preços
    em blocos, as contas, os documentos, o começo sem apagar a versão 3, o raio que cai sozinho, a apresentação e o guia.
-   Desde a 5.6.0 o Início é o quadro de distribuição (quadro.js), com o menu na porta e sem a barra de baixo. */
+   */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -15,7 +15,7 @@ const fecharJanela = async p => { await p.evaluate(() => KitFacil.dialogo.fechar
 const TELAS = [[{ width: 320, height: 568 }, 'celular mínimo'], [{ width: 390, height: 844 }, 'celular'], [{ width: 820, height: 1180 }, 'tablet'], [{ width: 1440, height: 900 }, 'computador']];
 const pronto = p => p.locator('main.inicio').waitFor();
 // no Início, o menu é a porta do quadro: o Novo mostra Orçamento e Relatório na própria linha (5.6.0)
-const novoNoInicio = async (p, tipo) => { await p.click('#qd-novo'); await p.click(tipo === 'rel' ? '#qd-rel' : '#qd-orc'); };
+const novoNoInicio = async (p, tipo) => { await p.click(tipo === 'rel' ? '#in-rel' : '#in-orc'); };
 // campo de dinheiro do Kit: os dígitos entram como centavos (Regras do app, Art. 15)
 // duração em rodas (5.3.1): abre, toca a hora, toca o minuto (que fecha); devolve 3 toques
 const rodas = async (p, id, h, m) => { await p.click(`#${id}`); await p.click(`#${id}-cal [data-rh="${h}"]`); await p.click(`#${id}-cal [data-rm="${m}"]`); await p.locator(`#${id}-cal`).waitFor({ state: 'hidden' }); return 3; };
@@ -48,10 +48,7 @@ test('abre sem erros em celular, tablet e computador, sem rolagem lateral; topo,
     assert.equal(await p.evaluate(() => VERSAO), versao, 'a versão do código é a do package.json');
     assert.deepEqual((await conferirTopo(p, { presente: true })).erros, [], `topo (${nome})`);
     assert.equal(await semRolagemLateral(p), true, `rolagem lateral em ${nome}`);
-    // o Início é o quadro: o menu é a porta dele, sem a barra de baixo e sem o trilho (Anexo IX, Art. 59, parágrafo único)
-    assert.deepEqual(await p.evaluate(() => ['.kf-nav', '.kf-trilho'].map(s => document.querySelector(s).getClientRects().length)), [0, 0], `Início sem barra de baixo nem trilho (${nome})`);
-    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.qd-menu .qd-ov')].filter(b => b.getClientRects().length).map(b => b.textContent.trim().split(/[.:]/)[0])), ['Novo', 'Documentos', 'Preços', 'Mais'], `menu do Início (${nome})`);
-    assert.equal(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), true, `o Início cabe na tela, sem rolar (${nome})`);
+    assert.equal(await p.evaluate(() => [...document.querySelectorAll('.kf-nav, .kf-trilho')].some(e => e.getClientRects().length)), true, `navegação no Início (${nome})`);
     // nas outras telas principais, a navegação do Kit
     await p.evaluate(() => { location.hash = '#/docs'; }); await p.waitForTimeout(140);
     const nomes = await p.evaluate(() => [...document.querySelectorAll(innerWidth >= 768 ? '.kf-trilho [data-kf-ir]' : '.kf-nav [data-kf-ir]')].filter(b => b.getClientRects().length).map(b => (b.getAttribute('aria-label') || b.textContent).trim()));
@@ -528,7 +525,7 @@ test('primeiro orçamento depois de pular a abertura: cliente sem Pular, depois 
   assert.deepEqual(await aqui(p).then(d => [d.etapa, d.pagos.length]), ['recebido', 2]);
   // Documentos (o resumo que abria o Início até a 5.5.2): nada em andamento, e o recebido do mês
   await p.evaluate(() => ir('/', true)); assert.equal(await p.locator('#conteudo .painel, #conteudo .doc').count(), 0, 'o Início não tem contas nem lista');
-  await p.click('#qd-docs'); await p.locator('#dc-lista').waitFor();
+  await p.click('#kf-nav-docs'); await p.locator('#dc-lista').waitFor();
   assert.match(await p.locator('.painel').innerText(), /Recebido neste mês\s+R\$\s128,70/);
   assert.equal(await p.locator('#dc-and').count(), 0, 'nada em andamento');
   assert.match(await p.locator('#dc-lista').innerText(), /Recebidos e recusados · 1/);
@@ -763,12 +760,7 @@ test('Ajustes: as oito guias comuns e as do app; os dados dos documentos, a chav
   await p.evaluate(() => { ir('/ajustes', true); KitFacil.ajustes.abrir('raio'); });
   await p.locator('#aj-raio').evaluate(el => el.click());
   assert.deepEqual(await p.evaluate(() => [ajustes.raio, Raio.ligado()]), [false, false]);
-  // a chave do quadro do Início: desligada, o quadro nasce aberto e parado
-  await p.locator('#aj-cena').evaluate(el => el.click());
-  assert.deepEqual(await p.evaluate(() => [ajustes.cena, JSON.parse(localStorage.getItem('eletricafacil.ajustes')).cena]), [false, false]);
-  assert.match(await p.evaluate(() => resumosAjustes().raio), /Quadro parado · raio desligado/);
-  await p.evaluate(() => ir('/', true)); await pronto(p);
-  assert.deepEqual(await p.evaluate(() => [document.querySelector('.qd').classList.contains('qd-off'), document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest('.qd')).length]), [true, 0]);
+  assert.equal(await p.evaluate(() => resumosAjustes().raio), 'Raio desligado');
   assert.deepEqual(a.erros, []);
   await a.fechar();
 });
@@ -777,7 +769,6 @@ test('primeiro uso (5.5.0): a proposta, os seus dados, a sua hora e o convite ao
   const a = await aparelho(amb, { antes: () => { window.EF_TESTE_ABERTURA = true; } }); const p = a.page;
   const ab = p.locator('.kf-abertura'); await ab.waitFor();
   // enquanto a apresentação cobre a tela, o quadro do Início espera fechado: a entrada dele não toca escondida
-  assert.equal(await p.locator('.qd.qd-espera').count(), 1, 'o quadro espera a apresentação');
   assert.equal(await ab.locator('.kf-ab-pontos i').count(), 4, 'quatro telas, uma sequência só');
   assert.equal(await ab.locator('.kf-ab-t').innerText(), 'Orçamento profissional, direto no WhatsApp');
   assert.match(await ab.locator('.ab-prop').innerText(), /Total[\s\S]*R\$\s670,00[\s\S]*PDF enviado ao cliente/);
@@ -808,8 +799,6 @@ test('primeiro uso (5.5.0): a proposta, os seus dados, a sua hora e o convite ao
   await ab.locator('#kf-ab-ex').click(); await p.locator('.kf-abertura:not(.kf-sai)').waitFor({ state: 'detached' }); await pronto(p);
   assert.deepEqual(await p.evaluate(() => [ajustes.nome, ajustes.fone, ajustes.cidade, ajustes.hora, ajustes.hHoras, KitFacil.abertura.vista(), guiaAtivo()]), ['Carlos Pereira', '11987654321', 'São Paulo', 12000, 60, true, false]);
   // a apresentação saiu: o quadro faz a entrada, e a etiqueta de perigo da porta leva o nome do eletricista
-  assert.deepEqual(await p.evaluate(() => { const q = document.querySelector('.qd'); return [q.classList.contains('qd-espera'), q.classList.contains('qd-ja')]; }), [false, false]);
-  assert.match(await p.evaluate(() => document.querySelector('.qd-perigo').textContent.replace(/\s+/g, ' ')), /PERIGO\s?Risco de choque elétrico.*Eletricista responsável · Carlos Pereira/);
   // o primeiro orçamento: só o cliente; Somar abre direto
   await novoNoInicio(p, 'orc'); await cliente(p);
   await p.click('#pe-doc [data-prox]'); await p.locator('#so-q').waitFor(); assert.equal(await p.locator('#el-nome, #hr-v').count(), 0);
@@ -915,10 +904,9 @@ test('5.3.1: o aviso nunca cobre botão nem campo e some ao trocar de tela; a se
   }
   assert.deepEqual(a.erros, []);
   await a.fechar();
-  // tablet (820 px): no Início, o quadro ocupa a tela, sem trilho nem barra; nas outras telas, o trilho do lado, como no
-  // computador, e sem a barra de baixo
+  // tablet (820 px): o trilho do lado em todas as telas, como no computador, e sem a barra de baixo
   const t = await aparelho(amb, { viewport: { width: 820, height: 1180 } }); await pronto(t.page);
-  assert.deepEqual(await t.page.evaluate(() => [getComputedStyle(document.querySelector('.kf-trilho')).display, getComputedStyle(document.querySelector('.kf-nav')).display, Math.round(document.querySelector('.qd').getBoundingClientRect().left)]), ['none', 'none', 0]);
+  assert.deepEqual(await t.page.evaluate(() => ['.kf-trilho', '.kf-nav'].map(s => getComputedStyle(document.querySelector(s)).display)), ['flex', 'none']);
   await t.page.evaluate(() => ir('/docs', true));
   assert.deepEqual(await t.page.evaluate(() => [getComputedStyle(document.querySelector('.kf-trilho')).display, getComputedStyle(document.querySelector('.kf-nav')).display, Math.round(document.querySelector('#conteudo').getBoundingClientRect().left) >= 240]), ['flex', 'none', true]);
   assert.deepEqual(t.erros, []);
@@ -953,132 +941,38 @@ test('5.4.0: o Mais com Seu trabalho, Ajuda e Ajustes; cada atalho abre a guia c
   await a.fechar();
 });
 
-test('5.6.0: o Início é o quadro de distribuição: o menu da porta responde com ela ainda fechada; Novo com Orçamento e Relatório; a entrada toca uma vez; etiquetas, movimento reduzido, tema escuro e telas pequenas', async () => {
-  const comNome = () => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1'); localStorage.setItem('eletricafacil.formato', '4'); localStorage.setItem('eletricafacil.ajustes', JSON.stringify({ nome: 'Carlos Pereira', fone: '11987654321', hora: 12000 })); };
-  const a = await aparelho(amb, { antes: comNome }); const p = a.page;
-  // logo que a tela nasce, com a porta ainda fechada, o centro de cada linha do menu já responde por ela
-  await p.locator('.qd-menu .qd-ov').first().waitFor({ state: 'attached' });
-  const cedo = await p.evaluate(() => { const q = document.querySelector('.qd'); return { entrando: !q.classList.contains('qd-ja'), passado: parseFloat(q.style.getPropertyValue('--qd-ja')),
-    alvos: [...q.querySelectorAll('.qd-menu .qd-ov')].filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [b.id, e === b || b.contains(e)]; }) }; });
-  assert.deepEqual(cedo, { entrando: true, passado: 0, alvos: [['qd-novo', true], ['qd-docs', true], ['qd-precos', true], ['qd-mais', true]] }, 'o menu responde com a porta fechada');
-  await pronto(p);
-  // as três etiquetas, no modelo das etiquetas de quadro: perigo na tampa (com o eletricista responsável), a identificação dos
-  // circuitos por dentro da tampa (é o menu) e a etiqueta de cada aparelho, com o nome e a corrente
-  const tx = sel => p.evaluate(s => document.querySelector(s).textContent.replace(/\s+/g, ' ').trim(), sel);
-  assert.equal(await tx('.qd-perigo'), 'PERIGORisco de choque elétrico Eletricista responsável · Carlos Pereira');
-  // 5.6.1: a tampa interna só tem o menu; os aparelhos e os barramentos não têm rótulo; os eletrodutos não aparecem
-  assert.match(await tx('.qd-lista'), /^Novo\s?Orçamento, relatório ou quadro/);
-  assert.equal(await p.evaluate(() => [...document.querySelectorAll('.qd-palco .qd-f:not(.qd-folha):not(.qd-perigo)')].map(e => e.textContent.trim()).join('')), 'C5063A30mADPSC16C16C20C20', 'nenhum rótulo de circuito nos aparelhos nem nos barramentos: só a impressão de fábrica e as marcas dos bornes (5.10.1)');
-  assert.equal(await p.evaluate(() => document.querySelectorAll('.qd-parede svg, .qd-rasgo').length), 0, 'sem eletrodutos na parede');
-  // 5.6.1: o Início não rola; o botão fecha e abre o quadro; fechado, o menu sai do alcance e a porta também abre
-  assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('qd-trava'), getComputedStyle(document.body).overflowY, getComputedStyle(document.querySelector('.qd')).touchAction]), [true, 'hidden', 'none']);
-  const tampa = () => p.evaluate(() => { const b = document.querySelector('#qd-tampa'), r = b.getBoundingClientRect(); return [b.getAttribute('aria-label') + '|' + b.textContent.trim(), getComputedStyle(b).opacity === '0', document.querySelector('.qd').classList.contains('qd-tr'), getComputedStyle(document.querySelector('.qd-menu')).display, getComputedStyle(document.querySelector('#qd-porta')).display]; });
-  assert.deepEqual(await tampa(), ['Fechar quadro|Fechar quadro', true, false, 'block', 'none']);
-  // o valor da regra: não depende de o miolo de CSS estar à vista (ele some quando o 3D fica pronto)
-  const alavancas = () => p.locator('.qd-alav').evaluateAll(el => el.map(e => String(e.computedStyleMap().get('transform'))));
-  await p.emulateMedia({ reducedMotion: 'reduce' });
-  const emServico = await alavancas();
-  assert.equal(emServico.length, 6); assert.ok(emServico.every(t => /\b30deg\)$/.test(t)), `os seis aparelhos armados: ${emServico}`);
-  await p.evaluate(() => document.querySelector('#qd-tampa').click()); assert.deepEqual(await tampa(), ['Abrir quadro|Abrir quadro', true, true, 'none', 'block']);
-  assert.deepEqual(await alavancas(), emServico, 'fechar a tampa não desarma os aparelhos');
-  assert.equal(await p.locator('.qd-lista').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'o menu não vaza pela tampa fechada');
-  await p.evaluate(() => redesenhar()); assert.deepEqual(await tampa(), ['Abrir quadro|Abrir quadro', true, true, 'none', 'block'], 'redesenhada, a tela continua com o quadro fechado');
-  await p.click('#qd-porta'); assert.deepEqual(await tampa(), ['Fechar quadro|Fechar quadro', true, false, 'block', 'none']);
-  await p.evaluate(() => document.querySelector('#qd-tampa').click()); await p.evaluate(() => document.querySelector('#qd-tampa').click()); assert.deepEqual(await tampa(), ['Fechar quadro|Fechar quadro', true, false, 'block', 'none']);
-  assert.deepEqual(await alavancas(), emServico, 'reabrir a tampa mantém os aparelhos no mesmo estado');
-  // 5.11.1: fecha-se e abre-se arrastando para os lados, de qualquer ponto, também de cima do menu; arrastar para cima inclina e volta
-  const arrasta = async (x0, y0, x1, y1) => { await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move((x0 + x1) / 2, (y0 + y1) / 2, { steps: 4 }); await p.mouse.move(x1, y1, { steps: 4 }); const meio = await p.evaluate(() => document.querySelector('.qd-dedo').style.transform); await p.mouse.up(); return meio; };
-  const hash0 = await p.evaluate(() => location.hash);
-  const vq = () => p.evaluate(() => { const q = document.querySelector('.qd'); return [q.classList.contains('qd-vq'), q.classList.contains('qd-tr'), getComputedStyle(document.querySelector('.qd-menu')).display]; });
-  await arrasta(120, 500, 300, 505); assert.deepEqual(await vq(), [true, false, 'none'], 'do menu, arrastar para a direita leva a câmera ao quadro inteiro (5.15.1: o dedo segue a porta)');
-  // 5.15.0: no quadro inteiro, a caixa e a porta aberta cabem na tela, no meio dela; a porta fica à esquerda da caixa (5.15.1)
-  const lados = () => p.evaluate(() => { const u = sel => { let l = 1e9, r = -1e9; document.querySelectorAll(sel).forEach(e => { const b = e.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }); return [l, r]; }; return { caixa: u('[data-g="Moldura da caixa"] .qd-f'), porta: u('.qd-abre > .qd-f'), tela: innerWidth }; });
-  { const { caixa, porta, tela } = await lados();
-    assert.ok(porta[0] >= 4 && caixa[1] <= tela - 4, `o quadro inteiro cabe na tela: ${porta[0]} a ${caixa[1]} de ${tela}`);
-    assert.ok(Math.abs(porta[0] - (tela - caixa[1])) <= 10, `e fica no meio: sobram ${porta[0]} à esquerda e ${tela - caixa[1]} à direita`);
-    assert.ok(porta[1] <= caixa[0] + 6, 'a porta aberta fica à esquerda da caixa'); }
-  // 5.15.1: a porta gira junto com o dedo, da esquerda para a direita, antes de soltar
-  { await p.mouse.move(120, 500); await p.mouse.down(); await p.mouse.move(170, 500, { steps: 3 }); await p.mouse.move(220, 501, { steps: 3 });
-    const giro = await p.evaluate(() => +(/rotateY\((-?[0-9.]+)deg\)/.exec(document.querySelector('.qd-abre').style.transform) || [])[1]);
-    assert.ok(giro > 20 && giro < 160, `no meio do arrasto, a porta está a caminho: ${giro} graus`);
-    const { caixa, porta } = await lados(); assert.ok(porta[0] < caixa[0] + 2, 'a porta vem do lado esquerdo da caixa');
-    await p.mouse.move(124, 500, { steps: 3 }); await p.waitForTimeout(120); await p.mouse.up();
-    assert.deepEqual(await vq(), [true, false, 'none'], 'devolvida ao ponto de partida e solta, a porta fica aberta'); }
-  await arrasta(300, 500, 120, 505); assert.deepEqual(await vq(), [false, false, 'block'], 'e para a esquerda volta ao menu');
-  await arrasta(120, 500, 300, 505); await arrasta(120, 500, 300, 505); assert.deepEqual(await vq(), [false, true, 'none'], 'do quadro inteiro, mais um arrasto para a direita fecha');
-  await arrasta(300, 500, 120, 505); assert.deepEqual(await vq(), [false, false, 'block'], 'fechado, arrastar para a esquerda abre no menu');
-  assert.match(await arrasta(200, 600, 204, 480), /rotateX\(1[0-9.]+deg\)/, 'arrastar para cima inclina o quadro');
-  assert.deepEqual(await p.evaluate(() => [document.querySelector('.qd-dedo').style.transform, document.querySelector('.qd').classList.contains('qd-tr')]), ['', false], 'ao soltar, a cena volta e o quadro continua aberto');
-  assert.equal(await p.evaluate(() => location.hash), hash0, 'o arrasto em cima do menu não abre nenhuma tela');
-  await p.waitForTimeout(120);
-
-  await p.emulateMedia({ reducedMotion: 'no-preference' });
-  // a cena é enfeite, fora do leitor de tela; o menu é uma navegação com nome, e o Início tem o seu título
-  assert.deepEqual(await p.evaluate(() => [document.querySelector('.qd-palco').getAttribute('aria-hidden'), document.querySelector('.qd-menu').getAttribute('aria-label'), document.querySelector('main h1').textContent, document.querySelectorAll('.qd-palco a, .qd-palco button').length]), ['true', 'Menu principal', 'Início', 0]);
-  assert.equal(await p.evaluate(() => document.querySelector('#nav').hidden), true, 'o Início não tem a barra de baixo');
-  // alvos de toque (Anexo IX, Art. 16, IV): 44 px ou mais, com o Novo recolhido e aberto
-  const menor = pg => pg.evaluate(() => Math.min(...[...document.querySelectorAll('.qd-menu .qd-ov')].filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); })));
-  assert.ok(await menor(p) >= 44, 'alvos do menu');
-  // Novo: um toque mostra Orçamento e Relatório na própria linha e pula a entrada; Esc recolhe e devolve o foco
-  await p.click('#qd-novo');
-  assert.deepEqual(await p.evaluate(() => [document.querySelector('#qd-novo').getAttribute('aria-expanded'), document.querySelector('.qd').classList.contains('qd-ja'), ...['#qd-orc', '#qd-rel', '#qd-qdr'].map(s => document.querySelector(s).getClientRects().length > 0)]), ['true', true, true, true, true]);
-  assert.ok(await menor(p) >= 44, 'alvos com o Novo aberto');
-  await p.keyboard.press('Escape');
-  assert.deepEqual(await p.evaluate(() => [document.querySelector('#qd-novo').getAttribute('aria-expanded'), document.activeElement.id, document.querySelector('#qd-orc').getClientRects().length]), ['false', 'qd-novo', 0]);
-  // Orçamento cria o documento (o cliente é pedido ao criar, como manda a lei); fechando a janela, continua-se no Início
-  await novoNoInicio(p, 'orc'); await p.locator('#cl-nome').waitFor(); await fecharJanela(p);
-  assert.equal(await p.evaluate(() => rota().nome), 'inicio');
-  // as linhas do menu levam às telas, que têm a barra de baixo; na volta, o quadro nasce pronto (a entrada toca uma vez) e o Novo, recolhido
-  await p.click('#qd-precos'); assert.ok(await esperar(() => p.evaluate(() => rota().nome === 'precos')), 'Preços pelo menu');
-  assert.equal(await p.evaluate(() => document.querySelector('#nav').hidden), false, 'nas outras telas, a barra de baixo');
-  await p.click('#kf-nav-inicio'); await pronto(p);
-  assert.deepEqual(await p.evaluate(() => { const q = document.querySelector('.qd'); return [q.classList.contains('qd-ja'), q.classList.contains('qd-nb'), document.querySelector('#qd-novo').getAttribute('aria-expanded'), document.querySelector('#nav').hidden]; }), [true, false, 'false', true]);
-  assert.equal(await semRolagemLateral(p), true, 'sem rolagem lateral');
-  // movimento reduzido no aparelho: nada se mexe (o quadro fica aberto e parado)
-  const noQuadro = () => p.evaluate(() => document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('.qd')).length);
-  assert.equal(await p.evaluate(() => document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('.qd') && x.effect.getComputedTiming().iterations === Infinity).length), 0, 'a cena não tem movimento sem fim: só se move com o dedo (5.9.6)');
-  assert.equal(await p.evaluate(() => document.querySelectorAll('.qd-pf, .qd-pn').length), 0, 'sem corrente correndo pelos cabos (5.8.1)');
-  // 5.9.6: cada cabo é um objeto; nenhum ocupa o lugar de outro nem atravessa um aparelho, o pente, um trilho ou um barramento
-  assert.deepEqual(await p.evaluate((() => {
-  const cabos = Quadro.cabos();
-  // o cabo como o desenho o faz: com o trecho reto de 4,5 antes de inclinar
-  const eixo = c => { let p = c.pts.map(q => q.slice()); const reto = (a, b) => [a[0], a[1] + Math.sign(b[1] - a[1]) * 4.5, a[2]];
-    if (p[1][2] !== p[0][2]) p = [p[0], reto(p[0], p[1]), ...p.slice(1)]; const u = p.length - 1; if (p[u][2] !== p[u - 1][2]) p = [...p.slice(0, u), reto(p[u], p[u - 1]), p[u]]; return p; };
-  const amostra = c => { const p = eixo(c), o = []; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.ceil(L / 0.5)); for (let k = 0; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, a[2] + (b[2] - a[2]) * k / n]); } return o; };
-  const A = cabos.map(c => ({ ...c, s: amostra(c) })), ruim = [];
-  for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
-    const lim = (A[i].w + A[j].w) / 2; let m = 1e9, onde = null;
-    for (const p of A[i].s) for (const q of A[j].s) { const dx = p[0] - q[0]; if (dx > 12 || dx < -12) continue; const d = Math.hypot(dx, p[1] - q[1], p[2] - q[2]); if (d < m) { m = d; onde = p; } }
-    if (m < lim - 0.01) ruim.push(`${A[i].nome}x${A[j].nome} dist=${m.toFixed(1)} precisa=${lim.toFixed(1)} em ${onde.map(v => v.toFixed(0))}`);
-  }
-  // peças: [nome, x0, x1, y0, y1, z0, z1]
-  const P = [['geral', 22.9, 45.1, 38.7, 155.3, -54, 6], ['idr', 46.9, 93.1, 38.7, 155.3, -54, 6], ['dps', 94.9, 117.1, 35.5, 158.5, -54, 6],
-    ...[34, 58, 82, 106].map((x, k) => ['disj' + k, x - 11.1, x + 11.1, 186.7, 303.3, -54, 6]), ['pente', 24, 116, 174.5, 185, -22, -10], ['ressalto', 97.5, 102.5, 172.7, 174.5, -22, -10], ['conector', 52.5, 63.5, 175, 184.5, -9.5, -0.5],
-    ['trilho1', 14, 126, 84, 110, -64, -54], ['trilho2', 14, 126, 232, 258, -64, -54], ['bep', 4, 72, 356.5, 365.5, -6, 6], ['nbar', 98, 134, 356.5, 365.5, -6, 6]];
-  for (const c of A) { const r = c.w / 2, n = c.s.length; c.s.forEach((p, i) => { if (i < 12 || i > n - 13) return; for (const [nome, x0, x1, y0, y1, z0, z1] of P) { const d = Math.hypot(Math.max(x0 - p[0], 0, p[0] - x1), Math.max(y0 - p[1], 0, p[1] - y1), Math.max(z0 - p[2], 0, p[2] - z1)); if (d < r - 0.01) { const t = `${c.nome} dentro de ${nome}`; if (!ruim.includes(t)) ruim.push(t); } }
-    if (p[0] - r < -0.01 || p[0] + r > 140.01 || p[2] - r < -64) { const t = `${c.nome} fora da caixa em ${p.map(v => v.toFixed(0))}`; if (!ruim.some(x => x.startsWith(c.nome + ' fora'))) ruim.push(t); } }); }
-  return [cabos.length, ruim];
-})), [21, []]);
-  await p.emulateMedia({ reducedMotion: 'reduce' }); assert.equal(await noQuadro(), 0, 'com movimento reduzido, nada se mexe');
-  await p.emulateMedia({ reducedMotion: 'no-preference' });
-  // tema escuro do aparelho, no automático: o quadro é redesenhado à meia-luz, e volta
-  await p.emulateMedia({ colorScheme: 'dark' }); assert.ok(await esperar(() => p.evaluate(() => !!document.querySelector('.qd.qd-noite'))), 'o quadro no tema escuro');
-  await p.emulateMedia({ colorScheme: 'light' }); assert.ok(await esperar(() => p.evaluate(() => !!document.querySelector('.qd') && !document.querySelector('.qd.qd-noite'))), 'o quadro de volta ao claro');
-  // sem o nome nos seus dados, a etiqueta de perigo fica só com o aviso (5.8.1)
-  await p.evaluate(() => { ajustes.nome = ''; salvarAjustes(); redesenhar(); });
-  assert.equal(await tx('.qd-perigo'), 'PERIGORisco de choque elétrico');
-  assert.deepEqual(a.erros, []);
-  await a.fechar();
-  // celular mínimo e celular deitado: os alvos continuam com 44 px; deitado, a tela rola em vez de encolher a letra
-  for (const [viewport, rola] of [[{ width: 320, height: 568 }, false], [{ width: 844, height: 390 }, true]]) {
-    const b = await aparelho(amb, { viewport, antes: comNome }); await pronto(b.page);
-    await b.page.click('#qd-novo');
-    assert.ok(await menor(b.page) >= 44, `alvos de 44 px em ${viewport.width} × ${viewport.height}`);
-    assert.equal(await b.page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1), rola, `rolagem em ${viewport.width} × ${viewport.height}`);
-    assert.equal(await semRolagemLateral(b.page), true, `rolagem lateral em ${viewport.width} × ${viewport.height}`);
-    assert.deepEqual(b.erros, []);
-    await b.fechar();
-  }
+test('8.1.0: o Início mostra o que há para receber e o que fazer agora, e cada passo abre a janela certa; começo vazio; quadro 3D fora', async () => {
+  const a = await aparelho(amb, { viewport: { width: 390, height: 844 } }); const p = a.page; await pronto(p);
+  const tx = s => p.locator(s).innerText();
+  assert.match(await tx('.in-alto'), /na hora da visita/, 'sem documento, a tela apresenta o app');
+  assert.deepEqual(await p.locator('.in-ver b').allInnerTexts(), ['Abrir um exemplo', 'Ver o guia']);
+  await p.evaluate(() => {
+    const cria = (tipo, etapa, nome, pu, mudou, o = {}) => { const d = acertaDoc({ id: uid(), num: ++ajustes.seq, tipo, etapa, cliente: { nome, fone: '61988880000', end: 'Rua A' }, linhas: [{ id: uid(), nome: 'Serviço', q: 1, un: 'un', pu }], criado: mudou, mudou, ...o }); docs.push(d); return d; };
+    ajustes.nome = 'Carlos'; ajustes.fone = '11987654321';
+    cria('orc', 'enviado', 'Espera', 60000, 9); cria('orc', 'rascunho', 'Rascunho', 130000, 8, { inicio: Date.now() + 864e5, dias: 1 });
+    cria('rel', 'enviado', 'Cobrança', 28000, 7); cria('orc', 'aprovado', 'Aprovado', 48000, 6);
+    cria('orc', 'recebido', 'Pago', 68000, 5, { pagos: [{ id: uid(), v: 68000, em: Date.now() }] });
+    salvarDocs(); salvarAjustes(); redesenhar();
+  });
+  assert.match((await tx('.in-total')).replace(/\s/g, ' '), /^R\$ 760,00$/); assert.match((await tx('.in-apoio')).replace(/\s/g, ' '), /De 2 documentos\. R\$ 680,00 recebidos neste mês/);
+  assert.deepEqual(await p.locator('.in-abre b').allInnerTexts(), ['Cobrança', 'Aprovado', 'Rascunho', 'Espera'], 'cobrar primeiro, depois o rascunho, depois o que espera');
+  assert.deepEqual(await p.locator('.in-passo').allInnerTexts(), ['Receber', 'Receber', 'Enviar', 'Aprovou']);
+  assert.equal(await p.locator('#conteudo svg, #conteudo img').count(), 0, 'o conteúdo do Início não tem ícones');
+  const alvos = await p.locator('#conteudo button').evaluateAll(L => Math.min(...L.map(b => b.getBoundingClientRect().height))); assert.ok(alvos >= 44, `alvo de ${alvos} px`);
+  // Aprovou muda aqui mesmo, com Desfazer
+  await p.locator('.in-passo').last().click(); assert.equal(await p.evaluate(() => [rota().nome, docs.find(d => d.cliente.nome === 'Espera').etapa].join()), 'inicio,aprovado');
+  await p.getByRole('button', { name: 'Desfazer' }).click(); assert.equal(await p.evaluate(() => docs.find(d => d.cliente.nome === 'Espera').etapa), 'enviado');
+  // Receber e Enviar abrem o documento já na janela do passo
+  await p.locator('.in-passo').first().click(); await p.locator('.kf-dlg [data-recebi]').waitFor(); assert.equal(await p.evaluate(() => rota().nome), 'doc');
+  await p.evaluate(() => { fecharJanela(true); ir('/', true); }); await pronto(p);
+  await p.locator('.in-passo').nth(2).click(); await p.locator('.kf-dlg .envios').waitFor();
+  await p.evaluate(() => { fecharJanela(true); ir('/', true); }); await pronto(p);
+  await p.locator('.in-abre').first().click(); await p.locator('#pe-doc').waitFor();
+  await p.evaluate(() => ir('/', true)); await pronto(p);
+  // o toque no passo passa do limite: aparecem cinco e o caminho para todos
+  await p.evaluate(() => { for (let k = 0; k < 3; k++) docs.push(acertaDoc({ ...clone(docs[1]), id: uid() })); redesenhar(); });
+  assert.equal(await p.locator('.in-doc').count(), 5); await p.click('#conteudo [data-kf-ir="docs"]'); await p.locator('#dc-lista').waitFor();
+  assert.deepEqual(a.erros, []); await a.fechar();
 });
 
 test('raio: cai sozinho, sem toque na tela; é enfeite (não recebe toque); não cai com janela aberta, desligado ou com movimento reduzido', async () => {
@@ -1125,14 +1019,6 @@ test('guia: um só, do começo ao fim, sem avisos e sem gravar nada', async () =
   await a.fechar();
 });
 
-test('5.11.0: o modelo em 3D do quadro foi gerado do quadro.js e do quadro.css atuais', async () => {
-  const { marca } = await import('../ferramentas/quadro3d.mjs');
-  const { readFileSync } = await import('node:fs');
-  const raiz = new URL('..', import.meta.url).pathname, modelo = JSON.parse(readFileSync(raiz + 'quadro3d/modelo.json', 'utf8'));
-  assert.equal(modelo.origem, await marca(raiz), 'quadro.js ou quadro.css mudou: rode node ferramentas/quadro3d.mjs');
-  assert.ok(modelo.faces.length > 100 && modelo.tubos.length > 20);
-});
-
 /* ---------- 5.13.0: o quadro identificado (circuitos.js) ---------- */
 const somarNoQuadro = async (p, k, tipo, o = {}) => {
   await p.click(`#conteudo [data-qsomar="${k}"]`); await p.locator('.kf-dlg [data-qt]').first().waitFor();
@@ -1150,7 +1036,7 @@ const quadroAqui = p => p.evaluate(() => getQuadro(rota().id));
 test('5.13.0: o quadro: nasce pelo Novo, guarda o que há em cada posição sem conferir dimensionamento, não deixa passar dos módulos, move, tira e desfaz; aparece em Documentos; sem rolagem lateral', async () => {
   const a = await aparelho(amb, { antes: PDF_FALSO }); const p = a.page; await pronto(p);
   // pelo menu do Início: Novo, Quadro; o tamanho da caixa e nada mais (o cliente não é pedido)
-  await p.click('#qd-novo'); await p.click('#qd-qdr'); await p.locator('.kf-dlg [data-qm="12"]').waitFor();
+  await p.click('#in-qdr'); await p.locator('.kf-dlg [data-qm="12"]').waitFor();
   assert.equal(await p.locator('.kf-dlg #cl-nome').count(), 0, 'o quadro não pede o cliente para nascer');
   await p.click('.kf-dlg [data-qm="8"]'); await p.click('.kf-dlg [data-qfl="2"]'); await p.click('.kf-dlg [data-salvar]'); await p.locator('#pe-qd').waitFor();
   assert.deepEqual(await p.evaluate(() => { const q = getQuadro(rota().id); return [rota().nome, q.mods, q.fileiras.length, quadroVazio(q), document.querySelector('#pe-qd [data-qprox]').dataset.qprox]; }), ['quadro', 8, 2, true, 'somar']);

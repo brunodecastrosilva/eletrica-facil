@@ -35,20 +35,54 @@ function janelaNovo() {
     aoMontar: j => j.addEventListener('click', e => { const b = e.target.closest('[data-novo-tipo]'); if (b) seguir(() => novoPorTipo(b.dataset.novoTipo)); }) });
 }
 
-/* ================= Início (5.6.0): o quadro de distribuição, com o menu na porta (quadro.js) =================
-   A tela inicial é um menu, como o de um jogo: Novo (orçamento ou relatório), Documentos, Preços e Mais. Não tem contas
-   nem lista: o que há para receber e os documentos em andamento ficam em Documentos. Sem a barra de baixo e sem o
-   trilho (Anexo IX, Arts. 59, 60 e 64). */
+/* ================= Início (8.1.0): quanto há para receber, o que criar e o que fazer agora =================
+   Pensado para o celular. No alto, no amarelo do app, o valor a receber e os três documentos que se criam; embaixo, os
+   documentos em andamento, cada um com o botão do próximo passo, que já abre a janela certa. Sem ícones no conteúdo
+   (pedido do Bruno, 23/12/2026). A navegação é a mesma das outras telas. */
+const IN_MAX = 5;
+// a ordem do que fazer: cobrar, terminar o rascunho e, por fim, o que espera o cliente; em cada grupo, o mais recente antes
+const inPeso = d => paraReceber(d) ? 0 : d.etapa === 'enviado' ? 2 : 1;
+const inFazer = () => docs.filter(d => !docVazio(d) && emAndamento(d)).sort((a, b) => inPeso(a) - inPeso(b) || b.mudou - a.mudou);
+function inLinha(d) {
+  const c = conta(d), px = proximo(d), nome = d.cliente.nome || 'Sem cliente ainda', valor = paraReceber(d) ? c.falta : c.total;
+  const situacao = { rascunho: 'Rascunho', enviado: d.tipo === 'rel' ? 'Cobrança enviada' : 'Esperando resposta', aprovado: c.pago ? 'Falta receber' : 'Aprovado' }[d.etapa];
+  return `<li class="in-doc"><button type="button" class="in-abre" data-abrir="${esc(d.id)}"><b>${esc(nome)}</b><span class="in-val num">${BRL(valor)}</span><small>${situacao} · ${TIPO[d.tipo].nome}</small></button>
+    <button type="button" class="kf-btn kf-sec in-passo" data-passo="${px.id}" data-id="${esc(d.id)}" aria-label="${esc(px.rotulo)}: ${esc(nome)}">${esc(px.rotulo)}</button></li>`;
+}
+function inAlto() {
+  const P = painel(), tem = docs.some(d => !docVazio(d));
+  if (!tem) return '<p class="in-frase">O preço certo, na hora da visita</p><p class="in-apoio">Escolha os serviços, veja o total e mande a proposta pelo WhatsApp.</p>';
+  const mes = `${BRL(P.recebidoMes)} recebidos neste mês`;
+  return P.nReceber ? `<p class="in-rot">Para receber</p><p class="in-total num">${BRL(P.receber)}</p><p class="in-apoio">De ${plural(P.nReceber, 'documento', 'documentos')}. ${mes}.</p>`
+    : `<p class="in-rot">Recebido neste mês</p><p class="in-total num">${BRL(P.recebidoMes)}</p><p class="in-apoio">Nada para receber agora.</p>`;
+}
 TELAS.inicio = {
-  html(r) {
-    if (r && r.chave !== chaveAtual) Quadro.fecharNovo(); // voltou de outra tela: o Novo começa recolhido
+  html() {
+    const L = inFazer(), tem = docs.some(d => !docVazio(d));
     return `${barraTopo()}
-    <main class="inicio" id="conteudo">
-      <h1 class="qd-so">Início</h1>
-      ${Quadro.html({ nome: ajustes.nome, escuro: KitFacil.tema.escuro(), animar: ajustes.cena !== false, guia: typeof guiaAtivo === 'function' && guiaAtivo() })}
+    <main class="tela inicio" id="conteudo">
+      <h1 class="kf-so-leitor">Início</h1>
+      <section class="in-alto" aria-label="Resumo e novo documento">${inAlto()}
+        <div class="in-novo"><button type="button" class="in-bt in-forte" id="in-orc" data-novo-tipo="orc">Novo orçamento</button><button type="button" class="in-bt" id="in-rel" data-novo-tipo="rel">Relatório</button><button type="button" class="in-bt" id="in-qdr" data-novo-tipo="qdr">Quadro</button></div>
+      </section>
+      ${L.length ? `<section aria-labelledby="in-t"><h2 class="sec" id="in-t">Para fazer agora</h2><ul class="cx in-lista">${L.slice(0, IN_MAX).map(inLinha).join('')}</ul>${L.length > IN_MAX ? `<button type="button" class="kf-btn kf-sec kf-cheio" data-kf-ir="docs">Ver os ${L.length} em andamento</button>` : ''}</section>`
+        : tem ? '<section aria-labelledby="in-t"><h2 class="sec" id="in-t">Tudo em dia</h2><p class="kf-ajuda">Nenhum documento espera por você. O que já foi recebido está em Documentos.</p></section>'
+        : '<section aria-labelledby="in-t"><h2 class="sec" id="in-t">Para conhecer o app</h2><div class="cx in-lista"><button type="button" class="in-ver" data-kf-ir="exemplo"><b>Abrir um exemplo</b><small>Um orçamento pronto, para você mexer</small></button><button type="button" class="in-ver" data-kf-ir="guia"><b>Ver o guia</b><small>Do orçamento ao recibo, passo a passo</small></button></div></section>'}
     </main>`;
   },
-  ligar(el) { Quadro.ligar(el, { novo: novoPorTipo }); },
+  ligar(el) {
+    el.addEventListener('click', e => {
+      const n = e.target.closest('[data-novo-tipo]'); if (n) return novoPorTipo(n.dataset.novoTipo);
+      const b = e.target.closest('[data-passo]');
+      if (b) {
+        const d = getDoc(b.dataset.id); if (!d) return;
+        // "Aprovou" muda a etapa aqui mesmo, com Desfazer; os outros passos seguem no documento
+        if (['aprovou', 'concluir'].includes(b.dataset.passo)) return avancar(d, b.dataset.passo, b);
+        ir('/d/' + d.id); return void setTimeout(() => { if (rota().id === d.id) avancar(d, b.dataset.passo); }, semMovimento() ? 0 : 180);
+      }
+      abrirDoc(el, e);
+    });
+  },
 };
 
 /* ================= Documentos: o que há para receber e todos os documentos, com busca e filtro =================

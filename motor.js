@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '8.0.0';
+const VERSAO = '8.1.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -361,8 +361,9 @@ const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').leng
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
 // só as da versão atual: é o que o Kit mostra. As anteriores estão no CHANGELOG.md
-const NOVIDADES = [{ versao: '8.0.0', itens: [
-  'O Elétrica Fácil está de volta, como era. Os orçamentos, os clientes e os preços que você já tinha neste aparelho continuam aqui.',
+const NOVIDADES = [{ versao: '8.1.0', itens: [
+  'O Início mudou: mostra quanto você tem para receber e o que fazer agora, com o próximo passo de cada documento num toque.',
+  'O quadro animado saiu do Início. As etiquetas e a tabela dos circuitos continuam, no botão Quadro.',
 ] }];
 // quem ainda vai ver a apresentação não recebe a janela de Novidades do Kit por cima dela
 if (String(LS.get('abertura', '')) !== '1' && !(navigator.webdriver && !window.EF_TESTE_ABERTURA)) { try { localStorage.setItem('kitfacil.eletrica-facil.visto', JSON.stringify(VERSAO)); } catch {} }

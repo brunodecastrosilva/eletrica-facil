@@ -26,7 +26,7 @@ const comDados = p => p.evaluate(() => {
 
 test('todo ícone usado no código existe, e Somar serviço não mostra "undefined"', async () => {
   const a = await aparelho(amb), p = a.page; await pronto(p); await comDados(p);
-  const fontes = (await Promise.all(['telas.js', 'casca.js', 'circuitos.js', 'motor.js', 'guia.js', 'quadro.js'].map(f => readFile(`${RAIZ}/${f}`, 'utf8')))).join('\n');
+  const fontes = (await Promise.all(['telas.js', 'casca.js', 'circuitos.js', 'motor.js', 'guia.js'].map(f => readFile(`${RAIZ}/${f}`, 'utf8')))).join('\n');
   const usados = n => [...new Set([...fontes.matchAll(new RegExp(`(?<![.\\w])${n}\\.([a-zA-Z]\\w*)`, 'g'))].map(m => m[1]))];
   assert.ok(usados('IC').length > 20 && usados('PIC').length > 1, 'a busca pelos ícones acha os nomes');
   assert.deepEqual(await p.evaluate(([i, k]) => [...i.filter(n => !IC[n]).map(n => 'IC.' + n), ...k.filter(n => !PIC[n]).map(n => 'PIC.' + n)], [usados('IC'), usados('PIC')]), []);
@@ -107,24 +107,10 @@ test('o guia não mistura os quadros da pessoa com o exemplo e os devolve no fim
   assert.deepEqual(await p.evaluate(() => [quadros.map(q => q.id), docs.map(d => d.id), JSON.parse(localStorage.getItem('eletricafacil.quadros')).length]), [['q1'], ['d1'], 1]);
   assert.deepEqual(a.erros, []); await a.fechar();
 });
-
-test('Início: a entrada espera o 3D com a porta fechada; sem ele, a porta abre assim mesmo; o tema escolhido vale antes da página', async () => {
-  const quadro = p => p.evaluate(() => { const q = document.querySelector('.qd'); return { espera: q.classList.contains('qd-espera'), carrega: q.classList.contains('qd-carrega'), porta: Math.round(new DOMMatrix(getComputedStyle(document.querySelector('.qd-abre')).transform).m11) }; });
-  // os arquivos do 3D demoram: até lá, tudo parado e a porta fechada (cosseno de 180 graus = -1); depois, a porta abre
-  const a = await aparelho(amb), p = a.page; await pronto(p);
-  let soltar; const presa = new Promise(ok => { soltar = ok; });
-  await a.ctx.route('**/quadro3d/modelo.json', async r => { await presa; await r.continue(); });
-  await p.reload(); await pronto(p); await p.waitForTimeout(500);
-  assert.deepEqual(await quadro(p), { espera: true, carrega: true, porta: -1 }, 'esperando o 3D, a porta fica fechada');
-  // se ele não vem em 1,8 s, a entrada toca com o miolo em CSS
-  await p.waitForFunction(() => !document.querySelector('.qd-espera'), null, { timeout: 3000 });
-  await p.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('.qd-abre')).transform).m11 > .99, null, { timeout: 4000 });
-  soltar(); await a.fechar();
-  // sem o arquivo do 3D, a espera acaba na hora; e o tema escuro escolhido já está posto quando só o tema.js rodou
-  const b = await aparelho(amb, { antes: () => localStorage.setItem('eletricafacil.pref', JSON.stringify({ tema: 'escuro' })) }), s = b.page; await pronto(s);
-  await b.ctx.route(/quadro3d\.js|\/motor\.js/, r => r.abort()); await s.reload(); await s.waitForTimeout(200);
-  assert.deepEqual(await s.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)', typeof VERSAO]), ['dark', true, 'undefined']);
-  await b.ctx.unroute(/quadro3d\.js|\/motor\.js/); await b.ctx.route('**/quadro3d.js', r => r.abort()); await s.reload(); await pronto(s);
-  await s.waitForFunction(() => !document.querySelector('.qd-espera'), null, { timeout: 1200 });
+test('o tema escolhido vale antes de o app rodar', async () => {
+  const b = await aparelho(amb, { viewport: { width: 390, height: 844 } }); const s = b.page; await pronto(s);
+  await s.evaluate(() => { KitFacil.tema.definir('escuro'); }); await s.waitForTimeout(150);
+  await b.ctx.route(/\/motor\.js/, r => r.abort()); await s.reload(); await s.waitForTimeout(200);
+  assert.deepEqual(await s.evaluate(() => [document.documentElement.dataset.theme, typeof VERSAO]), ['dark', 'undefined']);
   await b.fechar();
 });

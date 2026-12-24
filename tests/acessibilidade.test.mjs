@@ -44,7 +44,6 @@ for (const tema of ['light', 'dark']) {
     await p.click('#kf-ab-ex');
     await p.locator('main.inicio').waitFor();
     await varrer(p, `Início, o quadro (${nome})`);
-    await p.click('#qd-novo'); await varrer(p, `Início, Novo aberto (${nome})`); await p.keyboard.press('Escape');
     await p.evaluate(() => ir('/docs', true)); await varrer(p, `Documentos, vazio (${nome})`);
     await p.evaluate(() => ir('/precos', true)); await varrer(p, `Preços, vazio (${nome})`);
     // documento novo, em branco, e a janela de somar; a hora é pedida antes do primeiro serviço

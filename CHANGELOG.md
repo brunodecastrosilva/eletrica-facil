@@ -3,6 +3,18 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.1.0 · 2026-12-24
+
+Só a página inicial, refeita a pedido do Bruno, com foco no celular. O resto do app não muda.
+
+- O Início mostra quanto há para receber, cria orçamento, relatório e quadro, e lista o que fazer agora: primeiro o que
+  falta cobrar, depois os rascunhos e o que espera resposta. O botão de cada linha abre direto a janela do próximo passo.
+- Sem documento ainda, o Início apresenta o app e oferece o exemplo e o guia.
+- A barra de baixo (e o trilho, no tablet e no computador) passa a aparecer também no Início.
+- O conteúdo do Início não tem ícones.
+- Saiu o quadro de distribuição em 3D, com o three.js e os arquivos dele (cerca de 700 kB a menos para baixar), e a
+  chave "Animar o quadro" dos Ajustes. O código está no commit `f342eed`.
+
 ## 8.0.0 · 2026-12-24
 
 - O Elétrica Fácil voltou inteiro, como estava na 5.18.1, por decisão do Bruno. O app de orçamento para qualquer serviço

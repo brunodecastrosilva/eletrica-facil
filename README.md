@@ -37,9 +37,9 @@ os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
 - **Receber.** QR code do Pix com o valor (a entrada primeiro; depois, o que falta) e Pix copia e cola. O pagamento
   pode entrar em partes; quando quita, o documento vira Recebido. Cada pagamento tem o seu **recibo**, em PDF (com o
   valor por extenso) ou em mensagem.
-- **Início.** Um quadro de distribuição (5.6.0). O app abre com o quadro fechado, com a etiqueta de perigo na porta; a
-  porta abre sozinha, e a identificação dos circuitos, colada por dentro dela, é o menu: **Novo** (orçamento ou
-  relatório), **Documentos**, **Preços** e **Mais**. Sem contas e sem lista. Ver "O Início é um quadro".
+- **Início (8.1.0).** No alto, quanto há para receber e os botões Novo orçamento, Relatório e Quadro. Embaixo, "Para fazer
+  agora": até cinco documentos em andamento, primeiro o que falta cobrar, cada um com o botão do próximo passo, que abre
+  a janela certa. Sem documento, apresenta o app e oferece o exemplo e o guia. Sem ícones no conteúdo.
 - **Documentos.** O resumo (quanto há para receber, o que espera resposta, o que está aprovado para fazer e o recebido
   no mês) e todos os orçamentos e relatórios, com busca e filtro, em dois grupos: em andamento e, depois, recebidos e
   recusados.
@@ -51,69 +51,12 @@ os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
   (Regras do app, Art. 9º).
 - **O raio.** De tempos em tempos um raio rasga a tela, sozinho, com ou sem toque. É enfeite: não recebe toque, não
   cai com alguém digitando nem com janela aberta, respeita o movimento reduzido e pode ser desligado em Ajustes
-  (Animações e apresentação), onde também se desliga a animação do quadro do Início.
+  (Animações e apresentação).
 - **Da família:** primeiro uso de quatro telas (a proposta, os seus dados, a sua hora e o convite ao guia), guia único (o app faz cada passo na tela), sincronização entre
   aparelhos, cópia de segurança, temas claro, escuro e automático, avaliação e apoio.
 
 Saíram na 4.0.0, com a aprovação do Bruno: conquistas e lâmpadas, Obra (levar, comprar, estoque e ferramentas),
 deslocamento, adicionais, impostos, cartão com taxa, ambientes, composição de material e o relatório técnico em blocos.
-
-## O Início é um quadro (versão 5.6)
-
-Desenho escolhido pelo Bruno no concurso da tela inicial (30/11/2026; a prancha fica no Integrador). A tela inicial é um
-menu de entrada, como o menu principal de um jogo: não é painel, não tem contas nem lista.
-
-- **A cena.** Um quadro de distribuição embutido na parede, em 3D (desde a 5.11.0, o miolo é desenhado em WebGL com three.js, a partir de `quadro.js`; a parede, a moldura, a porta e o menu continuam em CSS; sem WebGL, tudo sai em CSS, como na 5.10.18; o desenho é o mesmo nos dois):
-  disjuntor geral, interruptor diferencial (IDR), um DPS e quatro disjuntores, em duas
-  fileiras de quatro módulos, nas medidas dos fabricantes (5.6.3; escala de 24 px por módulo de 17,5 mm: minidisjuntor
-  17,5 × 85 × 69 mm e IDR 35 × 85 × 69 mm, pelas fichas da ABB; DPS 17,5 × 90 × 74 mm, pela ficha do Clamper Front;
-  nariz de 45 mm). A ligação (5.8.0): geral, IDR e DPS na fileira de cima, nessa ordem; os quatro
-  disjuntores dos circuitos na de baixo, com o pente nos bornes de cima. A alimentação entra por baixo e os circuitos
-  saem por cima. Nenhum cabo passa por trás dos aparelhos: as fases sobem pela esquerda, os neutros e as proteções pela
-  direita, em dois chicotes lado a lado. A fase do ramal sobe pela esquerda ao borne de cima do geral, dá a volta ao
-  borne de cima do IDR e sai dele, preta, para o pente; a derivação do DPS sai do borne de entrada do IDR. Os dois
-  barramentos ficam embaixo, na frente da caixa (5.9.0): o BEP à esquerda e o de neutro à direita. Cada cabo tem
-  caminho em x, y e z, com avanços e recuos; cabos da mesma hierarquia correm na mesma altura (5.9.0). O neutro e o aterramento do ramal entram no BEP
-  por baixo; do BEP o neutro, equipotencializado, sobe pela direita ao IDR (TN-S a partir do BEP); o neutro que sai do
-  IDR e a descarga do DPS descem pela direita, ao barramento de neutro e ao BEP. Barramentos parafusáveis (Steck, 89 × 21 × 13 mm): barra de
-  latão com um parafuso por terminal, em suportes azuis (neutro) e verdes (proteção). Cabos (5.7.0; do ilhós só se vê a luva, 5.8.0): pelo diâmetro
-  externo do cabo flexível de 750 V (SIL Flexsil), 10 mm² no ramal principal e nas ligações internas, 2,5 mm² nos
-  circuitos e 4 mm² no DPS, desenhados a 80% da medida (decisão do Bruno); toda ponta leva terminal ilhós, com a luva
-  da cor da bitola; cores fortes, com contorno e sem sombra; chicote com cantos iguais e abraçadeiras. Os fios ocupam a profundidade da caixa e entram e saem pelas bocas dos eletrodutos, no
-  teto e no piso dela; os eletrodutos seguem por dentro da parede e não aparecem (5.6.1). Os aparelhos e os barramentos
-  não têm rótulo (5.6.1). Cores dos condutores pela NBR 5410.
-- **A entrada (2,6 s, só quando o app abre).** 0,8 s com o quadro fechado; a porta abre; os aparelhos armam em fila; a
-  câmera chega perto do menu. O desenho em 3D é preparado atrás da porta fechada (5.18.0): a entrada espera por ele até
-  1,8 s; se ele não ficar pronto, ela toca com o miolo em CSS e a troca acontece quando a cena para. Depois, nada acende: nem os cabos (5.8.1), nem os disjuntores e os números do menu (5.8.2). Voltar ao Início não repete a entrada. Na primeira vez, ela espera a apresentação sair.
-- **As etiquetas** seguem o modelo de etiquetas de quadro do Bruno: a de perigo na tampa (faixa zebrada, triângulo com o
-  raio, "Perigo, risco de choque elétrico" e o eletricista responsável, que é o nome dos seus dados; sem nome, só o aviso (5.8.1)
-  do app) e a identificação dos circuitos por dentro da tampa, que é o menu, só com as linhas (5.6.1: sem o nome, a
-  marca e o cabeçalho).
-- **Fechar e abrir (5.11.1 e 5.11.2).** Não há botão na tela: arrastar o dedo para os lados passa por três posições em
-  fila, o menu, o quadro inteiro e o quadro fechado; tocar na porta fechada abre. Pelo teclado, o botão "Fechar quadro"
-  existe e aparece ao receber o foco. Fechado, o menu sai do alcance do toque e do leitor de tela. O quadro fechado continua fechado ao voltar para o Início; ao abrir o app, ele abre sozinho.
-- **O toque não espera a cena.** A cena inteira é enfeite (`aria-hidden`). Por cima dela há uma camada parada, com um
-  botão no lugar final de cada linha do menu: responde desde o primeiro instante, com a porta ainda fechada, e nunca se
-  mexe. O primeiro toque, ou o foco do teclado, pula a entrada. **Novo** mostra Orçamento e Relatório na própria linha
-  (Esc recolhe). Arrastar para cima ou para baixo inclina o quadro; ao soltar, ele volta.
-- **Sem a barra de baixo e sem o trilho** (Anexo IX, Art. 59, parágrafo único): o menu tem os mesmos destinos. Nas
-  outras telas a navegação continua, com o item Início.
-- **Tamanho da tela.** A cena é desenhada para 390 px de largura e muda de escala; a porta, com o menu, cabe sempre na
-  altura livre. Em tela larga, a porta e o quadro inteiro vão para o meio. Em tela baixa demais (celular deitado), a
-  escala para em 0,72 e a tela rola, para a letra continuar legível. Fora desse caso o Início não rola nem estica com o
-  dedo (5.6.1).
-- **Tema escuro.** As peças ficam à meia-luz (cada cor é misturada com o fundo escuro do app) e a folha do menu segue as
-  cores do tema.
-- **Movimento reduzido** no aparelho, ou a chave "Animar o quadro" desligada em Ajustes: o quadro aparece aberto e
-  parado.
-- **Conferido** (01/12/2026, Chrome): contraste de todos os textos medido na tela, no claro e no escuro, com o Novo
-  recolhido e aberto (o mais apertado dá 5,05:1; o limite é 4,5:1); alvos de toque de 44 px ou mais de 320 × 568 a
-  1440 × 900; o menu responde com a porta fechada. Falta conferir num iPhone e num celular simples: com o WebGL, a cena guarda o three.js (552 kB) e um atlas de 157 kB,
-  e cerca de 800 elementos em CSS continuam na página, sem ser desenhados.
-- **Por que as faces não escondem o verso.** Com `backface-visibility: hidden`, o Chrome deixava de desenhar a porta por
-  alguns quadros quando a câmera cruzava o plano de uma face lateral. Sem ele, quem decide o que fica na frente é a
-  profundidade, e o defeito some. As letras da cena são escritas 3 vezes maiores e encolhidas, para ficarem nítidas com
-  a câmera perto (e para não esbarrarem no tamanho mínimo de letra do navegador).
 
 ## A hora como base (versão 5)
 
@@ -257,9 +200,7 @@ npm run verificar                 # Código do Projeto Fácil, segredos e versã
 ```
 
 Os testes simulam o GitHub (sincronização) e o Firebase (avaliações); nada toca nos dados reais.
-O modo sem internet (service worker) funciona em `https` e em `localhost`. Depois de mudar `quadro.js` ou `quadro.css`,
-`node ferramentas/quadro3d.mjs` refaz o desenho em 3D (pede o Playwright e o Python com o Pillow); um teste acusa quando
-falta. Fontes, estilos ou código novos entram na lista `APP` do `sw.js`.
+O modo sem internet (service worker) funciona em `https` e em `localhost`.
 
 ## Interface
 
@@ -274,8 +215,7 @@ falta. Fontes, estilos ou código novos entram na lista `APP` do `sw.js`.
 - **Botões cheios (Art. 66):** amarelo com letra `#16171A` e uma borda de baixo mais escura, que afunda no toque
   (contraste acima de 12:1). Vermelho só para excluir.
 - **Navegação (Art. 60):** Início, Documentos, o documento novo no centro, Preços e Mais. No tablet (a partir de 768 px)
-  e no computador, o trilho lateral (5.3.1). No Início (5.6.0) não há barra nem trilho: o menu é a porta do quadro
-  (Art. 59, parágrafo único).
+  e no computador, o trilho lateral (5.3.1).
 - **Mais (5.4.0):** "Seu trabalho" (Hora e cobrança, Chave Pix, Padrões do documento, Seus dados e logotipo, com o valor
   ou "Falta" à direita; cada uma abre a guia dos Ajustes, e a volta leva ao Mais), "Ajuda" (o guia e o exemplo) e, por
   último, Ajustes.
@@ -308,10 +248,7 @@ falta. Fontes, estilos ou código novos entram na lista `APP` do `sw.js`.
 | `icones/lucide/` | os SVG da Lucide usados no app e a licença ISC |
 | `motor.js` | utilidades, banco de fábrica (categorias, ações, objetos e unidades), dados, contas, sincronização, janelas e rotas |
 | `documento.js` | PDF do orçamento e do relatório, recibo, mensagem de WhatsApp, código do Pix e cópia de segurança |
-| `quadro.js`, `quadro.css` | o Início: o quadro de distribuição em 3D, as etiquetas, a entrada e a camada dos toques do menu |
-| `quadro3d.js`, `quadro3d/`, `vendor/` | o miolo do quadro em WebGL: o desenho, o modelo e as imagens geradas de `quadro.js`, e o three.js |
-| `ferramentas/` | geradores usados só no desenvolvimento: ícones, modelo 3D e o recorte do three.js |
-| `icons/perigo.png` | o triângulo com o raio da etiqueta de perigo (do modelo de etiquetas do Bruno) |
+| `ferramentas/` | geradores usados só no desenvolvimento: ícones |
 | `telas.js` | Início (chama o quadro), Documentos, o documento e as suas janelas, Preços e Mais |
 | `circuitos.js` | o quadro identificado: a tela, as janelas e a folha em PDF (etiquetas, tampa e tabela); os dados ficam em `motor.js` |
 | `raio.js` | o raio (o desenho é o da versão 3) e a hora de cair |
@@ -422,9 +359,7 @@ As cores e a fonte dos títulos do Elétrica Fácil (fundo `#F4F3EF` e `#141518`
   janela do navegador; dentro de uma janela do app, a lista pode ficar atrás do rodapé. O app completa: depois de
   abrir, rola o que falta para o último item aparecer (correção em `casca.js`, sem mexer no `comum/`). A levar ao
   Integrador como correção do Kit, para os quatro apps.
-- **three.js no repositório (5.11.0), e não por CDN** (Código, Art. 10): o miolo do quadro em WebGL precisa dele para
-  abrir sem internet desde a primeira visita, e a versão em `vendor/` leva só as partes usadas (`ferramentas/three-entrada.js`).
-  Licença MIT em `vendor/three.LICENSE`. A confirmar pelo Bruno (Art. 3º) e a levar ao Painel.
+
 - **Quantidade só em número inteiro:** o passo a passo de quantidade do Kit (Art. 65, XIII) não aceita vírgula. Metro
   quebrado entra arredondado, ou como duas linhas.
 
