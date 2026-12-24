@@ -1,0 +1,75 @@
+// Regra INTEIRA do Firestore do projeto conta-facil-2c1f9: as avaliações de todos os apps (igual a
+// comum/regras-firestore-feedback.txt), os dados do Estudo Fácil e os do app de orçamento. É a regra mais nova: a cópia do
+// repositório estudo-facil não tem a pasta orcamento. Colar no console do Firebase, em Firestore, Regras.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- avaliações e relatos de problema (todos os apps) ----------
+    function texto(d, campo, max) { return !(campo in d) || (d[campo] is string && d[campo].size() <= max); }
+    function tecnicoValido(t) {
+      return t is map
+        && t.keys().hasOnly(['plataforma', 'navegador', 'tela', 'janela', 'instalado', 'idioma', 'erros'])
+        && texto(t, 'plataforma', 20) && texto(t, 'navegador', 20) && texto(t, 'tela', 20) && texto(t, 'janela', 20)
+        && texto(t, 'idioma', 12) && texto(t, 'erros', 500)
+        && (!('instalado' in t) || t.instalado is bool);
+    }
+    match /feedback/{id} {
+      allow create: if id.size() <= 40
+        && request.resource.data.keys().hasOnly(['esquema', 'app', 'versao', 'nota', 'tipo', 'mensagem', 'contato', 'tela', 'categoria', 'gravidade', 'tecnico', 'enviadoEm'])
+        && request.resource.data.keys().hasAll(['esquema', 'app', 'versao', 'nota', 'tipo', 'mensagem', 'enviadoEm'])
+        && request.resource.data.esquema == 1
+        && request.resource.data.app in ['conta-facil', 'eletrica-facil', 'estudo-facil', 'guitarra-facil']
+        && request.resource.data.versao is string && request.resource.data.versao.size() <= 20
+        && request.resource.data.nota is int && request.resource.data.nota >= 0 && request.resource.data.nota <= 5
+        && request.resource.data.tipo in ['avaliacao', 'elogio', 'sugestao', 'critica', 'problema']
+        && request.resource.data.mensagem is string && request.resource.data.mensagem.size() <= 2000
+        && (request.resource.data.nota > 0 || request.resource.data.mensagem.size() > 0)
+        && texto(request.resource.data, 'contato', 120)
+        && texto(request.resource.data, 'tela', 60)
+        && (!('categoria' in request.resource.data) || request.resource.data.categoria in ['funcionamento', 'erro', 'dados', 'tela', 'outro'])
+        && (!('gravidade' in request.resource.data) || request.resource.data.gravidade in ['baixa', 'media', 'alta'])
+        && (!('tecnico' in request.resource.data) || tecnicoValido(request.resource.data.tecnico))
+        && request.resource.data.enviadoEm is timestamp
+        && request.resource.data.enviadoEm < request.time + duration.value(1, 'd');
+      allow read, update, delete: if false;
+    }
+
+    // ---------- Estudo Fácil: um documento por conta Google, estudo/<uid>, com o perfil da pessoa compactado ----------
+    // só a própria pessoa lê, grava e apaga; ninguém lista; no máximo cerca de 1 MB; nenhum campo a mais
+    function donoGoogle(uid) {
+      return request.auth != null && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    match /estudo/{uid} {
+      allow get, delete: if donoGoogle(uid);
+      allow create, update: if donoGoogle(uid)
+        && request.resource.data.keys().hasOnly(['esquema', 'z', 'dados', 'em'])
+        && request.resource.data.keys().hasAll(['esquema', 'z', 'dados', 'em'])
+        && request.resource.data.esquema == 1
+        && request.resource.data.z is bool
+        && request.resource.data.dados is bytes && request.resource.data.dados.size() <= 1000000
+        && request.resource.data.em is timestamp
+        && request.resource.data.em < request.time + duration.value(1, 'd');
+      allow list: if false;
+    }
+
+    // ---------- app de orçamento: um documento por conta Google, orcamento/<uid>, com as mesmas travas do Estudo Fácil ----------
+    match /orcamento/{uid} {
+      allow get, delete: if donoGoogle(uid);
+      allow create, update: if donoGoogle(uid)
+        && request.resource.data.keys().hasOnly(['esquema', 'z', 'dados', 'em'])
+        && request.resource.data.keys().hasAll(['esquema', 'z', 'dados', 'em'])
+        && request.resource.data.esquema == 1
+        && request.resource.data.z is bool
+        && request.resource.data.dados is bytes && request.resource.data.dados.size() <= 1000000
+        && request.resource.data.em is timestamp
+        && request.resource.data.em < request.time + duration.value(1, 'd');
+      allow list: if false;
+    }
+
+    // tudo o que não está acima: fechado
+    match /{caminho=**} {
+      allow read, write: if false;
+    }
+  }
+}

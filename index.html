@@ -2,27 +2,44 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="robots" content="noindex">
-<title>Elétrica Fácil</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="pagina.css">
-<script src="copia.js" defer></script>
+<!-- Segurança: o app só carrega código e dados dos endereços listados (CSP). Nenhum script fica dentro da página. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://www.gstatic.com https://www.google.com/recaptcha/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://content-firebaseappcheck.googleapis.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com https://www.gstatic.com https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; frame-src https://conta-facil-2c1f9.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orçamento Fácil</title>
+<meta name="description" content="Orçamento, relatório de serviço e recibo para quem trabalha por conta própria.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171412" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Orçamento Fácil">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="comum/kit-facil.css?v=7.0.0">
+<link rel="stylesheet" href="estilo.css">
 </head>
-<body>
-<main>
-<h1>O Elétrica Fácil saiu do ar</h1>
-<p>No lugar dele vem um app de orçamento novo, para qualquer serviço.</p>
-<section id="guardados" hidden>
-<h2>Seus documentos continuam neste aparelho</h2>
-<p id="resumo"></p>
-<p>Baixe agora. Se você limpar os dados do navegador, eles se perdem.</p>
-<p class="acoes"><button type="button" id="ler">Baixar para ler</button> <button type="button" id="copia">Baixar cópia completa</button></p>
-<p class="apoio">“Para ler” é um texto com clientes, serviços e valores. A cópia completa guarda tudo, inclusive preços e quadros.</p>
-<p id="aviso" role="status"></p>
-<ul id="lista"></ul>
-</section>
-</main>
+<body class="kf-casca">
+<a class="pular" href="#view">Pular para o conteúdo</a>
+<header class="kf-barra" id="barra"><div class="kf-barra-in">
+  <div class="kf-marca"><span class="marca-ic"><img src="icons/icon-192.png" alt="" width="36" height="36"></span><span class="kf-marca-nome">Orçamento Fácil</span></div>
+  <div id="topo"></div>
+</div></header>
+<aside class="kf-trilho">
+  <div class="trilho-marca" aria-hidden="true"><span class="marca-ic"><img src="icons/icon-192.png" alt="" width="36" height="36"></span><span class="kf-marca-nome">Orçamento Fácil</span></div>
+  <nav id="trilho" aria-label="Seções do app"></nav>
+</aside>
+<div class="wrap"><main id="view" tabindex="-1"></main></div>
+<nav class="kf-nav" aria-label="Seções" id="tabs"></nav>
+<script src="comum/kit-facil.js?v=7.0.0"></script>
+<script src="dados.js?v=7.0.0"></script>
+<script src="conta.js?v=7.0.0"></script>
+<script src="documento.js?v=7.0.0"></script>
+<script src="telas.js?v=7.0.0"></script>
+<script src="perguntas.js?v=7.0.0"></script>
+<script src="casca.js?v=7.0.0"></script>
 </body>
 </html>

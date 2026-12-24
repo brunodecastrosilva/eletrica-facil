@@ -28,13 +28,7 @@ jobs:
         run: |
           sudo apt-get update
           npx playwright install --with-deps chromium
-      # Sem app na main (desde a 6.0.0), a verificação do padrão não tem o que conferir.
-      # Volta inteira na primeira versão do app novo.
-      - name: Verificação do padrão (só a pasta comum e os segredos)
-        run: |
-          node comum/verificar.mjs > verificar.txt 2>&1 || true
-          cat verificar.txt
-          grep -q "comum/ igual ao manifesto" verificar.txt
-          grep -q "nenhum segredo encontrado" verificar.txt
+      - name: Verificação do padrão
+        run: node comum/verificar.mjs
       - name: Testes
         run: npm test

@@ -2,7 +2,6 @@
    A cópia completa tem o formato da 5.18.1 ("copia-facil", esquema 4), sem a chave da sincronização.
    Esta página só lê: nada é gravado nem apagado. */
 'use strict';
-const VERSAO = '6.0.0';
 (() => {
   const ler = (k, d) => { try { return JSON.parse(localStorage.getItem('eletricafacil.' + k)) || d; } catch { return d; } };
   const lista = k => { const v = ler(k, []); return Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []; };
