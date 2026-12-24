@@ -27,7 +27,7 @@
   --kf-comecar:#FFD21F; --kf-comecar-ink:#16171A;
   --kf-focus:#16171A; --kf-scrim:var(--veu); --kf-shadow:var(--sombra-g); --kf-aba-linha:var(--tinta);
   --kf-campo-linha:var(--linha-2); --kf-campo-fundo:var(--sup);
-  --kf-nav-bg:var(--sup); --kf-nav-ink:var(--apoio); --kf-nav-on:var(--tinta); --kf-nav-atual:var(--tinta); --kf-nav-centro-on:var(--tinta); --kf-nav-atual-bg:var(--am);
+  --kf-nav-bg:var(--sup); --kf-nav-ink:var(--apoio); --kf-nav-on:var(--tinta); --kf-nav-atual:var(--tinta); --kf-nav-centro-on:var(--tinta); --kf-nav-atual-bg:var(--sup-2);
   --kf-presente:#16171A; --kf-presente-fita:#FFD21F;
   --kf-col-nav:var(--col);
 }
@@ -328,12 +328,15 @@ body:not(.kf-com-guia):is([data-tela="doc"],[data-tela="quadro"]) .kf-toast{bott
   :root:not([data-theme="light"]) .rz-f{background:radial-gradient(ellipse 130% 85% at var(--rx,50%) 28%,rgba(255,240,190,.4),rgba(255,205,90,.17) 45%,rgba(255,190,60,.05) 100%)}}
 @media (prefers-reduced-motion:reduce){#raio-cena{display:none}.doc{transition:none}:is(.doc,.chip,.ic-op,.so-bt,.kf-escolha,.kf-btn):active{transform:none}}
 
-/* ---------- navegação: da cor das superfícies; o item atual ganha uma pílula amarela com contorno ---------- */
+/* ---------- navegação (8.1.1): sem amarelo; o item atual fica na cor da tinta, com o rótulo mais forte e um traço no alto ---------- */
+.kf-nav-com-centro .kf-nav-it > svg{width:24px;height:24px}
 .kf-nav-com-centro .kf-nav-it[aria-current="page"]{font-weight:800}
-.kf-nav-com-centro .kf-nav-it[aria-current="page"] > svg{transform:none;width:48px;height:30px;padding:3px 12px;border-radius:99px;background:var(--am);color:#16171A;box-shadow:inset 0 0 0 1.5px var(--am-traco)}
-.kf-nav-com-centro .kf-nav-it > svg{width:48px;height:30px;padding:3px 12px}
-.kf-trilho-it[aria-current="page"]{box-shadow:inset 0 0 0 1.5px var(--am-traco)}
-.kf-trilho-it[aria-current="page"],.kf-trilho-it[aria-current="page"] > svg{color:#16171A!important}
+.kf-nav-com-centro .kf-nav-it[aria-current="page"] > svg{transform:none}
+.kf-nav-com-centro .kf-nav-it[aria-current="page"]:not(.kf-nav-centro)::before{content:"";position:absolute;top:0;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--tinta)}
+.kf-nav-centro .kf-nav-bola,.kf-nav-centro[aria-current="page"] .kf-nav-bola{background:var(--tinta);color:var(--sup)}
+.kf-nav-centro .kf-nav-bola > svg{color:var(--sup)!important}
+.kf-trilho-it.kf-trilho-destaque,.kf-trilho-it.kf-trilho-destaque:hover{background:var(--tinta);color:var(--sup)}
+.kf-trilho-it.kf-trilho-destaque > svg{color:var(--sup)!important}
 /* celular de 320 px: o Kit corta o rótulo que não cabe ("Documen…"); só nessa largura a letra diminui (Art. 30-A, no README) */
 @media (max-width:359px){.kf-nav-com-centro .kf-nav-it{padding-left:0;padding-right:0;letter-spacing:-.02em}.kf-nav-in.kf-nav-com-centro{grid-template-columns:.9fr 1.3fr 60px 1fr .8fr}.kf-nav-l{font-size:10px;overflow:visible;text-overflow:clip}
   :root{--borda:12px}.kf-titulo{font-size:30px}
@@ -643,8 +646,6 @@ body:not(.kf-com-guia):is([data-tela="doc"],[data-tela="quadro"]) .kf-toast{bott
 .in-alto{background:var(--am);color:#16171A;border-radius:28px;padding:24px 20px 20px}
 .tela > .in-alto{gap:0}
 .in-alto p{margin:0}
-.in-rot{font-size:18px;font-weight:600}
-.in-total{font-family:var(--kf-font-display);font-weight:900;font-size:clamp(40px,14vw,64px);letter-spacing:-.04em;line-height:1.05;white-space:nowrap}
 .in-frase{font-family:var(--kf-font-display);font-weight:900;font-size:clamp(32px,9.5vw,46px);letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 .in-apoio{font-size:16px;font-weight:500;padding-top:6px}
 .in-novo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
@@ -656,7 +657,6 @@ body:not(.kf-com-guia):is([data-tela="doc"],[data-tela="quadro"]) .kf-toast{bott
 .in-doc{display:flex;align-items:center;gap:12px;padding-right:14px}
 .in-abre,.in-ver{flex:1;min-width:0;border:0;background:none;text-align:left;padding:14px 0 14px 16px;display:flex;flex-direction:column;gap:1px}
 .in-abre b,.in-ver b{font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
-.in-val{font-family:var(--kf-font-display);font-weight:800;font-size:19px;line-height:1.25}
 .in-abre small,.in-ver small{font-size:14px;color:var(--apoio)}
 .in-passo{flex:none;min-width:104px}
 :is(.in-abre,.in-ver):active{background:var(--sup-2)}

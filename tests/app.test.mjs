@@ -941,7 +941,7 @@ test('5.4.0: o Mais com Seu trabalho, Ajuda e Ajustes; cada atalho abre a guia c
   await a.fechar();
 });
 
-test('8.1.0: o Início mostra o que há para receber e o que fazer agora, e cada passo abre a janela certa; começo vazio; quadro 3D fora', async () => {
+test('8.1.0: o Início mostra o que fazer agora, sem valores em dinheiro, e cada passo abre a janela certa; começo vazio; quadro 3D fora', async () => {
   const a = await aparelho(amb, { viewport: { width: 390, height: 844 } }); const p = a.page; await pronto(p);
   const tx = s => p.locator(s).innerText();
   assert.match(await tx('.in-alto'), /na hora da visita/, 'sem documento, a tela apresenta o app');
@@ -954,7 +954,9 @@ test('8.1.0: o Início mostra o que há para receber e o que fazer agora, e cada
     cria('orc', 'recebido', 'Pago', 68000, 5, { pagos: [{ id: uid(), v: 68000, em: Date.now() }] });
     salvarDocs(); salvarAjustes(); redesenhar();
   });
-  assert.match((await tx('.in-total')).replace(/\s/g, ' '), /^R\$ 760,00$/); assert.match((await tx('.in-apoio')).replace(/\s/g, ' '), /De 2 documentos\. R\$ 680,00 recebidos neste mês/);
+  assert.equal(await tx('.in-frase'), '4 trabalhos em andamento'); assert.equal(await tx('.in-apoio'), '2 para receber, 1 para terminar e 1 esperando resposta.');
+  assert.doesNotMatch(await tx('#conteudo'), /R\$|\d,\d\d/, 'nenhum valor em dinheiro no Início');
+  assert.deepEqual(await p.evaluate(() => { const am = 'rgb(255, 210, 31)'; return [...document.querySelectorAll('.kf-nav, .kf-nav *')].filter(e => getComputedStyle(e).backgroundColor === am).length; }), 0, 'barra de baixo sem amarelo');
   assert.deepEqual(await p.locator('.in-abre b').allInnerTexts(), ['Cobrança', 'Aprovado', 'Rascunho', 'Espera'], 'cobrar primeiro, depois o rascunho, depois o que espera');
   assert.deepEqual(await p.locator('.in-passo').allInnerTexts(), ['Receber', 'Receber', 'Enviar', 'Aprovou']);
   assert.equal(await p.locator('#conteudo svg, #conteudo img').count(), 0, 'o conteúdo do Início não tem ícones');

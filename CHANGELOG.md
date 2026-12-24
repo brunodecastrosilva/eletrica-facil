@@ -3,6 +3,13 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.1.1 · 2026-12-24
+
+- O Início não mostra mais nenhum valor em dinheiro, a pedido do Bruno. No alto fica quantos trabalhos estão em
+  andamento; os valores continuam em Documentos e em cada documento.
+- A barra de baixo e o trilho perderam o amarelo: o item atual fica na cor da tinta, com o rótulo mais forte e um traço
+  no alto, e o botão do meio é escuro (claro, no tema escuro).
+
 ## 8.1.0 · 2026-12-24
 
 Só a página inicial, refeita a pedido do Bruno, com foco no celular. O resto do app não muda.

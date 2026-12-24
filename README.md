@@ -37,7 +37,7 @@ os da família; o fluxo, o desenho das telas e os ícones são do eletricista.
 - **Receber.** QR code do Pix com o valor (a entrada primeiro; depois, o que falta) e Pix copia e cola. O pagamento
   pode entrar em partes; quando quita, o documento vira Recebido. Cada pagamento tem o seu **recibo**, em PDF (com o
   valor por extenso) ou em mensagem.
-- **Início (8.1.0).** No alto, quanto há para receber e os botões Novo orçamento, Relatório e Quadro. Embaixo, "Para fazer
+- **Início (8.1.0).** No alto, quantos trabalhos estão em andamento (sem valores em dinheiro, 8.1.1) e os botões Novo orçamento, Relatório e Quadro. Embaixo, "Para fazer
   agora": até cinco documentos em andamento, primeiro o que falta cobrar, cada um com o botão do próximo passo, que abre
   a janela certa. Sem documento, apresenta o app e oferece o exemplo e o guia. Sem ícones no conteúdo.
 - **Documentos.** O resumo (quanto há para receber, o que espera resposta, o que está aprovado para fazer e o recebido
@@ -205,8 +205,8 @@ O modo sem internet (service worker) funciona em `https` e em `localhost`.
 ## Interface
 
 - **Identidade (Código, Art. 56):** fundo neutro (`#F4F3EF` no claro, `#141518` no escuro), superfícies brancas ou
-  grafite e tinta quase preta; o amarelo de alta tensão (`#FFD21F`) só no destaque: a ação principal, o item atual da
-  navegação, o total aceso e o disjuntor. O que marca estado (chave, dia escolhido, chip escolhido, trilha) usa a tinta
+  grafite e tinta quase preta; o amarelo de alta tensão (`#FFD21F`) só no destaque: a ação principal (a barra e o trilho não
+  têm amarelo, 8.1.1), o total aceso e o disjuntor. O que marca estado (chave, dia escolhido, chip escolhido, trilha) usa a tinta
   no claro e o amarelo no escuro, para ter contraste. Janelas da cor da tela. Títulos e dinheiro em Red Hat Display; o
   texto em Atkinson Hyperlegible. As fontes são arquivos do app (`fonts/`, licença OFL; 5.18.0): nada vem do Google.
 - **Tamanhos de letra (5.18.0):** 34 e 28 nos títulos, 19 nos subtítulos, 17 e 16 no nome das linhas e no texto, 14 no
