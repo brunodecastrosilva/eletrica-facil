@@ -665,7 +665,7 @@ const PDF_FALSO = () => {
     text(s) { this.t.push(String(s)); } splitTextToSize(s) { return String(s).split('\n'); }
     addPage() { this.pg++; } getTextWidth(s) { return String(s).length * 2; } getNumberOfPages() { return this.pg; } output() { return new Blob(['%PDF-falso'], { type: 'application/pdf' }); }
   }
-  for (const m of ['setFont', 'setFontSize', 'setTextColor', 'setFillColor', 'setDrawColor', 'setLineWidth', 'rect', 'roundedRect', 'line', 'lines', 'addImage', 'setPage', 'setLineDashPattern', 'setLineJoin', 'triangle']) F.prototype[m] = function () {};
+  for (const m of ['setFont', 'setFontSize', 'setTextColor', 'setFillColor', 'setDrawColor', 'setLineWidth', 'rect', 'roundedRect', 'line', 'lines', 'addImage', 'setPage', 'setLineDashPattern', 'saveGraphicsState', 'restoreGraphicsState', 'setGState', 'GState', 'clip', 'discardPath', 'addFileToVFS', 'addFont']) F.prototype[m] = function () {};
   window.jspdf = { jsPDF: F };
 };
 test('documentos: o PDF do orçamento e do relatório, o recibo, o código do Pix (QR code, sem o símbolo do Pix) e a cópia de segurança', async () => {
@@ -1115,7 +1115,7 @@ test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com 
   const r = await p.evaluate(async () => {
     const q = getQuadro(rota().id), o = {}, tx = () => window.__pdf.t.join('\n');
     await montarQuadroPDF(q); o.tudo = tx(); o.pgs = window.__pdf.pg;
-    await montarQuadroPDF(q, ['etq']); o.etq = tx(); await montarQuadroPDF(q, ['tampa']); o.tampa = tx(); await montarQuadroPDF(q, ['tab']); o.tab = tx();
+    await montarQuadroPDF(q, ['etq']); o.etq = tx(); await montarQuadroPDF(q, ['tampa']); o.resumo = tx(); q.adv = 'norma'; await montarQuadroPDF(q, ['tampa']); o.tampa = tx(); q.adv = 'modelo'; await montarQuadroPDF(q, ['tab']); o.tab = tx();
     o.linhas = qdLinhasTabela(q).map(l => [l.rot, l.desc, l.disj || '', l.cond || '', l.tensao || '', l.dr || ''].join('|'));
     return o;
   });
@@ -1123,14 +1123,17 @@ test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com 
   const um = s => s.replace(/\s+/g, ' ');
   for (const t of ['Fileira 1 · 216 × 15 mm', 'Fileira 2 · 216 × 15 mm', 'Imprima em tamanho real (100%)', 'RESERVA', 'DPS', 'GERAL', '50 A', 'DR', '63 A', 'C1', 'C3', '20 A']) assert.ok(r.etq.includes(t), `as etiquetas sem "${t}"`);
   assert.ok(!/ADVERTÊNCIA|Circuito/.test(r.etq), 'as etiquetas saem sozinhas');
+  // 8.4.0: o texto de fábrica é o do modelo do Bruno; o da norma é uma escolha na janela da folha
+  for (const t of ['ADVERTÊNCIA', '1. Desarme de disjuntor', 'Nunca substitua o disjuntor por outro de corrente nominal maior sem antes substituir os condutores', '2. Dispositivo DR (diferencial-residual)', 'com risco de morte.', 'PERIGO', 'Carlos Pereira']) assert.ok(um(r.resumo).includes(t), `a tampa resumida sem "${t}"`);
+  assert.ok(!/NBR 5410|Quando um disjuntor/.test(r.resumo));
   // o texto da Advertência é o da norma, palavra por palavra (ABNT NBR 5410:2004, 6.5.4.10)
-  for (const t of ['ADVERTÊNCIA', 'item 6.5.4.10', '1. Quando um disjuntor ou fusível atua, desligando algum circuito ou a instalação inteira, a causa pode ser uma sobrecarga ou um curto-circuito. Desligamentos frequentes são sinal de sobrecarga. Por isso, NUNCA troque seus disjuntores ou fusíveis por outros de maior corrente (maior amperagem) simplesmente. Como regra, a troca de um disjuntor ou fusível por outro de maior corrente requer, antes, a troca dos fios e cabos elétricos, por outros de maior seção (bitola).',
+  for (const t of ['ADVERTÊNCIA', 'ABNT NBR 5410:2004, 6.5.4.10', '1. Quando um disjuntor ou fusível atua, desligando algum circuito ou a instalação inteira, a causa pode ser uma sobrecarga ou um curto-circuito. Desligamentos frequentes são sinal de sobrecarga. Por isso, NUNCA troque seus disjuntores ou fusíveis por outros de maior corrente (maior amperagem) simplesmente. Como regra, a troca de um disjuntor ou fusível por outro de maior corrente requer, antes, a troca dos fios e cabos elétricos, por outros de maior seção (bitola).',
     '2. Da mesma forma, NUNCA desative ou remova a chave automática de proteção contra choques elétricos (dispositivo DR), mesmo em caso de desligamentos sem causa aparente.', 'A DESATIVAÇÃO OU REMOÇÃO DA CHAVE SIGNIFICA A ELIMINAÇÃO DE MEDIDA PROTETORA CONTRA CHOQUES ELÉTRICOS E RISCO DE VIDA PARA OS USUÁRIOS DA INSTALAÇÃO.',
-    'PERIGO', 'Risco de choque elétrico', 'Apenas pessoas qualificadas podem abrir o quadro energizado.', 'Eletricista responsável · ', 'Carlos Pereira', '(11) 98765-4321', '176 × 91 mm', '141 × 63,5 mm']) assert.ok(um(r.tampa).includes(t), `a tampa sem "${t.slice(0, 60)}"`);
-  for (const t of ['Identificação dos circuitos · fixar na parte interna da tampa', 'Mariana Souza · Rua das Acácias, 120', 'Circuito', 'Descrição', 'Disjuntor', 'Condutor', 'Tensão', 'FILEIRA 2', 'Chuveiro da suíte', '2,5 mm²', '220 V', 'Sim', 'Manter esta tabela atualizada a cada alteração no quadro. Eletricista responsável: Carlos Pereira · (11) 98765-4321.']) assert.ok(um(r.tab).includes(t), `a tabela sem "${t}"`);
-  // a tabela: reservas vizinhas numa linha só, e o que sobra no fim da fileira conta como reserva
-  assert.deepEqual(r.linhas, ['RESERVA|Reserva · 1 módulo||||', 'DPS|Dispositivo de proteção contra surtos|1P|||', 'DPS|Dispositivo de proteção contra surtos|1P|||', 'DPS|Dispositivo de proteção contra surtos|1P|||', 'GERAL|Disjuntor geral|3P 50 A|||', 'DR|DR 30 mA|4P 63 A|||', 'RESERVA|Reserva · 1 módulo||||',
-    'C1|Chuveiro da suíte|1P 20 A|2,5 mm²|220 V|Sim', 'C2||1P 20 A|2,5 mm²|220 V|Sim', 'C3||1P 20 A|2,5 mm²|220 V|Sim', 'RESERVA|Reserva · 9 módulos||||']);
+    'PERIGO', 'Risco de choque elétrico', 'Apenas pessoas qualificadas podem abrir o quadro energizado.', 'Eletricista responsável', 'Carlos Pereira', '(11) 98765-4321', '176 × 91 mm', '141 × 63,5 mm']) assert.ok(um(r.tampa).includes(t), `a tampa sem "${t.slice(0, 60)}"`);
+  for (const t of ['Identificação dos circuitos · fixar na parte interna da tampa', 'Mariana Souza · Rua das Acácias, 120', 'Circuito', 'Descrição', 'Disjuntor', 'Condutor', 'Tensão', 'Chuveiro da suíte', '2,5 mm²', '220 V', 'Sim', 'Manter esta tabela atualizada a cada alteração no quadro. Eletricista responsável: Carlos Pereira · (11) 98765-4321.']) assert.ok(um(r.tab).includes(t), `a tabela sem "${t}"`);
+  // a tabela, como no modelo: uma linha por módulo de reserva, e o que sobra no fim da fileira conta como reserva
+  assert.deepEqual(r.linhas, ['RESERVA|Reserva|1P|||', 'DPS|Dispositivo de proteção contra surtos|1P|||', 'DPS|Dispositivo de proteção contra surtos|1P|||', 'DPS|Dispositivo de proteção contra surtos|1P|||', 'GERAL|Disjuntor geral|3P 50 A|||', 'DR|DR 30 mA|4P 63 A|||', 'RESERVA|Reserva|1P|||',
+    'C1|Chuveiro da suíte|1P 20 A|2,5 mm²|220 V|Sim', 'C2||1P 20 A|2,5 mm²|220 V|Sim', 'C3||1P 20 A|2,5 mm²|220 V|Sim', ...Array(9).fill('RESERVA|Reserva|1P|||')]);
   // sem o nome e o WhatsApp, a folha pede os seus dados antes (saem na tampa)
   await p.evaluate(() => { ajustes.nome = ''; salvarAjustes(); }); await p.click('#pe-qd [data-qprox="pdf"]'); await p.locator('.kf-dlg #el-nome').waitFor(); await fecharJanela(p);
   await p.evaluate(() => { ajustes.nome = 'Carlos Pereira'; salvarAjustes(); });
@@ -1183,8 +1186,12 @@ test('5.14.0: o quadro: descrições numa tela só, rótulo escolhido, mudar de 
   // medidas da etiqueta: 17,5 mm por módulo e 12 mm de altura valem na folha; a régua de 100 mm confere a impressão
   await p.click('#pe-qd [data-qprox="pdf"]'); await p.click('.kf-dlg [data-qmm="17.5"]'); await p.click('.kf-dlg [data-qalt="12"]');
   assert.deepEqual(await p.evaluate(() => { const q = getQuadro(rota().id); return [q.mm, q.alt, document.querySelector('.kf-dlg [data-qmm="17.5"]').getAttribute('aria-pressed')]; }), [17.5, 12, 'true']); await fecharJanela(p);
+  // 8.4.0: o texto da Advertência; a tira que cabe na folha em pé divide a página com a tampa, como no modelo
+  await p.click('#pe-qd [data-qprox="pdf"]'); await p.click('.kf-dlg [data-qadv="norma"]');
+  assert.deepEqual(await p.evaluate(() => [getQuadro(rota().id).adv, document.querySelector('.kf-dlg [data-qadv="modelo"]').getAttribute('aria-pressed')]), ['norma', 'false']); await fecharJanela(p);
+  assert.deepEqual(await p.evaluate(async () => { const n = []; for (const [mods, f] of [[10, 1], [10, 2], [10, 3], [12, 1]]) { await montarQuadroPDF(acertaQuadro({ id: 'x', mods, fileiras: Array.from({ length: f }, () => []), cliente: {} })); n.push(window.__pdf.pg); } return n; }), [2, 2, 3, 3]);
   const etq = await p.evaluate(async () => { await montarQuadroPDF(getQuadro(rota().id), ['etq']); return window.__pdf.t.join('\n'); });
-  for (const t of ['Fileira 1 · 210 × 12 mm', 'Cada módulo tem 17,5 mm; a tira, 12 mm de altura.', 'esta linha tem 100 mm', 'CH']) assert.ok(etq.includes(t), `as etiquetas sem "${t}"`);
+  for (const t of ['Fileira 1 · 210 × 12 mm', 'Esta linha mede 100 mm', 'CH']) assert.ok(etq.includes(t), `as etiquetas sem "${t}"`);
   assert.equal(etq.split('\n').filter(l => l === 'RESERVA').length, 3 + 7 + 11, 'cada módulo de reserva tem a sua etiqueta');
   // o guia tem o passo do quadro
   assert.ok(await p.evaluate(() => GUIA.some(g => /quadro/i.test(g.t))));

@@ -15,7 +15,7 @@ são desse período: os textos estão em `comum/`, como histórico, e não são 
 
 - **O quadro identificado (5.13.0).** Em Novo, **Quadro**: você diz quantos módulos tem cada fileira e o que há em cada
   posição (circuito, geral, DR, DPS, reserva ou outro; descrição, polos, corrente, condutor, tensão e DR). O app devolve
-  a folha em PDF: as etiquetas de cada fileira em tamanho real, a Advertência (texto da ABNT NBR 5410:2004, 6.5.4.10) e
+  a folha em PDF: as etiquetas de cada fileira em tamanho real, a Advertência (texto resumido ou o da ABNT NBR 5410:2004, 6.5.4.10; 8.4.0) e
   o Perigo da tampa e a tabela de circuitos. É só identificação: nenhuma conta de dimensionamento. O quadro nasce
   sozinho ou de um orçamento (Mais opções, Identificar o quadro) e fica em Documentos. Desde a 5.14.0: descrições de
   todos os circuitos numa tela só, rótulo escolhido, mudança de fileira, medidas da etiqueta (17,5 ou 18 mm; 9 a 18 mm
@@ -245,7 +245,7 @@ O modo sem internet (service worker) funciona em `https` e em `localhost`.
 | `index.html` | a página, a política de segurança de conteúdo e a ordem dos arquivos (os scripts esperam a página, com `defer`) |
 | `tema.js` | o tema escolhido, posto antes da primeira pintura (é o único script que não espera) |
 | `estilo.css` | cores e peças do app; botões, campos, janelas e avisos são os do Kit |
-| `fonts/` | as três fontes, só com as letras do português, e a licença OFL |
+| `fonts/` | as três fontes, só com as letras do português, e a licença OFL; os `pdf-*.ttf` são cortes delas para a folha do quadro em PDF (8.4.0) |
 | `icones.js` | os ícones (Lucide), gerado a partir de `icones/lucide` por `ferramentas/icones.mjs` |
 | `icones/lucide/` | os SVG da Lucide usados no app e a licença ISC |
 | `motor.js` | utilidades, banco de fábrica (categorias, ações, objetos e unidades), dados, contas, sincronização, janelas e rotas |

@@ -239,11 +239,12 @@ function janelaFolhaQd(q) {
       ${op('tampa', IC.escudo, 'Advertência e Perigo', 'As duas etiquetas da tampa, com o seu nome e telefone.')}
       ${op('tab', IC.docs, 'Tabela de circuitos', 'Para fixar na parte interna da tampa.')}
     </div>
+    <div class="kf-campo"><span class="kf-rotulo">Texto da Advertência</span>${segmento('Texto da Advertência', 'qadv', [['modelo', 'Resumido'], ['norma', 'Da NBR 5410']], q.adv)}<span class="kf-ajuda">A NBR 5410 (6.5.4.10) pede o texto dela, na íntegra, nos quadros de casas e apartamentos.</span></div>
     <div class="kf-campo"><span class="kf-rotulo">Largura de cada módulo na etiqueta</span>${segmento('Largura de cada módulo', 'qmm', [[18, '18 mm'], [17.5, '17,5 mm']], q.mm)}</div>
     <div class="kf-campo"><span class="kf-rotulo">Altura da etiqueta</span>${segmento('Altura da etiqueta', 'qalt', QD_ALTURAS.map(a => [a, a + ' mm']), q.alt)}<span class="kf-ajuda">A folha traz uma régua de 100 mm: se ela medir 100 mm no papel, a impressão saiu em tamanho real.</span></div>`,
     aoMontar: j => j.addEventListener('click', async e => {
-      const m = e.target.closest('[data-qmm],[data-qalt]');
-      if (m) { if (m.dataset.qmm) q.mm = +m.dataset.qmm; else q.alt = +m.dataset.qalt; tocarQuadro(q); $$(m.dataset.qmm ? '[data-qmm]' : '[data-qalt]', j).forEach(x => x.setAttribute('aria-pressed', String(x === m))); return; }
+      const m = e.target.closest('[data-qmm],[data-qalt],[data-qadv]');
+      if (m) { const k = ['qmm', 'qalt', 'qadv'].find(x => m.dataset[x]); if (k === 'qmm') q.mm = +m.dataset.qmm; else if (k === 'qalt') q.alt = +m.dataset.qalt; else q.adv = m.dataset.qadv; tocarQuadro(q); $$(`[data-${k}]`, j).forEach(x => x.setAttribute('aria-pressed', String(x === m))); return; }
       const b = e.target.closest('[data-qpdf]'); if (!b) return;
       const k = b.dataset.qpdf, suf = { tudo: '', etq: '-etiquetas', tampa: '-tampa', tab: '-circuitos' }[k];
       if (await gerarPDF(b, () => montarQuadroPDF(q, QD_PARTES[k]), `Quadro${suf}-${slug(q.cliente.nome || q.nome) || 'distribuicao'}.pdf`)) fecharJanela();
@@ -251,157 +252,179 @@ function janelaFolhaQd(q) {
 }
 
 /* ================= a folha em PDF =================
-   Modelo de etiquetas do Bruno (PDF de 26/11/2026): módulo de 18 mm, tira de 15 mm de altura, Advertência de 176 × 91 mm
-   e Perigo de 141 × 63,5 mm no corte. O texto da Advertência é o do item 6.5.4.10 da ABNT NBR 5410:2004, que pede essa
-   advertência nos quadros de instalações residenciais e análogas, de um jeito que não saia com facilidade (6.5.4.11). */
+   Igual ao modelo de etiquetas do Bruno (PDFs de 26/11/2026; 8.4.0), com as medidas tiradas dele: módulo de 18 mm, tira de
+   15 mm, Advertência de 176 × 91 mm e Perigo de 141 × 63,5 mm no corte, e as fontes do app dentro do arquivo.
+   A Advertência sai com o texto do modelo ou, à escolha, com o do item 6.5.4.10 da ABNT NBR 5410:2004, que pede esse texto
+   nos quadros de instalações residenciais e análogas, de um jeito que não saia com facilidade (6.5.4.11). */
 const QD_ADV = [
+  ['1. Desarme de disjuntor', 'O desarme de um disjuntor indica sobrecarga ou curto-circuito no circuito. Desarmes frequentes caracterizam sobrecarga. Nunca substitua o disjuntor por outro de corrente nominal maior sem antes substituir os condutores por outros de seção nominal adequada.'],
+  ['2. Dispositivo DR (diferencial-residual)', 'Nunca desative nem remova o dispositivo DR, mesmo em caso de desarme sem causa aparente. Desarmes frequentes, ou a impossibilidade de rearme, indicam falha de isolamento ou corrente de fuga, a ser localizada e corrigida por profissional qualificado. Sem o DR, a instalação perde a proteção contra choques elétricos, com risco de morte.'],
+];
+const QD_ADV_NORMA = [
   'Quando um disjuntor ou fusível atua, desligando algum circuito ou a instalação inteira, a causa pode ser uma sobrecarga ou um curto-circuito. Desligamentos frequentes são sinal de sobrecarga. Por isso, NUNCA troque seus disjuntores ou fusíveis por outros de maior corrente (maior amperagem) simplesmente. Como regra, a troca de um disjuntor ou fusível por outro de maior corrente requer, antes, a troca dos fios e cabos elétricos, por outros de maior seção (bitola).',
   'Da mesma forma, NUNCA desative ou remova a chave automática de proteção contra choques elétricos (dispositivo DR), mesmo em caso de desligamentos sem causa aparente. Se os desligamentos forem frequentes e, principalmente, se as tentativas de religar a chave não tiverem êxito, isso significa, muito provavelmente, que a instalação elétrica apresenta anomalias internas, que só podem ser identificadas e corrigidas por profissionais qualificados. A DESATIVAÇÃO OU REMOÇÃO DA CHAVE SIGNIFICA A ELIMINAÇÃO DE MEDIDA PROTETORA CONTRA CHOQUES ELÉTRICOS E RISCO DE VIDA PARA OS USUÁRIOS DA INSTALAÇÃO.',
 ];
 const QD_PERIGO = ['Risco de choque elétrico', 'Apenas pessoas qualificadas podem abrir o quadro energizado.'];
 const qdResponsavel = () => [ajustes.nome || ajustes.empresa, ajustes.fone ? fone(ajustes.fone) : ''].filter(Boolean);
-// as linhas da tabela: reservas vizinhas viram uma linha só, e o que sobra no fim da fileira conta como reserva
-function qdLinhasTabela(q) {
-  const R = qdRotulos(q), L = [];
-  q.fileiras.forEach((f, k) => {
-    const itens = [...f]; const livre = q.mods - qdUsados(f); for (let x = 0; x < livre; x++) itens.push({ tipo: 'reserva', polos: 1, livre: true });
-    let res = null;
-    itens.forEach(i => {
-      if (i.tipo === 'reserva') { if (res) res.n += i.polos; else L.push(res = { fileira: k, tipo: 'reserva', rot: 'RESERVA', n: i.polos }); return; }
-      res = null; L.push({ fileira: k, tipo: i.tipo, rot: R[i.id], desc: qdDesc(i), disj: qdDisj(i), cond: qdCond(i), tensao: qdTensao(i), dr: i.tipo === 'circ' ? (i.dr ? 'Sim' : 'Não') : '' });
-    });
-  });
-  L.forEach(l => { if (l.tipo === 'reserva') l.desc = l.n === 1 ? 'Reserva · 1 módulo' : `Reserva · ${l.n} módulos`; });
+// as posições da fileira como saem na folha: a reserva é uma por módulo, e o que sobra no fim da fileira conta como reserva
+function qdPosicoes(q, f) {
+  const L = f.flatMap(i => i.tipo === 'reserva' ? Array.from({ length: i.polos }, () => ({ tipo: 'reserva', polos: 1 })) : [i]);
+  for (let x = q.mods - qdUsados(f); x > 0; x--) L.push({ tipo: 'reserva', polos: 1 });
   return L;
 }
+function qdLinhasTabela(q) {
+  const R = qdRotulos(q);
+  return q.fileiras.flatMap((f, k) => qdPosicoes(q, f).map(i => i.tipo === 'reserva' ? { fileira: k, tipo: 'reserva', rot: 'RESERVA', desc: 'Reserva', disj: '1P' }
+    : { fileira: k, tipo: i.tipo, rot: R[i.id], desc: qdDesc(i), disj: qdDisj(i), cond: qdCond(i), tensao: qdTensao(i), dr: i.tipo === 'circ' ? (i.dr ? 'Sim' : 'Não') : '' }));
+}
+/* as fontes do app em TTF (o PDF não aceita WOFF2 nem fonte variável) e as duas imagens; ficam na memória depois da primeira folha */
+const QD_FONTES = [['pdf-titulo.ttf', 'Titulo', 'normal'], ['pdf-texto.ttf', 'Texto', 'normal'], ['pdf-texto-forte.ttf', 'Texto', 'bold']];
+let qdPecas = null;
+function carregarPecasQd() {
+  const b64 = async u => {
+    const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`);
+    const b = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let k = 0; k < b.length; k += 8192) s += String.fromCharCode(...b.subarray(k, k + 8192));
+    return btoa(s);
+  };
+  if (!qdPecas) qdPecas = Promise.all([...QD_FONTES.map(f => b64('fonts/' + f[0])), b64('icons/icon-192.png'), b64('icons/pdf-perigo.jpg')])
+    .then(L => ({ fontes: L.slice(0, 3), icone: 'data:image/png;base64,' + L[3], perigo: 'data:image/jpeg;base64,' + L[4] })).catch(e => { qdPecas = null; throw e; });
+  return qdPecas;
+}
 async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
-  const JsPDF = await carregarPDF();
-  const deitada = p => p === 'etq';
-  const doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: deitada(partes[0]) ? 'landscape' : 'portrait', compress: true });
-  const fonte = (tam, forte) => { doc.setFont('helvetica', forte ? 'bold' : 'normal'); doc.setFontSize(tam); };
-  const txt = (s, x, y, o = {}) => { fonte(o.tam || 10, o.forte); doc.setTextColor(...(o.cor || PC.tinta)); doc.text(pdfLimpo(s), x, y, { align: o.lado || 'left' }); };
-  const larg = (s, tam, forte) => { fonte(tam, forte); return doc.getTextWidth(pdfLimpo(s)); };
-  const quebra = (s, w, tam, forte) => { fonte(tam, forte); return doc.splitTextToSize(pdfLimpo(s), w); };
-  const lh = tam => tam * 0.3528 * 1.32;
-  const traco = sim => doc.setLineDashPattern(sim ? [1.2, 1.2] : [], 0);
-  const marca = (x, y, t) => { doc.setFillColor(...PC.volt); doc.roundedRect(x, y, t, t, t * 0.24, t * 0.24, 'F'); doc.setFillColor(...PC.tinta); pdfRaio(doc, x + t * 0.15, y + t * 0.15, t * 0.7); };
-  const legenda = (s, x, y) => txt(s, x, y, { tam: 8.2, forte: true, cor: PC.apoio });
-  const resp = qdResponsavel(), R = qdRotulos(q), hoje = dataBR(Date.now());
-  const BEGE = [238, 235, 227], CINZA = [140, 140, 140];
+  const [JsPDF, P] = await Promise.all([carregarPDF(), carregarPecasQd()]);
+  const mm = q.mm, alt = q.alt, M = 10, R = qdRotulos(q), hoje = dataBR(Date.now()), resp = qdResponsavel();
+  const num1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+  // cada fileira é uma tira; a mais larga que a folha deitada sai em partes, cortadas entre dois aparelhos
+  const porTira = Math.floor(281 / mm), tiras = [];
+  q.fileiras.forEach((f, k) => {
+    const T = [[]]; let u = 0;
+    qdPosicoes(q, f).forEach(i => { if (u + i.polos > porTira) { T.push([]); u = 0; } T[T.length - 1].push(i); u += i.polos; });
+    T.forEach((itens, n) => { const w = soma(itens.map(i => i.polos)) * mm; tiras.push({ itens, w, nome: `Fileira ${k + 1}${T.length > 1 ? `, parte ${n + 1} de ${T.length}` : ''} · ${num1(w)} × ${alt} mm` }); });
+  });
+  // em pé quando as tiras cabem na largura (a tampa entra na mesma folha, se houver altura); deitada quando não cabem
+  const deitada = Math.max(...tiras.map(t => t.w)) > 190, giro = p => p === 'etq' && deitada ? 'landscape' : 'portrait';
+  const doc = new JsPDF({ unit: 'mm', format: 'a4', orientation: giro(partes[0]), compress: true });
+  QD_FONTES.forEach(([arq, nome, estilo], k) => { doc.addFileToVFS(arq, P.fontes[k]); doc.addFont(arq, nome, estilo); });
 
-  const QD_MOD_MM = q.mm, QD_ALT_MM = q.alt, mmTx = v => String(Math.round(v * 10) / 10).replace('.', ',');
-  const etiquetas = () => {
-    const W = 297, H = 210, M = 8; let y = M;
-    marca(M, y, 7); txt(['Etiquetas', q.nome, q.cliente.nome, hoje].filter(Boolean).join(' · '), M + 10, y + 4.8, { tam: 9, cor: PC.apoio });
-    y += 12; txt(`Imprima em tamanho real (100%), sem ajustar à página. Cada módulo tem ${mmTx(QD_MOD_MM)} mm; a tira, ${QD_ALT_MM} mm de altura.`, M, y, { tam: 8.2, cor: PC.apoio });
-    // régua de conferência: 100 mm, com um traço a cada 10
-    const rx = W - M - 100; doc.setDrawColor(...PC.tinta); doc.setLineWidth(0.25); doc.line(rx, y - 1, rx + 100, y - 1); for (let k = 0; k <= 10; k++) doc.line(rx + k * 10, y - 1, rx + k * 10, y - (k % 5 ? 2.6 : 4));
-    txt('Confira com a régua: esta linha tem 100 mm', rx + 100, y - 5.4, { tam: 7.4, cor: PC.apoio, lado: 'right' }); y += 9;
-    const porTira = Math.floor((W - 2 * M) / QD_MOD_MM); // 15 módulos por tira, no máximo, na folha deitada
-    q.fileiras.forEach((f, k) => {
-      const itens = f.flatMap(i => i.tipo === 'reserva' ? Array.from({ length: i.polos }, () => ({ tipo: 'reserva', polos: 1 })) : [i]); for (let x = q.mods - qdUsados(f); x > 0; x--) itens.push({ tipo: 'reserva', polos: 1 });
-      // fileira mais larga que a folha: a tira sai em partes, cortadas entre dois aparelhos
-      const tiras = [[]]; let u = 0;
-      itens.forEach(i => { if (u + i.polos > porTira) { tiras.push([]); u = 0; } tiras[tiras.length - 1].push(i); u += i.polos; });
-      tiras.forEach((T, n) => {
-        if (y + QD_ALT_MM + 8 > H - M) { doc.addPage('a4', 'landscape'); y = M + 4; }
-        const mm = soma(T.map(i => i.polos)) * QD_MOD_MM;
-        legenda(`Fileira ${k + 1}${tiras.length > 1 ? `, parte ${n + 1} de ${tiras.length}` : ''} · ${mmTx(mm)} × ${QD_ALT_MM} mm`, M, y); y += 3;
-        let x = M;
-        T.forEach(i => {
-          const w = i.polos * QD_MOD_MM, a1 = QD_ALT_MM - 4;
-          doc.setLineWidth(0.3);
-          if (i.tipo === 'reserva') {
-            traco(true); doc.setDrawColor(...PC.tinta); doc.rect(x, y, w, QD_ALT_MM, 'S'); traco(false);
-            txt('RESERVA', x + w / 2, y + a1 / 2 + 1.1, { tam: 7.6, forte: true, cor: CINZA, lado: 'center' });
-          } else {
-            const fundo = i.tipo === 'geral' ? PC.tinta : i.tipo === 'dr' ? PC.volt : BEGE, cor = i.tipo === 'geral' ? [255, 255, 255] : PC.tinta, rot = R[i.id];
-            doc.setDrawColor(...PC.tinta); doc.setFillColor(...fundo); doc.rect(x, y, w, a1, 'FD'); doc.setFillColor(255, 255, 255); doc.rect(x, y + a1, w, QD_ALT_MM - a1, 'FD');
-            let tam = Math.min(17, a1 * 1.9); while (tam > 5 && larg(rot, tam, true) > w - 2) tam -= 0.5;
-            txt(rot, x + w / 2, y + a1 / 2 + tam * 0.3528 * 0.36, { tam, forte: true, cor, lado: 'center' });
-            if (i.amp) txt(`${i.amp} A`, x + w / 2, y + a1 + 2.9, { tam: 6.6, forte: true, lado: 'center' });
-          }
-          x += w;
-        });
-        y += QD_ALT_MM + 8;
-      });
+  const TINTA = [23, 23, 26], APOIO = [93, 96, 104], CORPO = [43, 45, 51], AMARELO = [255, 209, 31], BEGE = [237, 235, 227], CINZA = [140, 140, 140], CORTE = [140, 143, 150], BRANCO = [255, 255, 255];
+  const fonte = (tam, f) => { doc.setFont(f === 'titulo' ? 'Titulo' : 'Texto', f === 'forte' ? 'bold' : 'normal'); doc.setFontSize(tam); };
+  const limpo = s => pdfLimpo(s).replace(/\u00a0/g, ' ');
+  const txt = (s, x, y, tam, f = '', cor = TINTA, lado = 'left') => { fonte(tam, f); doc.setTextColor(...cor); doc.text(limpo(s), x, y, { align: lado }); };
+  const larg = (s, tam, f) => { fonte(tam, f); return doc.getTextWidth(limpo(s)); };
+  const cabe = (s, w, tam, f, min = 5) => { while (tam > min && larg(s, tam, f) > w) tam -= 0.2; return tam; };
+  const quebra = (s, w, tam, f) => { fonte(tam, f); return doc.splitTextToSize(limpo(s), w); };
+  const legenda = (s, y) => txt(s, M, y, 9.5, 'forte', APOIO);
+  const caixa = (x, y, w, h, cor) => { doc.setFillColor(...cor); doc.rect(x, y, w, h, 'F'); };
+  const linha = (x, y, w, esp = 0.3, cor = TINTA) => { doc.setDrawColor(...cor); doc.setLineWidth(esp); doc.line(x, y, x + w, y); };
+  const recorte = (desenho, dentro) => { doc.saveGraphicsState(); desenho(); doc.clip(); doc.discardPath(); dentro(); doc.restoreGraphicsState(); };
+  const icone = (x, y, t) => {
+    const r = t * 0.24;
+    [[0.04, 0.1, 0.12], [0, 0.04, 0.14]].forEach(([a, b, o]) => { doc.saveGraphicsState(); doc.setGState(new doc.GState({ opacity: o })); doc.setFillColor(...TINTA); doc.roundedRect(x + t * a, y + t * b, t, t, r, r, 'F'); doc.restoreGraphicsState(); });
+    recorte(() => doc.roundedRect(x, y, t, t, r, r, null), () => doc.addImage(P.icone, 'PNG', x, y, t, t, 'icone'));
+  };
+
+  /* ---------- as tiras ---------- */
+  function etiquetas() {
+    const W = deitada ? 297 : 210, H = deitada ? 210 : 297, passo = alt + 3 + (tiras.length > 5 ? 7 : 11);
+    // o pé: o aviso de imprimir em tamanho real e a régua de conferência, de 100 mm, com um traço a cada 10
+    const pe = () => {
+      const x = W - M - 100, y = H - 9; doc.setDrawColor(...APOIO); doc.setLineWidth(0.2); doc.line(x, y, x + 100, y);
+      for (let k = 0; k <= 10; k++) doc.line(x + k * 10, y, x + k * 10, y - (k % 5 ? 1.4 : 2.6));
+      txt('Esta linha mede 100 mm', x + 100, y - 4, 7.4, '', APOIO, 'right');
+      txt('Imprima em tamanho real (100%),', M, y - 3.4, 7.4, '', APOIO); txt('sem ajustar à página.', M, y, 7.4, '', APOIO);
+    };
+    icone(M, M, 9);
+    const cab = ['Etiquetas', q.nome, q.cliente.nome || resp[0], hoje].filter(Boolean).join(' · ');
+    txt(cab, 22, 15.8, cabe(cab, W - M - 22, 9, ''), '', APOIO); pe();
+    let y = 29;
+    tiras.forEach(t => {
+      if (y + 3 + alt > H - 18) { doc.addPage('a4', giro('etq')); y = 14; pe(); }
+      legenda(t.nome, y);
+      const ty = y + 3, a1 = alt * 0.73, e = alt / 15; let x = t.w > W - 2 * M ? (W - t.w) / 2 : M;
+      const desenha = i => {
+        const w = i.polos * mm, meio = x + w / 2;
+        doc.setDrawColor(...TINTA); doc.setLineWidth(0.3);
+        if (i.tipo === 'reserva') {
+          doc.setLineDashPattern([1, 0.8], 0); doc.rect(x, ty, w, alt, 'S'); doc.setLineDashPattern([], 0);
+          const tam = cabe('RESERVA', w - 1.6, 9.2 * Math.min(1, alt / 12), 'titulo'); txt('RESERVA', meio, ty + a1 / 2 + tam * 0.1235, tam, 'titulo', CINZA, 'center');
+        } else {
+          const rot = R[i.id];
+          caixa(x, ty, w, a1, i.tipo === 'geral' ? TINTA : i.tipo === 'dr' ? AMARELO : BEGE); caixa(x, ty + a1, w, alt - a1, BRANCO);
+          doc.rect(x, ty, w, alt, 'S'); doc.line(x, ty + a1, x + w, ty + a1);
+          const tam = cabe(rot, w - 2, 19.2 * e, 'titulo'); txt(rot, meio, ty + a1 / 2 + tam * 0.1235, tam, 'titulo', i.tipo === 'geral' ? BRANCO : TINTA, 'center');
+          if (i.amp) { const ta = 6.9 * Math.min(1, alt / 12); txt(`${i.amp} A`, meio, ty + a1 + (alt - a1) / 2 + ta * 0.119, ta, 'forte', TINTA, 'center'); }
+        }
+        x += w;
+      };
+      t.itens.forEach(desenha); y += passo;
     });
-  };
+    return y;
+  }
 
-  const zebra = (x, y, w, h) => {
-    doc.setFillColor(...PC.volt); doc.rect(x, y, w, h, 'F'); doc.setFillColor(...PC.tinta);
-    for (let a = x + h * 0.4; a + 2 * h <= x + w; a += h * 1.7) doc.lines([[h * 0.85, 0], [h, -h], [-h * 0.85, 0]], a, y + h, [1, 1], 'F', true);
-  };
-  const rodapeEtq = (x, y, w) => {
-    doc.setDrawColor(...PC.tinta); doc.setLineWidth(0.3); doc.line(x, y, x + w, y);
-    if (!resp.length) return;
-    const nome = resp[0], resto = resp[1] ? ' · ' + resp[1] : '', wR = larg(resto, 9), wN = larg(nome, 9, true);
-    txt(resto, x + w, y + 5, { tam: 9, lado: 'right' }); txt(nome, x + w - wR, y + 5, { tam: 9, forte: true, lado: 'right' });
-    txt('Eletricista responsável · ', x + w - wR - wN, y + 5, { tam: 9, cor: PC.apoio, lado: 'right' });
-  };
-  const tampa = () => {
-    const M = 14; let y = 16;
-    // Advertência: 176 × 91 mm no corte
-    const AW = 176, AH = 91, f = 3;
-    legenda(`Advertência · tampa do quadro · ${AW} × ${AH} mm no corte · texto da ABNT NBR 5410:2004, item 6.5.4.10`, M, y); y += 3;
-    doc.setLineWidth(0.2); doc.setDrawColor(...CINZA); traco(true); doc.rect(M, y, AW, AH, 'S'); traco(false);
-    const ix = M + f, iy = y + f, iw = AW - 2 * f, ih = AH - 2 * f;
-    zebra(ix, iy, iw, 3.6); doc.setDrawColor(...PC.tinta); doc.setLineWidth(0.4); doc.rect(ix, iy, iw, ih, 'S');
-    marca(ix + 7, iy + 8, 9); txt('ADVERTÊNCIA', ix + 19, iy + 15.6, { tam: 23, forte: true });
-    const cw = (iw - 14 - 8) / 2, topo = iy + 24, pe = iy + ih - 9, alto = pe - topo - 3;
-    let tam = 10.4, cols;
-    do { cols = QD_ADV.map((t, k) => quebra(`${k + 1}. ${t}`, cw, tam)); tam -= 0.2; } while (tam > 5.5 && Math.max(...cols.map(c => c.length)) * lh(tam + 0.2) > alto);
-    tam += 0.2;
-    cols.forEach((c, k) => c.forEach((l, n) => txt(l, ix + 7 + k * (cw + 8), topo + tam * 0.3528 + n * lh(tam), { tam })));
-    rodapeEtq(ix + 7, pe, iw - 14);
-    y += AH + 14;
-    // Perigo: 141 × 63,5 mm no corte
-    const PW = 141, PH = 63.5;
-    legenda(`Perigo · tampa do quadro · ${PW} × ${String(PH).replace('.', ',')} mm no corte`, M, y); y += 3;
-    doc.setLineWidth(0.2); doc.setDrawColor(...CINZA); traco(true); doc.rect(M, y, PW, PH, 'S'); traco(false);
-    const px = M + f, py = y + f, pw = PW - 2 * f, ph = PH - 2 * f;
-    zebra(px, py, pw, 3.6); doc.setDrawColor(...PC.tinta); doc.setLineWidth(0.4); doc.rect(px, py, pw, ph, 'S');
-    // o triângulo com o raio
-    const tx = px + 8, ty = py + 10, tl = 34, ta = tl * 0.86;
-    doc.setFillColor(...PC.volt); doc.setDrawColor(...PC.tinta); doc.setLineWidth(0.9); doc.setLineJoin('round'); doc.triangle(tx + tl / 2, ty, tx + tl, ty + ta, tx, ty + ta, 'FD'); doc.setLineJoin('miter');
-    doc.setFillColor(...PC.tinta); pdfRaio(doc, tx + tl / 2 - 6.5, ty + ta * 0.36, 13);
-    const cx = px + 50;
-    txt('PERIGO', cx, py + 21, { tam: 32, forte: true });
-    txt(QD_PERIGO[0], cx, py + 29.5, { tam: 14, forte: true });
-    quebra(QD_PERIGO[1], pw - 50 - 7, 10.5).forEach((l, n) => txt(l, cx, py + 36 + n * lh(10.5), { tam: 10.5 }));
-    rodapeEtq(px + 7, py + ph - 9, pw - 14);
-  };
+  /* ---------- a tampa: Advertência e Perigo ---------- */
+  const TAMPA_ALT = 173.5; // da legenda da Advertência ao corte do Perigo
+  function placa(y, w, h) { // o corte tracejado, a borda e a faixa listrada; devolve o canto de dentro
+    doc.setDrawColor(...CORTE); doc.setLineWidth(0.15); doc.setLineDashPattern([1, 1], 0); doc.rect(M, y, w, h, 'S'); doc.setLineDashPattern([], 0);
+    const x = M + 3, t = y + 3, iw = w - 6, ih = h - 6;
+    caixa(x, t, iw, 4, AMARELO);
+    recorte(() => doc.rect(x, t, iw, 4, null), () => { doc.setFillColor(...TINTA); for (let a = x - 4; a < x + iw; a += 5) doc.lines([[2.5, 0], [4, -4], [-2.5, 0]], a, t + 4, [1, 1], 'F', true); });
+    doc.setDrawColor(...TINTA); doc.setLineWidth(0.4); doc.rect(x, t, iw, ih, 'S');
+    // o pé da placa: o eletricista responsável, à direita
+    const py = t + ih - 9.5, px = x + 6.5, pw = iw - 13; linha(px, py, pw);
+    if (resp.length) {
+      const partes = [['Eletricista responsável', '', APOIO], [' · ', '', TINTA], [resp[0], 'forte', TINTA], ...(resp[1] ? [[` · ${resp[1]}`, '', TINTA]] : [])];
+      let tam = 9.9; const total = () => soma(partes.map(p => larg(p[0], tam, p[1]))); while (tam > 6 && total() > pw) tam -= 0.2;
+      let a = px + pw - total(); partes.forEach(p => { txt(p[0], a, py + 5.6, tam, p[1], p[2]); a += larg(p[0], tam, p[1]); });
+    }
+    return [x, t, iw, ih];
+  }
+  function tampa(y) {
+    const norma = q.adv === 'norma';
+    legenda(`Advertência · tampa do quadro · 176 × 91 mm no corte${norma ? ' · texto da ABNT NBR 5410:2004, 6.5.4.10' : ''}`, y);
+    let [x, t, iw] = placa(y + 3, 176, 91);
+    icone(x + 6.5, t + 9, 10.5); txt('ADVERTÊNCIA', x + 20, t + 17.7, 27, 'titulo');
+    const cw = 75, cx = k => x + 6.5 + k * 82;
+    if (norma) {
+      const topo = t + 26.5, fim = t + 72.6; let tam = 9.9, cols; const lh = () => tam * 0.45;
+      for (;; tam -= 0.1) { cols = QD_ADV_NORMA.map((s, k) => quebra(`${k + 1}. ${s}`, cw, tam)); if (tam <= 6 || topo + (Math.max(...cols.map(c => c.length)) - 1) * lh() <= fim) break; }
+      cols.forEach((c, k) => c.forEach((l, n) => txt(l, cx(k), topo + n * lh(), tam, '', CORPO)));
+    } else QD_ADV.forEach(([titulo, s], k) => { txt(titulo, cx(k), t + 27.9, 11.3, 'forte'); quebra(s, cw, 9.9).forEach((l, n) => txt(l, cx(k), t + 33.9 + n * 5.24, 9.9, '', CORPO)); });
+    y += 107;
+    legenda('Perigo · tampa do quadro · 141 × 63,5 mm no corte', y);
+    [x, t, iw] = placa(y + 3, 141, 63.5);
+    doc.addImage(P.perigo, 'JPEG', x + 6.5, t + 8.5, 37.5, 34.5, 'perigo');
+    txt('PERIGO', x + 49.5, t + 21.5, 32.6, 'titulo'); txt(QD_PERIGO[0], x + 49.5, t + 29.5, 14.2, 'forte');
+    quebra(QD_PERIGO[1], iw - 56, 9.9).forEach((l, n) => txt(l, x + 49.5, t + 36 + n * 5.24, 9.9, '', CORPO));
+  }
 
-  const tabela = () => {
-    const H = 297, M = 16, CW = 210 - 2 * M, L = qdLinhasTabela(q), comFileira = q.fileiras.length > 1;
-    const X = [0, 24, 100, 127, 151, 168].map(v => M + 2.5 + v), CAB = ['Circuito', 'Descrição', 'Disjuntor', 'Condutor', 'Tensão', 'DR'];
-    let y = M;
-    const cabecalho = () => { doc.setFillColor(...PC.tinta); doc.roundedRect(M, y, CW, 8, 1.6, 1.6, 'F'); CAB.forEach((c, k) => txt(c, X[k], y + 5.4, { tam: 8.4, forte: true, cor: [255, 255, 255] })); y += 8; };
-    legenda('Identificação dos circuitos · fixar na parte interna da tampa', M, y); y += 4.5;
-    marca(M, y, 8); txt(q.nome, M + 11, y + 6.2, { tam: 15, forte: true }); y += 12;
+  /* ---------- a tabela de circuitos ---------- */
+  function tabela() {
+    const H = 297, CW = 190, X = [2.5, 24.5, 96.5, 120.5, 144.5, 166.5].map(v => M + v), h0 = 7.4;
+    let y = 27;
+    legenda('Identificação dos circuitos · fixar na parte interna da tampa', 14);
+    icone(M, 17, 7); txt(q.nome, 19, 22.3, cabe(q.nome, 181, 13, 'titulo'), 'titulo');
     const local = [q.cliente.nome, q.cliente.end].filter(Boolean).join(' · ');
-    if (local) { quebra(local, CW, 9.2).forEach(l => { txt(l, M, y, { tam: 9.2, cor: PC.apoio }); y += lh(9.2); }); y += 1.5; }
+    if (local) { quebra(local, CW, 8.6).forEach(l => { txt(l, M, y + 2.2, 8.6, '', APOIO); y += 4.2; }); y += 1.4; }
+    const cabecalho = () => { doc.setFillColor(...TINTA); doc.roundedRect(M, y, CW, h0, 1.5, 1.5, 'F'); ['Circuito', 'Descrição', 'Disjuntor', 'Condutor', 'Tensão', 'DR'].forEach((c, k) => txt(c, X[k], y + 5, 8.6, 'forte', BRANCO)); y += h0; };
     cabecalho();
-    let fAtual = -1, par = false;
-    L.forEach(l => {
-      const D = quebra(l.desc || '', X[2] - X[1] - 3, 9.2), h = Math.max(7.2, D.length * lh(9.2) + 3.2);
-      const novaF = comFileira && l.fileira !== fAtual;
-      if (y + h + (novaF ? 6 : 0) > H - 24) { doc.addPage('a4', 'portrait'); y = M; cabecalho(); }
-      if (novaF) { fAtual = l.fileira; txt(`FILEIRA ${l.fileira + 1}`, X[0], y + 4.6, { tam: 7.2, forte: true, cor: PC.apoio }); y += 6; par = false; }
-      if (l.tipo === 'dr') { doc.setFillColor(255, 244, 204); doc.rect(M, y, CW, h, 'F'); } else if (par) { doc.setFillColor(...PC.suave); doc.rect(M, y, CW, h, 'F'); }
-      par = !par;
-      const base = y + 4.9, fraco = l.tipo === 'reserva' ? { cor: PC.apoio } : {};
-      txt(l.rot, X[0], base, { tam: 9.2, forte: true, ...fraco });
-      D.forEach((t, n) => txt(t, X[1], base + n * lh(9.2), { tam: 9.2, ...fraco }));
-      [l.disj, l.cond, l.tensao, l.dr].forEach((v, n) => { if (v) txt(v, X[n + 2], base, { tam: 9.2 }); });
-      y += h; doc.setDrawColor(...PC.linha); doc.setLineWidth(0.2); doc.line(M, y, M + CW, y);
+    qdLinhasTabela(q).forEach((l, n) => {
+      const D = quebra(l.desc || '', X[2] - X[1] - 3, 8.6), h = h0 + (Math.max(1, D.length) - 1) * 4;
+      if (y + h > H - 18) { doc.addPage('a4', 'portrait'); y = 12; cabecalho(); }
+      if (l.tipo === 'dr') caixa(M, y, CW, h, [255, 243, 204]); else if (n % 2) caixa(M, y, CW, h, [245, 242, 240]);
+      txt(l.rot, X[0], y + 5, cabe(l.rot, 20.5, 8.8, 'titulo'), 'titulo');
+      D.forEach((s, k) => txt(s, X[1], y + 5 + k * 4, 8.6));
+      [l.disj, l.cond, l.tensao, l.dr].forEach((v, k) => { if (v) txt(v, X[k + 2], y + 5, 8.6); });
+      y += h; linha(M, y, CW, 0.15, [224, 222, 214]);
     });
-    y += 6;
-    const nota = `Manter esta tabela atualizada a cada alteração no quadro.${resp.length ? ` Eletricista responsável: ${resp.join(' · ')}.` : ''} ${hoje}.`;
-    quebra(nota, CW, 8.2).forEach(l => { if (y > H - 14) { doc.addPage('a4', 'portrait'); y = M; } txt(l, M, y, { tam: 8.2, cor: PC.apoio }); y += lh(8.2); });
-  };
+    const nota = `Manter esta tabela atualizada a cada alteração no quadro.${resp.length ? ` Eletricista responsável: ${resp.join(' · ')}.` : ''} Emitida em ${hoje}.`;
+    y += 6; quebra(nota, CW, 8).forEach(l => { txt(l, M, y, 8, '', APOIO); y += 4; });
+  }
 
-  const fazer = { etq: etiquetas, tampa, tab: tabela };
-  partes.forEach((p, n) => { if (n) doc.addPage('a4', deitada(p) ? 'landscape' : 'portrait'); fazer[p](); });
+  let livre = 0; // onde a tampa começa, quando sobra altura na folha das tiras
+  partes.forEach((p, n) => {
+    const junto = p === 'tampa' && livre && livre + TAMPA_ALT <= 279;
+    if (n && !junto) doc.addPage('a4', giro(p));
+    if (p === 'etq') { const y = etiquetas(); livre = deitada ? 0 : y; } else if (p === 'tampa') tampa(junto ? livre : 14); else tabela();
+  });
   return doc.output('blob');
 }

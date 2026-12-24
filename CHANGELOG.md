@@ -3,6 +3,15 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.4.0 · 2026-12-24
+
+- A folha do quadro sai igual ao modelo de etiquetas do Bruno (PDFs de 26/11/2026): as fontes do app dentro do PDF, o
+  ícone, o triângulo de Perigo em relevo, a faixa listrada e a tabela com uma linha por posição.
+- As tiras de até 190 mm saem na folha em pé e dividem a página com a Advertência e o Perigo; as mais largas, deitadas.
+- O texto da Advertência é escolhido na janela da folha: o resumido, que é o de fábrica, ou o da NBR 5410 (6.5.4.10),
+  na íntegra.
+- A régua de 100 mm e o aviso de imprimir em tamanho real foram para o pé da folha.
+
 ## 8.3.0 · 2026-12-24
 
 - O app não usa mais o Firebase, por decisão do Bruno. Saíram o banco das avaliações, o reCAPTCHA do Google e tudo o que
