@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '8.9.1';
+const VERSAO = '8.10.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -356,7 +356,8 @@ const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').leng
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
 // só as da versão atual: é o que o Kit mostra. As anteriores estão no CHANGELOG.md
-const NOVIDADES = [{ versao: '8.9.1', itens: [
+const NOVIDADES = [{ versao: '8.10.0', itens: [
+  'A Advertência da tampa sai com a letra maior, e o PDF já pede para imprimir em tamanho real.',
   'Na folha do quadro, você escolhe: numa folha só ou separadas, e com ou sem a etiqueta RESERVA nas pontas.',
   'A folha do quadro sai inteira numa página só, quando cabe: etiquetas, avisos e legenda.',
   'A folha do quadro traz uma legenda para colar na tampa, ao lado dos avisos: o que é C1, C2, C3.',

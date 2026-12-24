@@ -666,7 +666,7 @@ const PDF_FALSO = () => {
     text(s) { this.t.push(String(s)); } splitTextToSize(s) { return String(s).split('\n'); }
     addPage() { this.pg++; } getTextWidth(s) { return String(s).length * 2; } getNumberOfPages() { return this.pg; } output() { return new Blob(['%PDF-falso'], { type: 'application/pdf' }); }
   }
-  for (const m of ['setFont', 'setFontSize', 'setTextColor', 'setFillColor', 'setDrawColor', 'setLineWidth', 'rect', 'roundedRect', 'line', 'lines', 'addImage', 'setPage', 'setLineDashPattern', 'saveGraphicsState', 'restoreGraphicsState', 'setGState', 'GState', 'clip', 'discardPath', 'addFileToVFS', 'addFont']) F.prototype[m] = function () {};
+  for (const m of ['setFont', 'setFontSize', 'setTextColor', 'setFillColor', 'setDrawColor', 'setLineWidth', 'rect', 'roundedRect', 'line', 'lines', 'addImage', 'setPage', 'setLineDashPattern', 'saveGraphicsState', 'restoreGraphicsState', 'setGState', 'GState', 'clip', 'discardPath', 'addFileToVFS', 'addFont', 'viewerPreferences']) F.prototype[m] = function () {};
   window.jspdf = { jsPDF: F };
 };
 test('documentos: o PDF do orçamento e do relatório, o recibo, o código do Pix (QR code, sem o símbolo do Pix) e a cópia de segurança', async () => {
@@ -1167,7 +1167,7 @@ test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com 
   // o texto da Advertência é o da norma, palavra por palavra (ABNT NBR 5410:2004, 6.5.4.10)
   for (const t of ['ADVERTÊNCIA', 'ABNT NBR 5410:2004, 6.5.4.10', '1. Quando um disjuntor ou fusível atua, desligando algum circuito ou a instalação inteira, a causa pode ser uma sobrecarga ou um curto-circuito. Desligamentos frequentes são sinal de sobrecarga. Por isso, NUNCA troque seus disjuntores ou fusíveis por outros de maior corrente (maior amperagem) simplesmente. Como regra, a troca de um disjuntor ou fusível por outro de maior corrente requer, antes, a troca dos fios e cabos elétricos, por outros de maior seção (bitola).',
     '2. Da mesma forma, NUNCA desative ou remova a chave automática de proteção contra choques elétricos (dispositivo DR), mesmo em caso de desligamentos sem causa aparente.', 'A DESATIVAÇÃO OU REMOÇÃO DA CHAVE SIGNIFICA A ELIMINAÇÃO DE MEDIDA PROTETORA CONTRA CHOQUES ELÉTRICOS E RISCO DE VIDA PARA OS USUÁRIOS DA INSTALAÇÃO.',
-    'PERIGO', 'Risco de choque elétrico', 'Apenas pessoas qualificadas podem abrir o quadro energizado.', 'Eletricista responsável', 'Carlos Pereira', '(11) 98765-4321', '176 × 91 mm', '141 × 63,5 mm']) assert.ok(um(r.tampa).includes(t), `a tampa sem "${t.slice(0, 60)}"`);
+    'PERIGO', 'Risco de choque elétrico', 'Apenas pessoas qualificadas podem abrir o quadro energizado.', 'Eletricista responsável', 'Carlos Pereira', '(11) 98765-4321', 'Advertência · tampa do quadro · 176 ×', '141 × 63,5 mm']) assert.ok(um(r.tampa).includes(t), `a tampa sem "${t.slice(0, 60)}"`);
   for (const t of ['LEGENDA', 'Legenda · parte interna da tampa · 176 ×', 'C1', 'Chuveiro da suíte', 'Desliga todos os circuitos']) assert.ok(um(r.leg).includes(t), `a legenda sem "${t}"`);
   assert.ok(!/RESERVA|Condutor|Tensão|mm²|\d A\b/.test(r.leg), 'a legenda não traz reserva, corrente, condutor nem tensão');
   assert.deepEqual(r.linhas, ['DPS|Proteção contra surtos', 'GERAL|Desliga todos os circuitos', 'DR|Proteção contra choques', 'C1|Chuveiro da suíte', 'C2|', 'C3|']);

@@ -3,6 +3,12 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.10.0 · 2026-12-24
+
+- A letra da Advertência cresceu: até 11,5 pontos, e nunca menos de 9,5 (o texto da norma saía com 8,5). Os dois itens ficam um
+  embaixo do outro, na largura toda, e a altura do adesivo acompanha o texto.
+- O PDF do quadro pede ao leitor para imprimir em tamanho real, sem "ajustar à página", que encolhia as etiquetas.
+
 ## 8.9.1 · 2026-12-24
 
 - A folha única aceita tiras de até 180 mm deitadas (dez módulos de 18 mm). Antes, esse quadro gastava duas folhas.
