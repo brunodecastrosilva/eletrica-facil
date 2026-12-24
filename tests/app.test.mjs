@@ -1126,7 +1126,7 @@ test('8.6.0: no computador o arquivo vai para os downloads, sem a janela Compart
   assert.deepEqual(a.erros, []); await a.fechar();
 });
 
-test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com o texto da NBR 5410 (6.5.4.10), Perigo e tabela de circuitos; nasce de um orçamento com o cliente e o endereço; cópia de segurança e sincronização', async () => {
+test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com o texto da NBR 5410 (6.5.4.10), Perigo e legenda; nasce de um orçamento com o cliente e o endereço; cópia de segurança e sincronização', async () => {
   const gh = githubFalso();
   const a = await aparelho(amb, { antes: PDF_FALSO, github: gh }); const p = a.page; await pronto(p);
   // do orçamento: Mais opções, Identificar o quadro; o cliente e o endereço vêm do documento
@@ -1144,15 +1144,20 @@ test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com 
   await p.click('#conteudo [data-qfila]'); await somarNoQuadro(p, 1, 'circ', { dr: true, desc: 'Chuveiro da suíte' }); await somarNoQuadro(p, 1, 'circ', { n: 2 });
   await p.locator('.kf-dlg').waitFor({ state: 'detached' });
   // o pé gera a folha; as quatro opções; cada parte sai com o seu conteúdo
-  await p.click('#pe-qd [data-qprox="pdf"]'); assert.deepEqual(await p.locator('.kf-dlg [data-qpdf]').evaluateAll(B => B.map(b => b.dataset.qpdf)), ['tudo', 'etq', 'tampa', 'tab']); await fecharJanela(p);
+  await p.click('#pe-qd [data-qprox="pdf"]'); assert.deepEqual(await p.locator('.kf-dlg [data-qpdf]').evaluateAll(B => B.map(b => b.dataset.qpdf)), ['tudo', 'etq', 'tampa', 'leg']); await fecharJanela(p);
   const r = await p.evaluate(async () => {
     const q = getQuadro(rota().id), o = {}, tx = () => window.__pdf.t.join('\n');
     await montarQuadroPDF(q); o.tudo = tx(); o.pgs = window.__pdf.pg;
-    await montarQuadroPDF(q, ['etq']); o.etq = tx(); await montarQuadroPDF(q, ['tampa']); o.resumo = tx(); q.adv = 'norma'; await montarQuadroPDF(q, ['tampa']); o.tampa = tx(); q.adv = 'modelo'; await montarQuadroPDF(q, ['tab']); o.tab = tx();
-    o.linhas = qdLinhasTabela(q).map(l => [l.rot, l.desc, l.dr || ''].join('|'));
+    await montarQuadroPDF(q, ['etq']); o.etq = tx(); await montarQuadroPDF(q, ['tampa']); o.resumo = tx(); q.adv = 'norma'; await montarQuadroPDF(q, ['tampa']); o.tampa = tx(); q.adv = 'modelo'; await montarQuadroPDF(q, ['leg']); o.leg = tx();
+    o.linhas = qdLegenda(q).map(l => l.rot + '|' + l.desc);
+    // circuitos seguidos e iguais se juntam; a nota do DR só sai quando uns têm e outros não
+    const z = acertaQuadro({ mods: 12, fileiras: [[{ tipo: 'circ', dr: true, desc: 'Bomba' }, { tipo: 'circ', desc: 'Sem uso' }, { tipo: 'circ', desc: 'Sem uso' }, { tipo: 'circ', desc: 'Sem uso' }, { tipo: 'circ', dr: true, desc: 'Sala' }, { tipo: 'circ', dr: true, desc: 'Sala' }]] });
+    o.junta = [qdLegenda(z).map(l => l.rot + '|' + l.desc), qdSemDR(z), qdSemDR(q)];
+    // um quadro enorme, com todos os circuitos descritos, sai inteiro, em mais de um adesivo
+    const G = acertaQuadro({ mods: 36, fileiras: Array.from({ length: 6 }, (_, f) => Array.from({ length: 36 }, (_, k) => ({ tipo: 'circ', desc: `Circuito ${f}-${k}` }))) }); await montarQuadroPDF(G, ['leg']); o.grande = [window.__pdf.t.filter(s => /^Circuito \d-/.test(s)).length, window.__pdf.pg];
     return o;
   });
-  assert.equal(r.pgs, 3, 'etiquetas, tampa e tabela: três páginas');
+  assert.equal(r.pgs, 2, 'as etiquetas numa folha; os avisos e a legenda na outra');
   const um = s => s.replace(/\s+/g, ' ');
   for (const t of ['Fileira 1 · 216 × 15 mm', 'Fileira 2 · 216 × 15 mm', 'Imprima em tamanho real (100%)', 'RESERVA', 'DPS', 'GERAL', 'DR', 'C1', 'C3']) assert.ok(r.etq.includes(t), `as etiquetas sem "${t}"`);
   assert.ok(!/^\d+ A$/m.test(r.etq), 'a etiqueta não traz a corrente'); assert.ok(!/ADVERTÊNCIA|Circuito/.test(r.etq), 'as etiquetas saem sozinhas');
@@ -1163,11 +1168,11 @@ test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com 
   for (const t of ['ADVERTÊNCIA', 'ABNT NBR 5410:2004, 6.5.4.10', '1. Quando um disjuntor ou fusível atua, desligando algum circuito ou a instalação inteira, a causa pode ser uma sobrecarga ou um curto-circuito. Desligamentos frequentes são sinal de sobrecarga. Por isso, NUNCA troque seus disjuntores ou fusíveis por outros de maior corrente (maior amperagem) simplesmente. Como regra, a troca de um disjuntor ou fusível por outro de maior corrente requer, antes, a troca dos fios e cabos elétricos, por outros de maior seção (bitola).',
     '2. Da mesma forma, NUNCA desative ou remova a chave automática de proteção contra choques elétricos (dispositivo DR), mesmo em caso de desligamentos sem causa aparente.', 'A DESATIVAÇÃO OU REMOÇÃO DA CHAVE SIGNIFICA A ELIMINAÇÃO DE MEDIDA PROTETORA CONTRA CHOQUES ELÉTRICOS E RISCO DE VIDA PARA OS USUÁRIOS DA INSTALAÇÃO.',
     'PERIGO', 'Risco de choque elétrico', 'Apenas pessoas qualificadas podem abrir o quadro energizado.', 'Eletricista responsável', 'Carlos Pereira', '(11) 98765-4321', '176 × 91 mm', '141 × 63,5 mm']) assert.ok(um(r.tampa).includes(t), `a tampa sem "${t.slice(0, 60)}"`);
-  for (const t of ['Identificação dos circuitos · fixar na parte interna da tampa', 'Mariana Souza · Rua das Acácias, 120', 'Circuito', 'Descrição', 'Chuveiro da suíte', 'Sim', 'Manter esta tabela atualizada a cada alteração no quadro. Eletricista responsável: Carlos Pereira · (11) 98765-4321.']) assert.ok(um(r.tab).includes(t), `a tabela sem "${t}"`);
-  // a tabela, como no modelo: uma linha por módulo de reserva, e o que sobra no fim da fileira conta como reserva
-  assert.ok(!/Disjuntor\n|Condutor|Tensão|mm²|\d A\b/.test(r.tab), 'a tabela não traz corrente, condutor nem tensão');
-  assert.deepEqual(r.linhas, ['RESERVA|Reserva|', 'DPS|Dispositivo de proteção contra surtos|', 'DPS|Dispositivo de proteção contra surtos|', 'DPS|Dispositivo de proteção contra surtos|', 'GERAL|Disjuntor geral|', 'DR|Proteção contra choques elétricos|', 'RESERVA|Reserva|',
-    'C1|Chuveiro da suíte|Sim', 'C2||Sim', 'C3||Sim', ...Array(9).fill('RESERVA|Reserva|')]);
+  for (const t of ['LEGENDA', 'Legenda · parte interna da tampa · 176 ×', 'C1', 'Chuveiro da suíte', 'Desliga todos os circuitos']) assert.ok(um(r.leg).includes(t), `a legenda sem "${t}"`);
+  assert.ok(!/RESERVA|Condutor|Tensão|mm²|\d A\b/.test(r.leg), 'a legenda não traz reserva, corrente, condutor nem tensão');
+  assert.deepEqual(r.linhas, ['DPS|Proteção contra surtos', 'GERAL|Desliga todos os circuitos', 'DR|Proteção contra choques', 'C1|Chuveiro da suíte', 'C2|', 'C3|']);
+  assert.deepEqual(r.junta, [['C1|Bomba', 'C2 a C4|Sem uso', 'C5 e C6|Sala'], ['C2', 'C3', 'C4'], []]);
+  assert.equal(r.grande[0], 216, 'nenhum circuito fica de fora'); assert.ok(r.grande[1] > 1);
   // sem o nome e o WhatsApp, a folha pede os seus dados antes (saem na tampa)
   await p.evaluate(() => { ajustes.nome = ''; salvarAjustes(); }); await p.click('#pe-qd [data-qprox="pdf"]'); await p.locator('.kf-dlg #el-nome').waitFor(); await fecharJanela(p);
   await p.evaluate(() => { ajustes.nome = 'Carlos Pereira'; salvarAjustes(); });
@@ -1223,7 +1228,7 @@ test('5.14.0: o quadro: descrições numa tela só, rótulo escolhido, mudar de 
   // 8.4.0: o texto da Advertência; a tira que cabe na folha em pé divide a página com a tampa, como no modelo
   await p.click('#pe-qd [data-qprox="pdf"]'); await p.click('.kf-dlg [data-qadv="norma"]');
   assert.deepEqual(await p.evaluate(() => [getQuadro(rota().id).adv, document.querySelector('.kf-dlg [data-qadv="modelo"]').getAttribute('aria-pressed')]), ['norma', 'false']); await fecharJanela(p);
-  assert.deepEqual(await p.evaluate(async () => { const n = []; for (const [mods, f] of [[10, 1], [10, 2], [10, 3], [12, 1]]) { await montarQuadroPDF(acertaQuadro({ id: 'x', mods, fileiras: Array.from({ length: f }, () => []), cliente: {} })); n.push(window.__pdf.pg); } return n; }), [2, 2, 3, 3]);
+  assert.deepEqual(await p.evaluate(async () => { const n = []; for (const [mods, f] of [[10, 1], [10, 2], [10, 3], [12, 1]]) { await montarQuadroPDF(acertaQuadro({ id: 'x', mods, fileiras: Array.from({ length: f }, () => [{ tipo: 'circ', desc: 'Sala' }]), cliente: {} })); n.push(window.__pdf.pg); } return n; }), [2, 2, 2, 2], 'a legenda divide a folha com os avisos quando cabe');
   const etq = await p.evaluate(async () => { await montarQuadroPDF(getQuadro(rota().id), ['etq']); return window.__pdf.t.join('\n'); });
   for (const t of ['Fileira 1 · 210 × 12 mm', 'Esta linha mede 100 mm', 'CH']) assert.ok(etq.includes(t), `as etiquetas sem "${t}"`);
   assert.equal(etq.split('\n').filter(l => l === 'RESERVA').length, 3 + 7 + 11, 'cada módulo de reserva tem a sua etiqueta');

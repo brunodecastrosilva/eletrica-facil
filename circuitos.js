@@ -1,6 +1,6 @@
 /* Elétrica Fácil 5.13 · o quadro de distribuição identificado: as telas e a folha em PDF.
    O eletricista diz quantos módulos tem cada fileira e o que há em cada posição; o app devolve o que vai colado no
-   quadro: as etiquetas de cada fileira, em tamanho real, a Advertência e o Perigo da tampa e a tabela de circuitos.
+   quadro: as etiquetas de cada fileira, em tamanho real, a Advertência, o Perigo e a legenda da tampa.
    É só identificação: o app não calcula nem confere nada (Regras do app, Arts. 14 e 18).
    Os dados e os nomes (QD_TIPO, acertaQuadro, qdRotulos…) estão em motor.js. */
 'use strict';
@@ -110,7 +110,7 @@ function janelaTamanhoQd(q) {
     }) });
 }
 function janelaLocalQd(q) {
-  janela({ titulo: 'Quadro e local', sub: 'Saem no alto da tabela de circuitos.',
+  janela({ titulo: 'Quadro e local', sub: 'O nome do quadro sai na legenda; o do cliente, no alto da folha.',
     corpo: `${campo('ql-nome', 'Nome do quadro', entrada('ql-nome', q.nome === 'Quadro de distribuição' ? '' : q.nome, 'maxlength="40" placeholder="Ex.: Quadro da cozinha"'))}
       ${campo('ql-cli', 'Cliente', entrada('ql-cli', q.cliente.nome, 'autocapitalize="words" placeholder="Ex.: Mariana Souza"'))}
       ${campo('ql-end', 'Endereço', entrada('ql-end', q.cliente.end, 'placeholder="Rua, número, bairro e cidade"'))}`,
@@ -135,9 +135,9 @@ function janelaItemQd(q, k, item) {
       : `${qdFaixa(q, k, R, item.id)}<div class="qi-mover"><button type="button" class="kf-btn kf-sec kf-p" data-qmv="-1"${f.indexOf(item) === 0 ? ' disabled' : ''}>${IC.voltar}Para a esquerda</button><button type="button" class="kf-btn kf-sec kf-p" data-qmv="1"${f.indexOf(item) === f.length - 1 ? ' disabled' : ''}>Para a direita${IC.seta}</button></div>`}
       ${t === 'outro' ? campo('qi-rot', 'O que vai escrito na etiqueta', entrada('qi-rot', e.rot, 'maxlength="8" autocapitalize="characters" placeholder="Ex.: TIMER"')) : ''}
       ${t === 'circ' && !(novo && n > 1) ? campo('qi-rot', 'Rótulo na etiqueta', entrada('qi-rot', e.rot, `maxlength="8" autocapitalize="characters" placeholder="${nAuto}"`), `Em branco, o app numera sozinho: ${nAuto}.`) : ''}
-      ${t !== 'reserva' ? campo('qi-desc', 'Descrição', entrada('qi-desc', e.desc, `maxlength="60" placeholder="${t === 'circ' ? 'Ex.: Tomadas da cozinha' : esc(QD_TIPO[t].desc) || 'Ex.: Contator da bomba'}"`), t === 'circ' ? 'É o que o morador lê na tabela para achar o disjuntor.' : '') : '<p class="kf-ajuda">Espaço livre no trilho. Na etiqueta, cada módulo sai tracejado, com a palavra RESERVA.</p>'}
+      ${t !== 'reserva' ? campo('qi-desc', 'Descrição', entrada('qi-desc', e.desc, `maxlength="60" placeholder="${t === 'circ' ? 'Ex.: Tomadas da cozinha' : esc(QD_TIPO[t].desc) || 'Ex.: Contator da bomba'}"`), t === 'circ' ? 'É o que o morador lê na legenda para achar o disjuntor.' : '') : '<p class="kf-ajuda">Espaço livre no trilho. Na etiqueta, cada módulo sai tracejado, com a palavra RESERVA.</p>'}
       ${comDisj ? `<div class="kf-campo"><span class="kf-rotulo">${t === 'outro' ? 'Módulos que ocupa' : 'Polos'}</span>${segmento(t === 'outro' ? 'Módulos que ocupa' : 'Polos', 'qp', QD_POLOS[t].map(p => [p, t === 'outro' ? String(p) : p + 'P']), e.polos)}</div>` : ''}
-      ${t === 'circ' ? `<label class="aj-chave"><span class="aj-chave-tx"><b>Protegido por DR</b><small>Sai "Sim" na coluna DR da tabela.</small></span>${KitFacil.ui.chave({ attrs: 'id="qi-dr"', on: e.dr })}</label>` : ''}
+      ${t === 'circ' ? `<label class="aj-chave"><span class="aj-chave-tx"><b>Protegido por DR</b><small>Se só alguns forem, a legenda diz quais não são.</small></span>${KitFacil.ui.chave({ attrs: 'id="qi-dr"', on: e.dr })}</label>` : ''}
       ${t === 'reserva' ? `<div class="kf-campo"><label class="kf-rotulo" for="qi-n">Módulos</label>${KitFacil.ui.quantidade({ id: 'qi-n', valor: e.polos, min: 1, max: Math.max(1, cabe()), rotulo: 'módulos' })}<span class="kf-ajuda">${cabe() === 1 ? 'Sobra 1 módulo nesta fileira.' : `Sobram ${cabe()} módulos nesta fileira.`}</span></div>` : ''}
       ${!novo && q.fileiras.length > 1 ? `<div class="kf-campo"><span class="kf-rotulo">Fileira</span>${segmento('Fileira', 'qfm', q.fileiras.map((_, x) => [x, String(x + 1)]), k)}</div>` : ''}
       ${novo && t === 'reserva' ? '' : novo ? `<div class="kf-campo"><label class="kf-rotulo" for="qi-n">Quantos</label>${KitFacil.ui.quantidade({ id: 'qi-n', valor: n, min: 1, max: Math.max(1, Math.floor(cabe() / e.polos)), rotulo: 'quantos' })}<span class="kf-ajuda">${cabe() === 1 ? 'Sobra 1 módulo nesta fileira.' : `Sobram ${cabe()} módulos nesta fileira.`}</span></div>`
@@ -185,7 +185,7 @@ function janelaItemQd(q, k, item) {
 const QD_EXEMPLOS = ['Tomadas da cozinha', 'Iluminação dos quartos', 'Chuveiro', 'Tomadas da sala', 'Ar-condicionado', 'Máquina de lavar', 'Iluminação da sala', 'Tomadas dos quartos'];
 function janelaDescricoesQd(q) {
   const R = qdRotulos(q), C = qdItens(q).filter(i => i.tipo === 'circ');
-  janela({ titulo: 'Descrições dos circuitos', sub: 'O que cada disjuntor liga. É o que o morador lê na tabela.', alta: true,
+  janela({ titulo: 'Descrições dos circuitos', sub: 'O que cada disjuntor liga. É o que o morador lê na legenda.', alta: true,
     corpo: `<div class="qi-descr">${C.map((i, x) => `<div class="qi-d-lin"><label class="it-q qi-rot" for="qd-d${x}">${esc(R[i.id])}</label><input id="qd-d${x}" class="kf-entrada" type="text" maxlength="60" value="${esc(i.desc)}" placeholder="Ex.: ${esc(QD_EXEMPLOS[x % QD_EXEMPLOS.length])}" enterkeyhint="${x < C.length - 1 ? 'next' : 'done'}" aria-label="Descrição do ${esc(R[i.id])}"></div>`).join('')}</div>`,
     pe: '<button type="button" class="kf-btn kf-pri" data-salvar>Salvar</button>',
     aoMontar: j => {
@@ -208,17 +208,17 @@ function acaoQd(q, m) {
   }, { desfaz: 'Dá para desfazer logo depois.' });
 }
 // a folha: tudo num arquivo só ou cada parte no seu
-const QD_PARTES = { tudo: ['etq', 'tampa', 'tab'], etq: ['etq'], tampa: ['tampa'], tab: ['tab'] };
+const QD_PARTES = { tudo: ['etq', 'tampa', 'leg'], etq: ['etq'], tampa: ['tampa'], leg: ['leg'] };
 function janelaFolhaQd(q) {
-  // o nome e o telefone do eletricista saem nas etiquetas da tampa e na tabela: quem ainda não informou recebe o pedido agora
+  // o nome e o telefone do eletricista saem nas etiquetas da tampa: quem ainda não informou recebe o pedido agora
   if (!dadosOk()) { aviso('Antes da folha, complete o seu nome e o seu WhatsApp: eles saem na tampa do quadro.'); return janelaDados(() => janelaFolhaQd(q)); }
   const op = (k, icone, titulo, texto) => `<button type="button" class="opcao" data-qpdf="${k}"><span class="op-ic">${icone}</span><span class="op-tx"><b>${titulo}</b><small>${texto}</small></span>${IC.seta}</button>`;
   janela({ titulo: 'Folha do quadro', sub: 'Em PDF, para imprimir em tamanho real (100%).',
     corpo: `<div class="opcoes">
-      ${op('tudo', IC.pdf, 'Tudo', 'As etiquetas, a tampa e a tabela, num arquivo só.')}
+      ${op('tudo', IC.pdf, 'Tudo', 'As etiquetas, os avisos da tampa e a legenda, num arquivo só.')}
       ${op('etq', IC.lista, 'Etiquetas das fileiras', 'Uma tira por fileira, em tamanho real, com a régua de conferência.')}
       ${op('tampa', IC.escudo, 'Advertência e Perigo', 'As duas etiquetas da tampa, com o seu nome e telefone.')}
-      ${op('tab', IC.docs, 'Tabela de circuitos', 'Para fixar na parte interna da tampa.')}
+      ${qdLegenda(q).length ? op('leg', IC.docs, 'Legenda', 'O que é C1, C2, C3… Para colar na parte interna da tampa.') : ''}
     </div>
     <div class="kf-campo"><span class="kf-rotulo">Texto da Advertência</span>${segmento('Texto da Advertência', 'qadv', [['modelo', 'Resumido'], ['norma', 'Da NBR 5410']], q.adv)}<span class="kf-ajuda">A NBR 5410 (6.5.4.10) pede o texto dela, na íntegra, nos quadros de casas e apartamentos.</span></div>
     <div class="kf-campo"><span class="kf-rotulo">Largura de cada módulo na etiqueta</span>${segmento('Largura de cada módulo', 'qmm', [[18, '18 mm'], [17.5, '17,5 mm']], q.mm)}</div>
@@ -227,7 +227,7 @@ function janelaFolhaQd(q) {
       const m = e.target.closest('[data-qmm],[data-qalt],[data-qadv]');
       if (m) { const k = ['qmm', 'qalt', 'qadv'].find(x => m.dataset[x]); if (k === 'qmm') q.mm = +m.dataset.qmm; else if (k === 'qalt') q.alt = +m.dataset.qalt; else q.adv = m.dataset.qadv; tocarQuadro(q); $$(`[data-${k}]`, j).forEach(x => x.setAttribute('aria-pressed', String(x === m))); return; }
       const b = e.target.closest('[data-qpdf]'); if (!b) return;
-      const k = b.dataset.qpdf, suf = { tudo: '', etq: '-etiquetas', tampa: '-tampa', tab: '-circuitos' }[k];
+      const k = b.dataset.qpdf, suf = { tudo: '', etq: '-etiquetas', tampa: '-tampa', leg: '-legenda' }[k];
       if (await gerarPDF(b, () => montarQuadroPDF(q, QD_PARTES[k]), `Quadro${suf}-${slug(q.cliente.nome || q.nome).replace(/^quadro-(de-)?/, '') || 'distribuicao'}.pdf`)) fecharJanela();
     }) });
 }
@@ -253,11 +253,22 @@ function qdPosicoes(q, f) {
   for (let x = q.mods - qdUsados(f); x > 0; x--) L.push({ tipo: 'reserva', polos: 1 });
   return L;
 }
-function qdLinhasTabela(q) {
-  const R = qdRotulos(q);
-  return q.fileiras.flatMap((f, k) => qdPosicoes(q, f).map(i => i.tipo === 'reserva' ? { fileira: k, tipo: 'reserva', rot: 'RESERVA', desc: 'Reserva', dr: '' }
-    : { fileira: k, tipo: i.tipo, rot: R[i.id], desc: qdDesc(i), dr: i.tipo === 'circ' ? (i.dr ? 'Sim' : 'Não') : '' }));
+/* a legenda: o que cada etiqueta quer dizer, na língua de quem mora. A reserva não entra, os DPS são um item só, e circuitos
+   seguidos com a mesma descrição se juntam ("C13 a C15"). O circuito sem descrição sai com uma linha para escrever à caneta. */
+const QD_LEGENDA = { geral: 'Desliga todos os circuitos', dr: 'Proteção contra choques', dps: 'Proteção contra surtos' };
+function qdLegenda(q) {
+  const R = qdRotulos(q), L = []; let dps = false;
+  qdItens(q).forEach(i => {
+    if (i.tipo === 'reserva' || (i.tipo === 'dps' && dps && !i.desc)) return;
+    if (i.tipo === 'dps') dps = true;
+    const desc = i.desc || QD_LEGENDA[i.tipo] || '', u = L[L.length - 1];
+    if (u && desc && i.tipo === 'circ' && u.tipo === 'circ' && u.desc === desc) { u.ate = R[i.id]; u.n++; return; }
+    L.push({ tipo: i.tipo, de: R[i.id], ate: '', n: 1, desc });
+  });
+  return L.map(l => ({ tipo: l.tipo, rot: l.ate ? `${l.de} ${l.n > 2 ? 'a' : 'e'} ${l.ate}` : l.de, desc: l.desc }));
 }
+// só quando uns têm DR e outros não: quem abre o quadro precisa saber quais ficam de fora
+function qdSemDR(q) { const R = qdRotulos(q), C = qdItens(q).filter(i => i.tipo === 'circ'), sem = C.filter(i => !i.dr); return sem.length && sem.length < C.length ? sem.map(i => R[i.id]) : []; }
 /* as fontes do app em TTF (o PDF não aceita WOFF2 nem fonte variável) e as duas imagens; ficam na memória depois da primeira folha */
 const QD_FONTES = [['pdf-titulo.ttf', 'Titulo', 'normal'], ['pdf-texto.ttf', 'Texto', 'normal'], ['pdf-texto-forte.ttf', 'Texto', 'bold']];
 let qdPecas = null;
@@ -377,34 +388,49 @@ async function montarQuadroPDF(q, partes = QD_PARTES.tudo) {
     quebra(QD_PERIGO[1], iw - 56, 9.9).forEach((l, n) => txt(l, x + 49.5, t + 36 + n * 5.24, 9.9, '', CORPO));
   }
 
-  /* ---------- a tabela de circuitos ---------- */
-  function tabela() {
-    const H = 297, CW = 190, X = [2.5, 24.5, 166.5].map(v => M + v), h0 = 7.4;
-    let y = 27;
-    legenda('Identificação dos circuitos · fixar na parte interna da tampa', 14);
-    icone(M, 17, 7); txt(q.nome, 19, 22.3, cabe(q.nome, 181, 13, 'titulo'), 'titulo');
-    const local = [q.cliente.nome, q.cliente.end].filter(Boolean).join(' · ');
-    if (local) { quebra(local, CW, 8.6).forEach(l => { txt(l, M, y + 2.2, 8.6, '', APOIO); y += 4.2; }); y += 1.4; }
-    const cabecalho = () => { doc.setFillColor(...TINTA); doc.roundedRect(M, y, CW, h0, 1.5, 1.5, 'F'); ['Circuito', 'Descrição', 'DR'].forEach((c, k) => txt(c, X[k], y + 5, 8.6, 'forte', BRANCO)); y += h0; };
-    cabecalho();
-    qdLinhasTabela(q).forEach((l, n) => {
-      const D = quebra(l.desc || '', X[2] - X[1] - 3, 8.6), h = h0 + (Math.max(1, D.length) - 1) * 4;
-      if (y + h > H - 18) { doc.addPage('a4', 'portrait'); y = 12; cabecalho(); }
-      if (l.tipo === 'dr') caixa(M, y, CW, h, [255, 243, 204]); else if (n % 2) caixa(M, y, CW, h, [245, 242, 240]);
-      txt(l.rot, X[0], y + 5, cabe(l.rot, 20.5, 8.8, 'titulo'), 'titulo');
-      D.forEach((s, k) => txt(s, X[1], y + 5 + k * 4, 8.6));
-      if (l.dr) txt(l.dr, X[2], y + 5, 8.6);
-      y += h; linha(M, y, CW, 0.15, [224, 222, 214]);
+  /* ---------- a legenda, do tamanho da Advertência, para colar junto com ela ---------- */
+  const LEG_W = 176, LEG_LIN = 7, LEG_TOPO = 15.5;
+  function legendas() { // mede antes de desenhar: devolve os adesivos, um só ou mais de um se o quadro for muito grande
+    const LG = qdLegenda(q), cw = LG.length > 5 ? 77 : 159, itens = LG.map(l => { const T = l.desc ? quebra(l.desc, cw - 23, 10.6) : ['']; return { ...l, T, h: Math.max(LEG_LIN, T.length * 4.4 + 2.4) }; });
+    const alto = L => soma(L.map(l => l.h)), sem = qdSemDR(q), nota = sem.length ? quebra(`Sem a proteção do DR: ${sem.join(', ')}.`, 159, 9) : [];
+    const adesivo = L => { // duas colunas, lidas de cima para baixo, com a divisão que dá a menor altura
+      let m = L.length, h = alto(L);
+      if (L.length > 5) for (let n = 1; n < L.length; n++) { const x = Math.max(alto(L.slice(0, n)), alto(L.slice(n))); if (x < h) { h = x; m = n; } }
+      return { cols: [L.slice(0, m), L.slice(m)], corpo: h, nota: [] };
+    };
+    const A = []; let resto = itens;
+    while (resto.length) { let n = resto.length; while (n > 1 && adesivo(resto.slice(0, n)).corpo > 220) n--; A.push(adesivo(resto.slice(0, n))); resto = resto.slice(n); }
+    if (A.length) A[A.length - 1].nota = nota;
+    A.forEach(a => { a.h = Math.ceil(6 + LEG_TOPO + a.corpo + (a.nota.length ? a.nota.length * 4 + 3 : 0) + 3.5); });
+    return A;
+  }
+  function legendaCircuitos(a, y) {
+    legenda(`Legenda · parte interna da tampa · ${LEG_W} × ${a.h} mm no corte`, y); y += 3;
+    doc.setDrawColor(...CORTE); doc.setLineWidth(0.15); doc.setLineDashPattern([1, 1], 0); doc.rect(M, y, LEG_W, a.h, 'S'); doc.setLineDashPattern([], 0);
+    const x = M + 3, t = y + 3; doc.setDrawColor(...TINTA); doc.setLineWidth(0.4); doc.rect(x, t, LEG_W - 6, a.h - 6, 'S');
+    txt('LEGENDA', x + 5, t + 10.8, 21, 'titulo');
+    if (q.nome !== 'Quadro de distribuição') txt(q.nome, x + 165, t + 10.4, cabe(q.nome, 105, 11, 'forte'), 'forte', APOIO, 'right');
+    a.cols.forEach((L, k) => {
+      const cx = x + 5 + k * 83; let ly = t + LEG_TOPO;
+      L.forEach(l => {
+        // o rótulo com a cor da etiqueta: preto no geral, amarelo no DR
+        doc.setFillColor(...(l.tipo === 'geral' ? TINTA : l.tipo === 'dr' ? AMARELO : BEGE)); doc.roundedRect(cx, ly, 20, 5.8, 1, 1, 'F');
+        const tam = cabe(l.rot, 18.4, 11.5, 'titulo'); txt(l.rot, cx + 10, ly + 2.9 + tam * 0.1235, tam, 'titulo', l.tipo === 'geral' ? BRANCO : TINTA, 'center');
+        if (l.desc) l.T.forEach((s, n) => txt(s, cx + 23, ly + 4.2 + n * 4.4, 10.6)); else linha(cx + 23, ly + 5, 54, 0.2, CINZA);
+        ly += l.h;
+      });
     });
-    const nota = `Manter esta tabela atualizada a cada alteração no quadro.${resp.length ? ` Eletricista responsável: ${resp.join(' · ')}.` : ''} Emitida em ${hoje}.`;
-    y += 6; quebra(nota, CW, 8).forEach(l => { txt(l, M, y, 8, '', APOIO); y += 4; });
+    a.nota.forEach((s, n) => txt(s, x + 5, t + LEG_TOPO + a.corpo + 4.5 + n * 4, 9, 'forte'));
+    return y + a.h + 10;
   }
 
-  let livre = 0; // onde a tampa começa, quando sobra altura na folha das tiras
-  partes.forEach((p, n) => {
-    const junto = p === 'tampa' && livre && livre + TAMPA_ALT <= 279;
-    if (n && !junto) doc.addPage('a4', giro(p));
-    if (p === 'etq') { const y = etiquetas(); livre = deitada ? 0 : y; } else if (p === 'tampa') tampa(junto ? livre : 14); else tabela();
+  // cada parte começa onde a anterior parou, se couber na folha; senão, numa folha nova
+  let y = 0;
+  const lugar = (alt2, p) => { if (!y || y + alt2 > 287) { if (y || p !== partes[0]) doc.addPage('a4', 'portrait'); y = 14; } return y; };
+  partes.forEach(p => {
+    if (p === 'etq') { const fim = etiquetas(); y = deitada || fim + TAMPA_ALT > 279 ? 999 : fim; }
+    else if (p === 'tampa') { tampa(lugar(TAMPA_ALT, p)); y += TAMPA_ALT + 10; }
+    else legendas().forEach(a => { y = legendaCircuitos(a, lugar(a.h + 3, p)); });
   });
   return doc.output('blob');
 }

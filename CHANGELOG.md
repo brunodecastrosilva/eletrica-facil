@@ -3,6 +3,14 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.7.0 · 2026-12-24
+
+- A folha do quadro traz a legenda dos circuitos, um adesivo da largura da Advertência para colar junto com os avisos: cada
+  rótulo, com a cor da etiqueta, e o que ele liga. A reserva não entra, os DPS são um item só, e circuitos seguidos com a
+  mesma descrição se juntam (C13 a C15). O circuito sem descrição sai com uma linha para escrever à caneta.
+- A legenda entra no lugar da tabela de circuitos, que ocupava uma folha A4 inteira. A coluna DR virou uma nota, só quando
+  alguns circuitos ficam sem DR.
+
 ## 8.6.0 · 2026-12-24
 
 - O quadro só identifica, por decisão do Bruno: saíram a corrente, a sensibilidade do DR, o condutor e a tensão. A corrente

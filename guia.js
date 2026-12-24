@@ -102,7 +102,7 @@ const GUIA = [
       await gPelaBarra(m, 'precos', '#conteudo .prc-sec'); await m.tocar('#conteudo [data-fcat="c-tomadas"]', { depois: 600 });
       await m.tocar('#conteudo [data-preco]', { depois: 700 }); await m.apontar('.kf-dlg [data-it-modo]', 1500); await m.fechar();
     } },
-  { t: 'E o quadro, identificado', d: 'No Início, o Quadro guarda o que há em cada posição e faz a folha: etiquetas, advertência da tampa e tabela de circuitos.',
+  { t: 'E o quadro, identificado', d: 'No Início, o Quadro guarda o que há em cada posição e faz a folha: etiquetas, avisos da tampa e legenda dos circuitos.',
     acao: async m => {
       if (rota().nome !== 'inicio') { ir('/', true); await m.espera(350); }
       await m.apontar('#in-qdr', 1900);

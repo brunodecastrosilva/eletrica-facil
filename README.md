@@ -16,7 +16,7 @@ são desse período: os textos estão em `comum/`, como histórico, e não são 
 - **O quadro identificado (5.13.0).** Em Novo, **Quadro**: você diz quantos módulos tem cada fileira e o que há em cada
   posição (circuito, geral, DR, DPS, reserva ou outro; descrição, polos e DR). O app devolve
   a folha em PDF: as etiquetas de cada fileira em tamanho real, a Advertência (texto resumido ou o da ABNT NBR 5410:2004, 6.5.4.10; 8.4.0) e
-  o Perigo da tampa e a tabela de circuitos. É só identificação: nenhuma conta de dimensionamento. O quadro nasce
+  o Perigo da tampa e a legenda dos circuitos, do tamanho da Advertência (8.7.0). É só identificação: nenhuma conta de dimensionamento. O quadro nasce
   sozinho ou de um orçamento (no fim da tela dele, Identificar o quadro) e fica em Documentos. Desde a 5.14.0: descrições de
   todos os circuitos numa tela só, rótulo escolhido, mudança de fileira, medidas da etiqueta (17,5 ou 18 mm; 9 a 18 mm
   de altura) e régua de 100 mm na folha.
@@ -252,7 +252,7 @@ O modo sem internet (service worker) funciona em `https` e em `localhost`.
 | `documento.js` | PDF do orçamento e do relatório, recibo, mensagem de WhatsApp, código do Pix e cópia de segurança |
 | `ferramentas/` | geradores usados só no desenvolvimento: ícones |
 | `telas.js` | Início (chama o quadro), Documentos, o documento e as suas janelas, Preços e Mais |
-| `circuitos.js` | o quadro identificado: a tela, as janelas e a folha em PDF (etiquetas, tampa e tabela); os dados ficam em `motor.js` |
+| `circuitos.js` | o quadro identificado: a tela, as janelas e a folha em PDF (etiquetas, avisos e legenda); os dados ficam em `motor.js` |
 | `raio.js` | o raio (o desenho é o da versão 3) e a hora de cair |
 | `guia.js` | o roteiro do guia único |
 | `casca.js` | troca de tela, navegação, Ajustes, apresentação e cadastro, troca de dados do guia e arranque |
