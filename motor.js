@@ -2,7 +2,7 @@
    O app faz uma coisa: orçar serviços de elétrica e fechar a cobrança (enviar, aprovar, receber, recibo).
    Dois documentos: o orçamento, antes do serviço, e o relatório, para cobrar o que já foi feito. */
 'use strict';
-const VERSAO = '8.10.0';
+const VERSAO = '8.11.0';
 const MARCA = '<span class="kf-marca-ic marca-img" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="36" height="36" decoding="async"></span><span class="kf-marca-nome">Elétrica Fácil</span>';
 
 /* ================= utilidades ================= */
@@ -322,6 +322,8 @@ function acertaItemQd(i) {
   return { id: idOk(i.id) || uid(), tipo, polos: tipo === 'dps' ? 1 : Math.max(1, Math.min(tipo === 'reserva' ? 36 : 4, Math.round(num(i.polos, 1)))),
     dr: tipo === 'circ' && !!i.dr, desc: tipo === 'reserva' ? '' : txt(i.desc).trim().slice(0, 60), rot: tipo === 'outro' || tipo === 'circ' ? txt(i.rot).trim().slice(0, 8) : '' };
 }
+// a largura da Advertência, do Perigo e da legenda, em mm: 200 de fábrica
+const qdLarg = v => { const n = Math.round(num(v)); return n ? Math.max(120, Math.min(200, n)) : 200; };
 function acertaQuadro(q) {
   q = q && typeof q === 'object' ? q : {};
   const c = q.cliente && typeof q.cliente === 'object' ? q.cliente : {}, mods = Math.max(2, Math.min(36, Math.round(num(q.mods, 12))));
@@ -329,7 +331,7 @@ function acertaQuadro(q) {
   const fileira = f => { let u = 0; return (Array.isArray(f) ? f : []).map(acertaItemQd).filter(i => (u += i.polos) <= mods || ((u -= i.polos), false)); };
   const F = (Array.isArray(q.fileiras) ? q.fileiras : []).slice(0, QD_FILEIRAS).map(fileira);
   return { id: idOk(q.id) || uid(), nome: txt(q.nome).trim().slice(0, 40) || 'Quadro de distribuição', cliente: { nome: txt(c.nome), fone: txt(c.fone), end: txt(c.end) },
-    doc: idOk(q.doc), mods, mm: +q.mm === 17.5 ? 17.5 : 18, alt: QD_ALTURAS.includes(+q.alt) ? +q.alt : 15, adv: q.adv === 'norma' ? 'norma' : 'modelo', folha: q.folha === 'sep' ? 'sep' : 'uma', res: q.res === 'com' ? 'com' : 'sem', fileiras: F.length ? F : [[]], criado: num(q.criado) || Date.now(), mudou: num(q.mudou) || Date.now() };
+    doc: idOk(q.doc), mods, mm: +q.mm === 17.5 ? 17.5 : 18, alt: QD_ALTURAS.includes(+q.alt) ? +q.alt : 15, larg: qdLarg(q.larg), adv: q.adv === 'norma' ? 'norma' : 'modelo', folha: q.folha === 'sep' ? 'sep' : 'uma', res: q.res === 'com' ? 'com' : 'sem', fileiras: F.length ? F : [[]], criado: num(q.criado) || Date.now(), mudou: num(q.mudou) || Date.now() };
 }
 let quadros = LS.get('quadros', null);
 quadros = (Array.isArray(quadros) ? quadros : []).map(acertaQuadro);
@@ -356,7 +358,8 @@ const qdResumo = q => { const n = qdItens(q).filter(i => i.tipo === 'circ').leng
 
 /* ================= Kit Fácil: moldura, tema e sincronização ================= */
 // só as da versão atual: é o que o Kit mostra. As anteriores estão no CHANGELOG.md
-const NOVIDADES = [{ versao: '8.10.0', itens: [
+const NOVIDADES = [{ versao: '8.11.0', itens: [
+  'Advertência, Perigo e legenda têm a mesma largura, com a letra maior, nunca menor que 11 pontos: 200 mm, ou a que você escolher.',
   'A Advertência da tampa sai com a letra maior, e o PDF já pede para imprimir em tamanho real.',
   'Na folha do quadro, você escolhe: numa folha só ou separadas, e com ou sem a etiqueta RESERVA nas pontas.',
   'A folha do quadro sai inteira numa página só, quando cabe: etiquetas, avisos e legenda.',

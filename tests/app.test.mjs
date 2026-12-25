@@ -1112,6 +1112,21 @@ test('5.13.0: o quadro: nasce pelo Novo, guarda o que há em cada posição sem 
   await a.fechar();
 });
 
+test('8.11.0: nos avisos e na legenda, nenhuma letra tem menos de 11 pontos, em qualquer largura', async () => {
+  const a = await aparelho(amb); const p = a.page; await pronto(p);
+  const r = await p.evaluate(async () => {
+    const S = []; let tam = 0; const F = new Proxy({}, { get: (_, k) => k === 'getTextWidth' ? s => s.length * tam * 0.19 : k === 'splitTextToSize' ? (s, w) => { const L = []; let l = ''; s.split(' ').forEach(x => { if (l && (l + ' ' + x).length * tam * 0.19 > w) { L.push(l); l = x; } else l = l ? l + ' ' + x : x; }); return [...L, l]; } : k === 'setFontSize' ? t => { tam = t; } : k === 'text' ? s => S.push([s, tam]) : k === 'output' ? () => new Blob(['x']) : k === 'GState' ? function () {} : () => F });
+    window.jspdf = { jsPDF: function () { return F; } }; Object.assign(ajustes, { nome: 'Maria Aparecida de Oliveira Cavalcanti dos Santos Pereira', fone: '61981367100' });
+    const ruins = [];
+    for (const larg of [120, 150, 200]) for (const adv of ['norma', 'modelo']) for (const folha of ['uma', 'sep']) {
+      S.length = 0; await montarQuadroPDF(acertaQuadro({ mods: 12, nome: 'Quadro do segundo andar da casa dos fundos do terreno', larg, adv, folha, fileiras: [[{ tipo: 'geral', polos: 3 }, { tipo: 'dr', polos: 4 }, { tipo: 'circ', desc: 'Tomadas da cozinha e da área de serviço com a máquina de lavar' }], Array.from({ length: 12 }, (_, k) => ({ tipo: 'circ', dr: true, desc: 'Sala ' + (k % 5) }))] }), ['tampa', 'leg']);
+      S.filter(([s, t]) => t < 11 && !/no corte|mede|tamanho|página/.test(s)).forEach(x => ruins.push([larg, ...x]));
+    }
+    return [ruins, S.length > 20];
+  });
+  assert.deepEqual(r, [[], true]); assert.deepEqual(a.erros, []); await a.fechar();
+});
+
 test('8.6.0: no computador o arquivo vai para os downloads, sem a janela Compartilhar; no celular, o menu de compartilhar', async () => {
   const a = await aparelho(amb); const p = a.page; await pronto(p);
   const entregar = () => p.evaluate(() => { window.__comp = 0; navigator.canShare = () => true; navigator.share = async () => { window.__comp++; }; return entregarArquivo('Quadro.pdf', new Blob(['%PDF-'], { type: 'application/pdf' })); });
@@ -1167,8 +1182,8 @@ test('5.13.0: a folha do quadro em PDF: etiquetas por fileira, Advertência com 
   // o texto da Advertência é o da norma, palavra por palavra (ABNT NBR 5410:2004, 6.5.4.10)
   for (const t of ['ADVERTÊNCIA', 'ABNT NBR 5410:2004, 6.5.4.10', '1. Quando um disjuntor ou fusível atua, desligando algum circuito ou a instalação inteira, a causa pode ser uma sobrecarga ou um curto-circuito. Desligamentos frequentes são sinal de sobrecarga. Por isso, NUNCA troque seus disjuntores ou fusíveis por outros de maior corrente (maior amperagem) simplesmente. Como regra, a troca de um disjuntor ou fusível por outro de maior corrente requer, antes, a troca dos fios e cabos elétricos, por outros de maior seção (bitola).',
     '2. Da mesma forma, NUNCA desative ou remova a chave automática de proteção contra choques elétricos (dispositivo DR), mesmo em caso de desligamentos sem causa aparente.', 'A DESATIVAÇÃO OU REMOÇÃO DA CHAVE SIGNIFICA A ELIMINAÇÃO DE MEDIDA PROTETORA CONTRA CHOQUES ELÉTRICOS E RISCO DE VIDA PARA OS USUÁRIOS DA INSTALAÇÃO.',
-    'PERIGO', 'Risco de choque elétrico', 'Apenas pessoas qualificadas podem abrir o quadro energizado.', 'Eletricista responsável', 'Carlos Pereira', '(11) 98765-4321', 'Advertência · tampa do quadro · 176 ×', '141 × 63,5 mm']) assert.ok(um(r.tampa).includes(t), `a tampa sem "${t.slice(0, 60)}"`);
-  for (const t of ['LEGENDA', 'Legenda · parte interna da tampa · 176 ×', 'C1', 'Chuveiro da suíte', 'Desliga todos os circuitos']) assert.ok(um(r.leg).includes(t), `a legenda sem "${t}"`);
+    'PERIGO', 'Risco de choque elétrico', 'Apenas profissionais qualificados podem abrir o quadro energizado.', 'Eletricista responsável', 'Carlos Pereira', '(11) 98765-4321', 'Advertência · 200 ×', 'Perigo · 200 ×']) assert.ok(um(r.tampa).includes(t), `a tampa sem "${t.slice(0, 60)}"`);
+  for (const t of ['LEGENDA', 'Legenda · 200 ×', 'C1', 'Chuveiro da suíte', 'Desliga todos os circuitos']) assert.ok(um(r.leg).includes(t), `a legenda sem "${t}"`);
   assert.ok(!/RESERVA|Condutor|Tensão|mm²|\d A\b/.test(r.leg), 'a legenda não traz reserva, corrente, condutor nem tensão');
   assert.deepEqual(r.linhas, ['DPS|Proteção contra surtos', 'GERAL|Desliga todos os circuitos', 'DR|Proteção contra choques', 'C1|Chuveiro da suíte', 'C2|', 'C3|']);
   assert.deepEqual(r.junta, [['C1|Bomba', 'C2 a C4|Sem uso', 'C5 e C6|Sala'], ['C2', 'C3', 'C4'], []]);
@@ -1231,6 +1246,7 @@ test('5.14.0: o quadro: descrições numa tela só, rótulo escolhido, mudar de 
   assert.deepEqual(await p.evaluate(async () => { const n = []; for (const [mods, f] of [[10, 1], [10, 2], [10, 3], [12, 1]]) { await montarQuadroPDF(acertaQuadro({ id: 'x', mods, fileiras: Array.from({ length: f }, () => [{ tipo: 'circ', desc: 'Sala' }]), cliente: {} })); n.push(window.__pdf.pg); } return n; }), [1, 1, 1, 1], 'tudo numa folha só');
   assert.equal(await p.evaluate(async () => { const c = n => Array.from({ length: n }, () => ({ tipo: 'circ', desc: 'Sala' })); await montarQuadroPDF(acertaQuadro({ mods: 10, mm: 18, fileiras: [c(10), c(10), c(1)] })); return window.__pdf.pg; }), 1, 'dez módulos de 18 mm cabem na folha única');
   await p.click('#pe-qd [data-qprox="pdf"]'); await p.click('.kf-dlg [data-qfo="sep"]'); await p.click('.kf-dlg [data-qre="com"]');
+  await p.fill('#qf-larg', '900'); await p.locator('#qf-larg').blur(); assert.equal(await p.inputValue('#qf-larg'), '200'); await p.fill('#qf-larg', '160'); await p.locator('#qf-larg').blur(); assert.equal(await p.evaluate(() => getQuadro(rota().id).larg), 160);
   assert.deepEqual(await p.evaluate(() => { const q = acertaQuadro(clone(getQuadro(rota().id))); return [q.folha, q.res]; }), ['sep', 'com']); await fecharJanela(p);
   const etq = await p.evaluate(async () => { await montarQuadroPDF(getQuadro(rota().id), ['etq']); return window.__pdf.t.join('\n'); });
   for (const t of ['Fileira 1 · 210 × 12 mm', 'Esta linha mede 100 mm', 'CH']) assert.ok(etq.includes(t), `as etiquetas sem "${t}"`);

@@ -3,6 +3,15 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 8.11.0 · 2026-12-24
+
+- Advertência, Perigo e legenda têm sempre a mesma largura, por decisão do Bruno: 200 mm de fábrica, ajustável de 120 a 200
+  em cada quadro. As letras cresceram nos três, e o corte é sempre na moldura.
+- A Advertência voltou a ter duas colunas. O Perigo diz "Apenas profissionais qualificados podem abrir o quadro energizado",
+  com o mesmo termo da Advertência.
+- Tamanho mínimo da letra nos três avisos: 11 pontos. O que não cabe quebra a linha ou vai para outra folha.
+- Na folha única, a tira mais larga que 200 mm é cortada entre dois aparelhos.
+
 ## 8.10.0 · 2026-12-24
 
 - A letra da Advertência cresceu: até 11,5 pontos, e nunca menos de 9,5 (o texto da norma saía com 8,5). Os dois itens ficam um
